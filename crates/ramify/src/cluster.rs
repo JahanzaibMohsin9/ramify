@@ -595,7 +595,9 @@ pub async fn room(client: &Client) -> Result<()> {
     let started = Instant::now();
     while pool_free(client).await? < POOL_KEPT_FREE {
         if started.elapsed() > Duration::from_secs(120) {
-            bail!("the storage pool is nearly full: remove group points that are no longer needed");
+            bail!(
+                "the storage pool is nearly full: remove group points that are no longer needed (`ramify clean --all`)"
+            );
         }
         tokio::time::sleep(Duration::from_millis(500)).await;
     }

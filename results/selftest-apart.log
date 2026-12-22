@@ -1,7 +1,7 @@
 3 members in 1.6s
-round  1:  0/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 661, on the wire 697, repeated 0 | held 981 ms (froze 0.0, accepted 272, taken 626, 0 seen late), forked in 561 ms, gap 759 ms
-round  2:  0/6 streams carried on in the fork, 2 members saw damage, 6/6 in the original | packets never sent 137, on the wire 208, repeated 0 | held 69 ms (froze 0.0, accepted 5, taken 35, 0 seen late), forked in 373 ms, gap 188 ms
-round  3:  0/6 streams carried on in the fork, 2 members saw damage, 6/6 in the original | packets never sent 158, on the wire 217, repeated 0 | held 67 ms (froze 0.0, accepted 6, taken 35, 0 seen late), forked in 355 ms, gap 184 ms
-round  4:  0/6 streams carried on in the fork, 2 members saw damage, 6/6 in the original | packets never sent 157, on the wire 197, repeated 0 | held 69 ms (froze 0.0, accepted 6, taken 36, 0 seen late), forked in 382 ms, gap 202 ms
-round  5:  0/6 streams carried on in the fork, 2 members saw damage, 6/6 in the original | packets never sent 135, on the wire 213, repeated 0 | held 68 ms (froze 0.0, accepted 5, taken 33, 0 seen late), forked in 387 ms, gap 211 ms
+round  1:  2/6 streams carried on in the fork, 1 members saw damage, 6/6 in the original | packets never sent 1281, on the wire 1244, repeated 0 | held 895 ms (froze 0.0, accepted 188, taken 542, 0 seen late), forked in 907 ms, gap 446 ms
+round  2:  0/6 streams carried on in the fork, 2 members saw damage, 6/6 in the original | packets never sent 194, on the wire 211, repeated 0 | held 72 ms (froze 0.0, accepted 6, taken 37, 0 seen late), forked in 413 ms, gap 232 ms
+round  3:  0/6 streams carried on in the fork, 2 members saw damage, 6/6 in the original | packets never sent 167, on the wire 216, repeated 0 | held 73 ms (froze 0.0, accepted 5, taken 36, 0 seen late), forked in 454 ms, gap 234 ms
+round  4:  2/6 streams carried on in the fork, 2 members saw damage, 6/6 in the original | packets never sent 171, on the wire 220, repeated 0 | held 70 ms (froze 0.0, accepted 5, taken 33, 0 seen late), forked in 421 ms, gap 230 ms
+round  5:  0/6 streams carried on in the fork, 2 members saw damage, 6/6 in the original | packets never sent 151, on the wire 223, repeated 0 | held 76 ms (froze 0.0, accepted 10, taken 40, 0 seen late), forked in 475 ms, gap 280 ms
 CONTROL: 5 of 5 forks broke, as they should

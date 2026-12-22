@@ -15,7 +15,7 @@ Virtax's binaries are not in this repository: `build` copies the one that your o
 **A control node whose host loses power may be sent no more changes until the leadership changes.** It comes back, it
 answers, it hears the leader's heartbeats, and nothing reports a problem. But it stays where it was. The cluster looks
 like three copies and is two, and the next loss stops it. In a calm cluster, that can last long. Release 0.1.18 has it
-too.
+too. We reported it: [boxd-sh/virtax#1903](https://github.com/boxd-sh/virtax/issues/1903).
 
 The leader sends changes over a connection without pings, keepalive or time limit
 ([network.rs](https://github.com/boxd-sh/virtax/blob/8257df1452b1a319fff4d8ae78135dc0499abeaa/cluster/src/raft/network.rs#L70)).
@@ -24,7 +24,8 @@ nothing to send again, so nothing tells it that the other end is gone, and it go
 connection of their own, and recover. An election ends it, because the leader then starts its replication anew.
 
 Here is how that is known, and not only suspected. In all of these the follower's process was stopped for half a second
-before the power went, so that the leader was sure to be waiting for it:
+before the power went, so that the leader was sure to be waiting for it. The first row is `calm`, the second `cut-power ... busy`; the logs are
+in [results/virtax](../../results/virtax):
 
 | | 0.1.17 | 0.1.18 | 0.1.17 with [one line changed](fixed.patch) |
 |---|---|---|---|
@@ -72,5 +73,6 @@ the walk back points at the kill.
 git clone https://github.com/boxd-sh/virtax && git -C virtax checkout 8257df1452b1    # 0.1.17
 SOURCE=$PWD/virtax targets/virtax/build
 ramify explore targets/virtax/control-planted.toml
-targets/virtax/cut-power targets/virtax/control-fixed.toml 24 6 30 busy
+targets/virtax/calm targets/virtax/control.toml 4 300
+targets/virtax/calm targets/virtax/control-fixed.toml 4 300
 ```

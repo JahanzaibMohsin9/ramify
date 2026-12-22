@@ -1,0 +1,7 @@
+ok    at first: 0 s
+ok    moved: -3600 s
+ok    after a capture: -3600 s
+ok    after a second capture: -3600 s
+ok    in a fork: -3600 s
+ok    the other member, in the fork: 0 s
+ok    in a fork of the fork: -3600 s

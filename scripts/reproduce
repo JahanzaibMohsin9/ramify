@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs everything the README claims, but for the comparison (scripts/compare), and writes the logs to a directory:
-#   scripts/reproduce [DIRECTORY]        about 100 minutes on 16 cores
+#   scripts/reproduce [DIRECTORY]        about two hours on 16 cores
 # It removes every fork and group point there is on the Virtax cluster, to have room, its own findings too.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -22,9 +22,9 @@ explore() { # explore SCENARIO OPTIONS...: with its journal and its report
     fi
     cp "$run/events.jsonl" "$into/$name.jsonl"
     cp "$run/report.html" "$into/$name.html"
-    "$RAMIFY" clean >/dev/null
+    "$RAMIFY" clean --all >/dev/null
 }
-"$RAMIFY" clean
+"$RAMIFY" clean --all
 log selftest "$RAMIFY" selftest --rounds 10
 log selftest-apart "$RAMIFY" selftest --rounds 5 --control apart
 log break-captures scripts/break-captures
@@ -38,11 +38,13 @@ explore targets/etcd/current.toml --branches 150 --seed 21 --findings 0
 # Virtax's own control nodes. The planted bug and the cure need control servers built from source: see
 # targets/virtax/README.md.
 explore targets/virtax/control.toml --branches 60 --seed 31 --findings 0
-log cut-power targets/virtax/cut-power targets/virtax/control.toml 24 12
-log cut-power-busy targets/virtax/cut-power targets/virtax/control.toml 24 12 240 busy
+log cut-power targets/virtax/cut-power targets/virtax/control.toml 24 8
+log cut-power-busy targets/virtax/cut-power targets/virtax/control.toml 24 8 240 busy
+log calm targets/virtax/calm targets/virtax/control.toml 4 600
 if [ -x targets/virtax/bin/virtax-control-planted ]; then
     explore targets/virtax/control-planted.toml --branches 40 --seed 3 --findings 0
 fi
 if [ -x targets/virtax/bin/virtax-control-fixed ]; then
-    log cut-power-busy-fixed targets/virtax/cut-power targets/virtax/control-fixed.toml 24 12 240 busy
+    log cut-power-busy-fixed targets/virtax/cut-power targets/virtax/control-fixed.toml 24 8 240 busy
+    log calm-fixed targets/virtax/calm targets/virtax/control-fixed.toml 4 60
 fi

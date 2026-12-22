@@ -7,6 +7,10 @@ ok    and can be frozen again
 ok    a group point with a member missing is not listed
 ok    and cannot be forked
 ok    and prune leaves nothing of it
+ok    nothing can be started in a held machine
+ok    and its agent still answers
+ok    and it lets the machine go
 ok    a capture works after all that
 ok    and so does a fork of it
+ok    an agent that starts anew lets the app go
 ok    and nothing at all is left at the end

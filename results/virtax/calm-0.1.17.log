@@ -1,0 +1,136 @@
+== cluster 1
+leader 2 follower 3
+Error: it ended with -1
+Error: it ended with -1
+Error: it ended with -1
+7064 cut, back, and the load ended
+7076 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+32616 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+57687 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+82770 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+107851 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+132929 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+158005 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+183073 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+208236 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+233306 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+258382 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+283545 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+308612 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+333680 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+358747 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+383819 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+408887 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+433970 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+459040 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+484114 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+509188 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+534263 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+559338 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+584410 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st01 q00000000:00000000 tm00:00000000; 
+609850 the leader's process restarted (0)
+609858 leader 2 | every node came to a new change within 40 ms | 0200C80A:D31A st01 q00000000:00000000 tm00:00000000; 0200C80A:D324 st01 q00000034:00000000 tm01:00000014; 0200C80A:B636 st06 q00000000:00000000 tm03:000016C6; 
+611523 leader 2 | every node came to a new change within 51 ms | 0200C80A:D31A st01 q00000000:00000000 tm00:00000000; 0200C80A:D324 st01 q00000000:0000007E tm00:00000000; 0200C80A:B636 st06 q00000000:00000000 tm03:000016AB; 
+611798 leader 2 | every node came to a new change within 32 ms | 0200C80A:D31A st01 q00000000:00000000 tm00:00000000; 0200C80A:D324 st01 q00000000:00000000 tm00:00000000; 0200C80A:B636 st06 q00000000:00000000 tm03:00001691; 
+== cluster 2
+leader 2 follower 3
+Error: it ended with -1
+Error: it ended with -1
+Error: it ended with -1
+6133 cut, back, and the load ended
+6153 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+31308 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+56384 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+81469 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+106543 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+131607 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+156675 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+181750 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+206838 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+231904 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+256971 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+282043 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+307111 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+332176 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+357250 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+382324 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+407387 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+432469 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+457546 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+482613 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+507683 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+532755 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+557827 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+582904 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+608258 the leader's process restarted (0)
+608264 leader 2 | every node came to a new change within 30 ms | 0200C80A:D326 st01 q00000000:00000000 tm00:00000000; 0200C80A:D336 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st06 q00000000:00000000 tm03:0000171D; 
+609072 leader 2 | every node came to a new change within 32 ms | 0200C80A:D326 st01 q00000000:00000000 tm00:00000000; 0200C80A:D336 st01 q000001BA:00000000 tm01:00000000; 0200C80A:B632 st06 q00000000:00000000 tm03:00001705; 
+609310 leader 2 | every node came to a new change within 55 ms | 0200C80A:D326 st01 q00000000:00000000 tm00:00000000; 0200C80A:D336 st01 q00000009:00000000 tm01:00000014; 0200C80A:B632 st06 q00000000:00000000 tm03:000016EB; 
+== cluster 3
+leader 2 follower 3
+Error: it ended with -1
+Error: it ended with -1
+Error: it ended with -1
+6742 cut, back, and the load ended
+6753 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+32293 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+57368 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+82441 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+107529 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+132605 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+157682 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+182765 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+207831 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+232896 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+257959 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+283029 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+308095 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+333160 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+358326 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+383396 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+408460 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+433542 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+458613 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+483683 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+508761 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+533926 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+558990 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+584055 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st01 q00000000:00000000 tm00:00000000; 
+609490 the leader's process restarted (0)
+609498 leader 2 | every node came to a new change within 47 ms | 0200C80A:D31E st01 q00000000:00000000 tm00:00000000; 0200C80A:D32E st01 q000001BA:00000000 tm01:00000000; 0200C80A:B634 st06 q00000000:00000000 tm03:000016C7; 
+611156 leader 2 | every node came to a new change within 45 ms | 0200C80A:D31E st01 q00000000:00000000 tm00:00000000; 0200C80A:D32E st01 q00000000:00000000 tm00:00000000; 0200C80A:B634 st06 q00000000:00000000 tm03:000016AC; 
+611426 leader 2 | every node came to a new change within 35 ms | 0200C80A:D31E st01 q00000000:00000000 tm00:00000000; 0200C80A:D32E st01 q00000009:00000000 tm01:00000014; 0200C80A:B634 st06 q00000000:00000000 tm03:0000168F; 
+== cluster 4
+leader 2 follower 3
+Error: it ended with -1
+Error: it ended with -1
+Error: it ended with -1
+6619 cut, back, and the load ended
+6630 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+31802 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+56872 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+81946 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+107016 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+132102 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+157174 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+182256 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+207319 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+232387 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+257460 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+282528 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+307600 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+332665 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+357734 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+382808 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+407894 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+432963 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+458026 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+483097 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+508166 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+533230 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+558300 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+583373 leader 2 | 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago | 0200C80A:B3F6 st01 q00000000:00000000 tm00:00000000; 0200C80A:B632 st01 q00000000:00000000 tm00:00000000; 
+608723 the leader's process restarted (0)
+608729 leader 2 | every node came to a new change within 35 ms | 0200C80A:D31E st01 q00000000:00000000 tm00:00000000; 0200C80A:D328 st01 q000002F1:00000000 tm01:00000000; 0200C80A:B632 st06 q00000000:00000000 tm03:00001719; 
+609572 leader 2 | every node came to a new change within 32 ms | 0200C80A:D31E st01 q00000000:00000000 tm00:00000000; 0200C80A:D328 st01 q000001F5:00000000 tm01:00000000; 0200C80A:B632 st06 q00000000:00000000 tm03:00001701; 
+609805 leader 2 | every node came to a new change within 52 ms | 0200C80A:D31E st01 q00000000:00000000 tm00:00000000; 0200C80A:D328 st01 q00000000:0000007E tm00:00000000; 0200C80A:B632 st06 q00000000:00000000 tm03:000016E7; 

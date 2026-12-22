@@ -1,0 +1,6 @@
+taking 4 s of the future again from 3a9b8c56212a346c, 64 times, each with a random half of its 2 faults
+  #####...............  8 of 32 broken (13 to 42%)  with: at 742 ms kill etcd on 2, down 192 ms
+  ###.................  4 of 32 broken (5 to 28%)  without: at 742 ms kill etcd on 2, down 192 ms
+  #####...............  8 of 32 broken (13 to 42%)  with: at 402 ms kill etcd on 3, down 344 ms
+  ###.................  4 of 32 broken (5 to 28%)  without: at 402 ms kill etcd on 3, down 344 ms
+12 of these futures broke, and they do not show that any one fault matters: take more, or start later

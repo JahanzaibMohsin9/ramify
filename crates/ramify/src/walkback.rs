@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 use virtax::Client;
@@ -88,8 +88,9 @@ pub async fn trials(scenario: &Arc<Scenario>, of: &[Future], tries: u32, width: 
         for (at, future) in of.iter().enumerate() {
             let (room, scenario, future) = (Arc::clone(&room), Arc::clone(scenario), future.clone());
             running.spawn(async move {
-                let _turn = room.acquire().await?;
-                future.from.room().await?;
+                let _turn = room.acquire().await.map_err(|_| anyhow!("not tried"))?;
+                // Without room now there will be none for the others either, and each would wait as long to learn it.
+                future.from.room().await.inspect_err(|_| room.close())?;
                 let fork = future.from.fork(&format!("{}-try-{at}-{number}", scenario.name)).await?;
                 let judged = async {
                     fork.release().await?;
@@ -120,7 +121,8 @@ pub async fn trials(scenario: &Arc<Scenario>, of: &[Future], tries: u32, width: 
             Ok((at, Ok(verdict))) if verdict.broken() => tallies[at].broken += 1,
             Ok((at, Ok(verdict))) if !verdict.unsure() => tallies[at].kept += 1,
             Ok((at, _)) => tallies[at].unsure += 1,
-            Err(error) => failed = Err(error),
+            // The first says why; those after it may only say that they were not tried.
+            Err(error) => failed = failed.and(Err(error)),
         }
     }
     failed.map(|()| tallies)

@@ -171,9 +171,9 @@ enum Do {
         #[arg(long, default_value_t = 5)]
         rounds: u32,
         /// Capture without the protocol instead, which must fail: "apart" does it member by member, "plain" with
-        /// Virtax alone, all at the same moment. Two more are other ways to do it right, to compare with: "paused"
-        /// pauses every machine, asks for every capture and resumes them; "paused-ready" resumes them only once every
-        /// point is ready
+        /// Virtax alone, all at the same moment. Two more use Virtax's pause, to compare with: "paused" pauses every
+        /// machine, asks for every capture and resumes them, which fails now and then on a busy server;
+        /// "paused-ready" resumes them only once every point is ready
         #[arg(long, value_parser = ["apart", "plain", "paused", "paused-ready"])]
         control: Option<String>,
     },

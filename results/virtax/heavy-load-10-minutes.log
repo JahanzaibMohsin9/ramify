@@ -1,0 +1,55 @@
+leader 2 follower 3
+sh: 1: cannot open /proc/61/cmdline: No such file
+10.200.0.3 answers, but has not come to a change that was agreed 600 s ago
+Error: it ended with 1
+-- member 2, connections with port 7402 (1CEA)
+   2: 0200C80A:1CEA 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 606 1 00000000385de55a 100 0 0 10 0                       
+  16: 0200C80A:B3F6 0300C80A:1CEA 01 00000000:00000000 00:00000000 00000000     0        0 610 1 000000002da7b92e 20 4 1 10 -1                       
+  22: 0200C80A:B632 0300C80A:1CEA 01 00000000:00000000 00:00000000 00000000     0        0 801 2 00000000f40cd4b8 20 4 30 10 -1                      
+  32: 0200C80A:8CC2 0100C80A:1CEA 01 00000000:00000000 00:00000000 00000000     0        0 607 1 000000002307abaa 20 4 30 10 -1                      
+  33: 0200C80A:8CD2 0100C80A:1CEA 01 00000000:00000000 00:00000000 00000000     0        0 609 3 000000005401c629 20 4 1 10 -1                       
+-- member 3, connections with port 7402 (1CEA)
+   0: 0300C80A:1CEA 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 543 1 000000006dd64e56 100 0 0 10 0                       
+   4: 0300C80A:1CEA 0200C80A:B632 01 00000000:00000000 00:00000000 00000000     0        0 578 2 00000000ca8f6a29 20 4 29 10 -1                      
+-- member 2, end of its log
+==> /var/log/ramify/compact.log <==
+
+==> /var/log/ramify/control.log <==
+2026-12-22T12:40:12.242369Z  INFO openraft::core::sm::worker: openraft::core::sm::worker::Worker<_, _>::run_command: build snapshot
+2026-12-22T12:40:12.242405Z  INFO build_snapshot: openraft::core::sm::worker: openraft::core::sm::worker::Worker<_, _>::build_snapshot: returning; spawned building snapshot task
+2026-12-22T12:40:12.243227Z  INFO openraft::core::raft_core: sm::StateMachine command done: BuildSnapshotDone: {last_log:T1-N9669589932145371205.209145, last_membership: {log_id:T0-N9669589932145371205.0, {voters:[{9669586633610486572:BasicNode { addr: "10.200.0.1" },9669588832633742994:BasicNode { addr: "10.200.0.3" },9669589932145371205:BasicNode { addr: "10.200.0.2" }}], learners:[]}}}: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_state_machine_result
+2026-12-22T12:40:12.243246Z  INFO openraft::engine::engine_impl: openraft::engine::engine_impl::Engine<_, _>::on_building_snapshot_done: snapshot_meta: {last_log:T1-N9669589932145371205.209145, last_membership: {log_id:T0-N9669589932145371205.0, {voters:[{9669586633610486572:BasicNode { addr: "10.200.0.1" },9669588832633742994:BasicNode { addr: "10.200.0.3" },9669589932145371205:BasicNode { addr: "10.200.0.2" }}], learners:[]}}}
+2026-12-22T12:40:12.243253Z  INFO openraft::engine::handler::snapshot_handler: update_snapshot: SnapshotMeta { last_log_id: Some(LogId { leader_id: LeaderId { term: 1, node_id: 9669589932145371205 }, index: 209145 }), last_membership: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 9669589932145371205 }, index: 0 }), membership: Membership { configs: [{9669586633610486572, 9669588832633742994, 9669589932145371205}], nodes: {9669586633610486572: BasicNode { addr: "10.200.0.1" }, 9669588832633742994: BasicNode { addr: "10.200.0.3" }, 9669589932145371205: BasicNode { addr: "10.200.0.2" }} } } }
+2026-12-22T12:40:24.149315Z  INFO virtax_control::sizes: sizes allocated_in_arenas_bytes=43622512 allocated_mapped_bytes=34398320 allocated_free_bytes=118902672 state_rows=799 state_bytes=41604 state_versions=3 events_kept=50000 rows_store_buffers_bytes=1684988 rows_store_journal_bytes=67108864 log_buffers_bytes=11489431 log_journal_bytes=39773695
+2026-12-22T12:40:24.269200Z  INFO openraft::engine::handler::snapshot_handler: push snapshot building command
+2026-12-22T12:40:24.270444Z  INFO openraft::core::sm::worker: openraft::core::sm::worker::Worker<_, _>::run_command: build snapshot
+2026-12-22T12:40:24.270540Z  INFO build_snapshot: openraft::core::sm::worker: openraft::core::sm::worker::Worker<_, _>::build_snapshot: returning; spawned building snapshot task
+2026-12-22T12:40:24.271442Z  INFO openraft::core::raft_core: sm::StateMachine command done: BuildSnapshotDone: {last_log:T1-N9669589932145371205.214145, last_membership: {log_id:T0-N9669589932145371205.0, {voters:[{9669586633610486572:BasicNode { addr: "10.200.0.1" },9669588832633742994:BasicNode { addr: "10.200.0.3" },9669589932145371205:BasicNode { addr: "10.200.0.2" }}], learners:[]}}}: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_state_machine_result
+2026-12-22T12:40:24.271460Z  INFO openraft::engine::engine_impl: openraft::engine::engine_impl::Engine<_, _>::on_building_snapshot_done: snapshot_meta: {last_log:T1-N9669589932145371205.214145, last_membership: {log_id:T0-N9669589932145371205.0, {voters:[{9669586633610486572:BasicNode { addr: "10.200.0.1" },9669588832633742994:BasicNode { addr: "10.200.0.3" },9669589932145371205:BasicNode { addr: "10.200.0.2" }}], learners:[]}}}
+2026-12-22T12:40:24.271466Z  INFO openraft::engine::handler::snapshot_handler: update_snapshot: SnapshotMeta { last_log_id: Some(LogId { leader_id: LeaderId { term: 1, node_id: 9669589932145371205 }, index: 214145 }), last_membership: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 9669589932145371205 }, index: 0 }), membership: Membership { configs: [{9669586633610486572, 9669588832633742994, 9669589932145371205}], nodes: {9669586633610486572: BasicNode { addr: "10.200.0.1" }, 9669588832633742994: BasicNode { addr: "10.200.0.3" }, 9669589932145371205: BasicNode { addr: "10.200.0.2" }} } } }
+
+==> /var/log/ramify/load.log <==
+no key yet: 2026-12-22T12:18:34.915876Z ERROR virtax_control: no control node took the change: code: 'The service is currently unavailable', message: "tcp connect error", source: tonic::transport::Error(Transport, ConnectError(ConnectError("tcp connect error", 10.200.0.3:7401, Os { code: 111, kind: ConnectionRefused, message: "Connection refused" }))): transport error: tcp connect error: tcp connect error: Connection refused (os error 111)
+no key yet: 2026-12-22T12:18:35.238076Z ERROR virtax_control: no control node took the change: code: 'The service is currently unavailable', message: "tcp connect error", source: tonic::transport::Error(Transport, ConnectError(ConnectError("tcp connect error", 10.200.0.3:7401, Os { code: 111, kind: ConnectionRefused, message: "Connection refused" }))): transport error: tcp connect error: tcp connect error: Connection refused (os error 111)
+no key yet: 2026-12-22T12:18:35.560211Z ERROR virtax_control: no control node took the change: code: 'The service is currently unavailable', message: "tcp connect error", source: tonic::transport::Error(Transport, ConnectError(ConnectError("tcp connect error", 10.200.0.3:7401, Os { code: 111, kind: ConnectionRefused, message: "Connection refused" }))): transport error: tcp connect error: tcp connect error: Connection refused (os error 111)
+-- member 3, end of its log
+==> /var/log/ramify/compact.log <==
+
+==> /var/log/ramify/control.log <==
+2026-12-22T12:40:33.123185Z  INFO virtax_cluster::proposer: the log is purged up to a snapshot of the state applied=1829
+2026-12-22T12:40:33.123903Z  INFO openraft::core::raft_core: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_api_msg: received RaftMsg::ExternalCommand, cmd: Snapshot
+2026-12-22T12:40:33.123920Z  INFO openraft::engine::handler::snapshot_handler: push snapshot building command
+2026-12-22T12:40:33.123933Z  INFO openraft::core::raft_core: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_api_msg: received RaftMsg::ExternalCommand, cmd: PurgeLog[..=1829]
+2026-12-22T12:40:33.123938Z  INFO openraft::engine::engine_impl: openraft::engine::engine_impl::Engine<_, _>::trigger_purge_log: index: 1829
+2026-12-22T12:40:33.123947Z  INFO openraft::engine::engine_impl: no update, already scheduled: T1-N9669589932145371205.1829; index: 1829
+2026-12-22T12:40:33.123979Z  INFO openraft::core::sm::worker: openraft::core::sm::worker::Worker<_, _>::run_command: build snapshot
+2026-12-22T12:40:33.124006Z  INFO build_snapshot: openraft::core::sm::worker: openraft::core::sm::worker::Worker<_, _>::build_snapshot: returning; spawned building snapshot task
+2026-12-22T12:40:33.124032Z  INFO openraft::core::raft_core: sm::StateMachine command done: BuildSnapshotDone: {last_log:T1-N9669589932145371205.1829, last_membership: {log_id:T0-N9669589932145371205.0, {voters:[{9669586633610486572:BasicNode { addr: "10.200.0.1" },9669588832633742994:BasicNode { addr: "10.200.0.3" },9669589932145371205:BasicNode { addr: "10.200.0.2" }}], learners:[]}}}: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_state_machine_result
+2026-12-22T12:40:33.124045Z  INFO openraft::engine::engine_impl: openraft::engine::engine_impl::Engine<_, _>::on_building_snapshot_done: snapshot_meta: {last_log:T1-N9669589932145371205.1829, last_membership: {log_id:T0-N9669589932145371205.0, {voters:[{9669586633610486572:BasicNode { addr: "10.200.0.1" },9669588832633742994:BasicNode { addr: "10.200.0.3" },9669589932145371205:BasicNode { addr: "10.200.0.2" }}], learners:[]}}}
+2026-12-22T12:40:33.124054Z  INFO openraft::engine::handler::snapshot_handler: update_snapshot: SnapshotMeta { last_log_id: Some(LogId { leader_id: LeaderId { term: 1, node_id: 9669589932145371205 }, index: 1829 }), last_membership: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 9669589932145371205 }, index: 0 }), membership: Membership { configs: [{9669586633610486572, 9669588832633742994, 9669589932145371205}], nodes: {9669586633610486572: BasicNode { addr: "10.200.0.1" }, 9669588832633742994: BasicNode { addr: "10.200.0.3" }, 9669589932145371205: BasicNode { addr: "10.200.0.2" }} } } }
+2026-12-22T12:40:33.124065Z  INFO openraft::engine::handler::snapshot_handler: No need to install a smaller snapshot: current snapshot last_log_id(T1-N9669589932145371205.1829), new snapshot last_log_id(T1-N9669589932145371205.1829)
+
+==> /var/log/ramify/load.log <==
+-- the leader's process is restarted
+10.200.0.3 answers, but has not come to a change that was agreed 60 s ago
+Error: it ended with 1

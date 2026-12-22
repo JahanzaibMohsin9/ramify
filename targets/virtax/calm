@@ -1,0 +1,40 @@
+#!/bin/bash
+# Cuts the power of a follower that its leader is waiting for, ends the load, and then looks on for some time: does the
+# follower come to new changes, and does it once the leader's process is started anew?
+#   targets/virtax/calm SCENARIO [TIMES] [SECONDS]
+# With no load there is no election either, and an election is the other thing that ends the wait.
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+export ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
+export scenario=$1 times=${2:-4} seconds=${3:-300} all=10.200.0.1,10.200.0.2,10.200.0.3
+name=$(sed -n 's/^name = "\(.*\)"/\1/p' "$scenario" | head -1)
+# An exploration leaves the point it started from.
+"$ramify" explore "$scenario" --branches 1 --steps 1 --faults kill --runs "$(mktemp -d)" >/dev/null
+point=$("$ramify" ls | awk -v name="$name-root-" '$1 == "point" && index($NF, name) == 1 && !found { print $2; found = 1 }')
+export point
+strike() { "$ramify" strike "$scenario" "$cluster" "{\"lasts\":0,\"at\":0,\"fault\":$1}"; }
+follows() { "$ramify" exec "$cluster" "$leader" -- /opt/ctlcheck follows "$all" "$1" 2>&1 | head -1; }
+once() {
+    cluster=$("$ramify" fork "$point" --name calm) || return
+    sleep 2
+    leader=$("$ramify" exec "$cluster" 1 -- /opt/ctlcheck leader 10.200.0.1)
+    member=$((leader % 3 + 1))
+    # shellcheck disable=SC2016
+    "$ramify" exec "$cluster" "$member" -- sh -c 'for p in /proc/[0-9]*; do
+        case "$(tr "\0" " " <$p/cmdline 2>/dev/null)" in /opt/virtax-control*) kill -STOP "${p#/proc/}" ;; esac; done' 2>/dev/null
+    sleep 0.5
+    strike "{\"kind\":\"power_cut\",\"member\":$member,\"down\":100}"
+    for each in 1 2 3; do
+        "$ramify" exec "$cluster" $each -- sh -c 'pkill -f "ctlcheck [l]oad"; pkill -f "ctlcheck [c]ompact"; true'
+    done
+    began=$SECONDS late=0 well=0
+    while [ $((SECONDS - began)) -lt "$seconds" ]; do
+        case "$(follows 5)" in *"has not come"*) late=$((late + 1)) ;; *"every node came"*) well=$((well + 1)) ;; esac
+        sleep 15
+    done
+    strike "{\"kind\":\"kill\",\"program\":\"control\",\"member\":$leader,\"down\":0}"
+    echo "power cut of $member: behind at $late of $((late + well)) checks in $seconds s. The leader, $leader, started anew: $(follows 30)"
+    "$ramify" rm "$cluster" >/dev/null
+}
+export -f once strike follows
+seq "$times" | xargs -P "$times" -I{} bash -c once

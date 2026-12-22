@@ -1,0 +1,9 @@
+walking back from: nodes agree (member 1): nodes differ in 1 networks, such as net_2d6f5b9f54f7899f48d0: 10.200.0.1 has {"value": "3"}, 10.200.0.2 has nothing
+  dd1b0adbb437b410  ....................  0 of  8 broken (0 to 32%)  after: the last point known to be well
+  61ecbd7711b2b53f  ....................  0 of  8 broken (0 to 32%)  after: run on for 1500 ms
+  8a0630f3836decbf  ....................  0 of  8 broken (0 to 32%)  after: at 670 ms deafen 3 for 484 ms
+  965d5cd2d3eb0206  ####################  8 of  8 broken (68 to 100%)  after: at 22 ms kill control on 1, down 321 ms
+it turned with: at 22 ms kill control on 1, down 321 ms
+  taken again:       ####################  8 of  8 broken (68 to 100%)  from 8a0630f3836decbf
+open the cluster just before: ramify fork 8a0630f3836decbf
+open the cluster just after:  ramify fork 965d5cd2d3eb0206

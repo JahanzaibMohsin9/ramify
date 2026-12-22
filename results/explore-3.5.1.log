@@ -1,87 +1,248 @@
-exploring etcd-3.5.1 from 2b88d2b28d555bc8 with seed 11
-ok      branch   1  depth  0  12.4 s  at 149 ms deafen 1 for 807 ms | at 566 ms degrade the network of 3 (+112 to 150 ms, 7.3% lost) for 896 ms | at 460 ms degrade the network of 3 (+119 to 131 ms, 5.3% lost) for 777 ms
-ok      branch   5  depth  0  12.4 s  at 1 ms move the clock of 1 by 45393 ms | at 512 ms move the clock of 1 by -59196 ms | run on for 1500 ms
-ok      branch   2  depth  0  12.4 s  at 294 ms degrade the network of 1 (+29 to 119 ms, 7.6% lost) for 391 ms | at 523 ms degrade the network of 2 (+25 to 158 ms, 18.5% lost) for 862 ms | at 7 ms degrade the network of 2 (+64 to 150 ms, 16% lost) for 1318 ms
-ok      branch   4  depth  0  12.4 s  run on for 1500 ms | at 454 ms degrade the network of 3 (+114 to 130 ms, 16.3% lost) for 1031 ms | at 518 ms isolate 2 for 646 ms
-ok      branch   3  depth  0  12.7 s  at 136 ms cut the power of 2, off 307 ms | at 739 ms degrade the network of 1 (+12 to 96 ms, 11.6% lost) for 349 ms | at 70 ms move the clock of 3 by -39477 ms
-ok      branch   9  depth  3  10.5 s  run on for 1500 ms | at 58 ms move the clock of 3 by -35047 ms | run on for 1500 ms
-ok      branch  10  depth  3  10.3 s  at 414 ms deafen 1 for 210 ms | at 531 ms isolate 3 for 556 ms | at 57 ms degrade the network of 2 (+149 to 150 ms, 19.8% lost) for 1000 ms
-ok      branch   8  depth  3  11.0 s  at 699 ms deafen 2 for 251 ms | at 287 ms degrade the network of 3 (+101 to 183 ms, 13.4% lost) for 915 ms | at 717 ms kill etcd on 2, down 170 ms
-ok      branch   7  depth  3  24.9 s  run on for 1500 ms | at 358 ms kill etcd on 2, down 327 ms | at 55 ms cut the power of 1, off 160 ms
-ok      branch  13  depth  6  14.0 s  at 536 ms kill etcd on 3, down 476 ms | at 234 ms move the clock of 3 by -12314 ms | run on for 1500 ms
-ok      branch   6  depth  3  25.1 s  at 173 ms degrade the network of 2 (+143 to 276 ms, 18.1% lost) for 688 ms | run on for 1500 ms | at 522 ms cut the power of 2, off 35 ms
-ok      branch  12  depth  3  14.5 s  run on for 1500 ms | run on for 1500 ms | at 585 ms kill etcd on 2, down 47 ms
-ok      branch  11  depth  3  14.5 s  at 38 ms cut the power of 1, off 166 ms | at 406 ms degrade the network of 2 (+135 to 255 ms, 14.9% lost) for 218 ms | at 553 ms kill etcd on 1, down 171 ms
-BROKEN  branch  16  depth  6  11.7 s  at 91 ms move the clock of 3 by -55967 ms | run on for 1500 ms | at 717 ms kill etcd on 3, down 81 ms
-        members agree (member 1): members differ at the same applied index 7689: member 1 revision 7679 hash f3af8e3c, member 2 revision 7679 hash f3af8e3c, member 3 revision 7678 hash 91a6bffe
-ok      branch  15  depth  9  11.8 s  at 745 ms kill etcd on 1, down 89 ms | run on for 1500 ms | at 427 ms deafen 2 for 514 ms
-ok      branch  14  depth  6  11.9 s  run on for 1500 ms | at 421 ms move the clock of 2 by 21253 ms | at 657 ms deafen 2 for 250 ms
-ok      branch  18  depth  6  11.4 s  at 630 ms degrade the network of 3 (+85 to 101 ms, 14.2% lost) for 574 ms | run on for 1500 ms | at 736 ms kill etcd on 2, down 133 ms
-ok      branch  17  depth  6  11.8 s  at 85 ms kill etcd on 2, down 281 ms | at 167 ms isolate 1 for 435 ms | at 261 ms move the clock of 1 by 3736 ms
-ok      branch  21  depth  6  11.9 s  at 578 ms isolate 3 for 770 ms | at 279 ms kill etcd on 3, down 466 ms | at 462 ms deafen 2 for 673 ms
-ok      branch  19  depth  9  12.0 s  at 721 ms kill etcd on 1, down 90 ms | at 731 ms deafen 1 for 403 ms | at 421 ms kill etcd on 1, down 408 ms
-ok      branch  23  depth  9  11.9 s  run on for 1500 ms | at 114 ms stall etcd on 3 for 823 ms | run on for 1500 ms
-ok      branch  22  depth  6  12.0 s  at 288 ms stall etcd on 1 for 127 ms | run on for 1500 ms | at 283 ms move the clock of 1 by 18292 ms
-ok      branch  20  depth  6  12.0 s  run on for 1500 ms | at 45 ms deafen 2 for 1385 ms | at 597 ms deafen 3 for 687 ms
-ok      branch  28  depth  9  12.3 s  run on for 1500 ms | at 481 ms deafen 2 for 598 ms | at 271 ms move the clock of 1 by 1863 ms
-ok      branch  25  depth  9  12.9 s  at 578 ms move the clock of 2 by -6212 ms | at 159 ms stall etcd on 1 for 1094 ms | at 454 ms stall etcd on 3 for 868 ms
-ok      branch  27  depth  6  12.9 s  at 184 ms cut the power of 1, off 285 ms | run on for 1500 ms | at 287 ms kill etcd on 1, down 537 ms
-ok      branch  24  depth  6  27.7 s  run on for 1500 ms | at 665 ms deafen 3 for 496 ms | at 79 ms cut the power of 2, off 158 ms
-ok      branch  26  depth 12  27.7 s  run on for 1500 ms | at 402 ms cut the power of 1, off 150 ms | at 124 ms deafen 2 for 1179 ms
-ok      branch  30  depth 12  14.3 s  at 233 ms isolate 3 for 1105 ms | run on for 1500 ms | at 504 ms move the clock of 3 by 39308 ms
-ok      branch  29  depth  6  14.4 s  at 254 ms move the clock of 3 by -9928 ms | at 81 ms move the clock of 1 by -20704 ms | at 534 ms deafen 2 for 167 ms
-ok      branch  31  depth 12  16.2 s  at 514 ms cut the power of 1, off 171 ms | at 394 ms degrade the network of 1 (+33 to 129 ms, 4.8% lost) for 1014 ms | at 95 ms stall etcd on 1 for 835 ms
-ok      branch  35  depth  9  14.8 s  at 320 ms degrade the network of 3 (+101 to 114 ms, 14.6% lost) for 409 ms | at 695 ms degrade the network of 1 (+125 to 238 ms, 9.5% lost) for 179 ms | at 346 ms isolate 3 for 654 ms
-ok      branch  33  depth 12  14.9 s  at 453 ms kill etcd on 1, down 350 ms | run on for 1500 ms | at 636 ms move the clock of 1 by 23845 ms
-ok      branch  34  depth  9  14.9 s  at 576 ms move the clock of 2 by 56361 ms | at 644 ms stall etcd on 2 for 757 ms | at 221 ms deafen 1 for 798 ms
-ok      branch  36  depth 15  13.1 s  at 169 ms stall etcd on 1 for 1129 ms | at 427 ms degrade the network of 3 (+194 to 286 ms, 13% lost) for 347 ms | at 605 ms stall etcd on 1 for 693 ms
-ok      branch  32  depth  9  15.5 s  at 36 ms isolate 1 for 966 ms | at 145 ms cut the power of 3, off 60 ms | run on for 1500 ms
-ok      branch  40  depth  0  12.0 s  at 153 ms kill etcd on 3, down 257 ms | at 218 ms deafen 3 for 696 ms | run on for 1500 ms
-BROKEN  branch  37  depth 15  12.4 s  at 633 ms stall etcd on 3 for 759 ms | at 489 ms kill etcd on 3, down 458 ms | at 683 ms move the clock of 2 by 37994 ms
-        members agree (member 1): members differ at the same applied index 16261: member 1 revision 16248 hash 3a53431e, member 2 revision 16248 hash 3a53431e, member 3 revision 16247 hash 3fd34950
-ok      branch  41  depth  6  12.0 s  run on for 1500 ms | at 451 ms kill etcd on 3, down 479 ms | at 153 ms move the clock of 1 by 15301 ms
-ok      branch  39  depth 15  12.1 s  at 419 ms kill etcd on 1, down 165 ms | at 183 ms kill etcd on 3, down 435 ms | at 381 ms degrade the network of 1 (+172 to 210 ms, 4.5% lost) for 165 ms
-ok      branch  38  depth 15  12.1 s  at 453 ms move the clock of 3 by 41023 ms | at 487 ms degrade the network of 3 (+115 to 267 ms, 0.8% lost) for 568 ms | run on for 1500 ms
-ok      branch  44  depth  0  11.1 s  at 583 ms move the clock of 2 by 30223 ms | at 581 ms degrade the network of 3 (+51 to 125 ms, 5.9% lost) for 912 ms | at 684 ms stall etcd on 1 for 292 ms
-ok      branch  42  depth  9  11.6 s  at 60 ms isolate 3 for 232 ms | at 191 ms stall etcd on 3 for 1130 ms | run on for 1500 ms
-ok      branch  43  depth 18  11.6 s  run on for 1500 ms | run on for 1500 ms | at 119 ms stall etcd on 1 for 877 ms
-ok      branch  45  depth  6  11.2 s  at 596 ms stall etcd on 3 for 596 ms | at 99 ms deafen 1 for 548 ms | at 577 ms isolate 1 for 907 ms
-ok      branch  46  depth  0  11.2 s  at 748 ms isolate 2 for 426 ms | at 32 ms stall etcd on 2 for 453 ms | run on for 1500 ms
-ok      branch  49  depth 15  11.6 s  at 25 ms deafen 1 for 1042 ms | at 367 ms deafen 1 for 362 ms | run on for 1500 ms
-ok      branch  50  depth 21  11.6 s  run on for 1500 ms | run on for 1500 ms | at 574 ms stall etcd on 3 for 517 ms
-ok      branch  48  depth 21  11.7 s  at 55 ms isolate 2 for 1127 ms | at 721 ms move the clock of 2 by -40891 ms | at 168 ms kill etcd on 2, down 491 ms
-ok      branch  51  depth 15  11.2 s  run on for 1500 ms | at 419 ms move the clock of 1 by 12170 ms | run on for 1500 ms
-ok      branch  47  depth  6  23.6 s  at 184 ms degrade the network of 1 (+60 to 112 ms, 12.6% lost) for 1217 ms | at 391 ms deafen 2 for 962 ms | at 83 ms cut the power of 3, off 175 ms
-ok      branch  52  depth 18  11.5 s  at 620 ms kill etcd on 3, down 82 ms | at 385 ms deafen 3 for 1091 ms | run on for 1500 ms
-ok      branch  54  depth 18  11.5 s  at 165 ms deafen 1 for 801 ms | at 636 ms stall etcd on 3 for 828 ms | at 486 ms stall etcd on 1 for 183 ms
-ok      branch  53  depth 15  11.5 s  at 93 ms isolate 1 for 446 ms | at 242 ms degrade the network of 1 (+184 to 319 ms, 19.7% lost) for 1201 ms | at 415 ms isolate 1 for 1080 ms
-ok      branch  58  depth 18  12.0 s  at 714 ms move the clock of 3 by 1883 ms | at 653 ms degrade the network of 3 (+104 to 211 ms, 10.9% lost) for 830 ms | at 428 ms isolate 3 for 918 ms
-ok      branch  57  depth 18  12.1 s  at 518 ms degrade the network of 1 (+194 to 254 ms, 0.7% lost) for 952 ms | at 527 ms stall etcd on 1 for 211 ms | at 415 ms degrade the network of 2 (+68 to 239 ms, 9.9% lost) for 116 ms
-ok      branch  55  depth 18  24.0 s  run on for 1500 ms | at 47 ms cut the power of 1, off 230 ms | at 656 ms isolate 3 for 820 ms
-ok      branch  56  depth 18  21.2 s  at 250 ms stall etcd on 1 for 1226 ms | at 280 ms kill etcd on 2, down 526 ms | at 694 ms cut the power of 3, off 183 ms
-ok      branch  59  depth 18  20.9 s  at 184 ms deafen 1 for 137 ms | at 195 ms cut the power of 1, off 170 ms | at 724 ms isolate 2 for 364 ms
-ok      branch  62  depth  6  13.8 s  at 476 ms deafen 3 for 317 ms | at 644 ms stall etcd on 2 for 236 ms | run on for 1500 ms
-ok      branch  60  depth  0  14.3 s  at 397 ms stall etcd on 1 for 405 ms | run on for 1500 ms | at 424 ms stall etcd on 2 for 480 ms
-ok      branch  63  depth 15  13.9 s  at 251 ms isolate 3 for 871 ms | at 4 ms deafen 2 for 1407 ms | at 181 ms deafen 3 for 1202 ms
-ok      branch  61  depth  6  14.2 s  run on for 1500 ms | at 444 ms isolate 1 for 990 ms | at 368 ms degrade the network of 1 (+15 to 91 ms, 8.7% lost) for 712 ms
-ok      branch  64  depth 15  15.1 s  at 737 ms isolate 2 for 673 ms | at 287 ms cut the power of 1, off 227 ms | at 137 ms stall etcd on 1 for 638 ms
-ok      branch  65  depth  9  16.9 s  at 627 ms deafen 3 for 392 ms | run on for 1500 ms | at 150 ms kill etcd on 1, down 513 ms
-BROKEN  branch  66  depth  9  16.6 s  at 158 ms cut the power of 2, off 229 ms | at 258 ms kill etcd on 1, down 369 ms | at 159 ms isolate 3 for 233 ms
-        members agree (member 1): members differ at the same applied index 8158: member 1 revision 8144 hash ff5fcb10, member 2 revision 8144 hash 8bd687de, member 3 revision 8145 hash 3d4c650e
-ok      branch  68  depth  6  16.5 s  run on for 1500 ms | run on for 1500 ms | at 327 ms move the clock of 1 by 15755 ms
-ok      branch  69  depth 15  15.8 s  at 146 ms isolate 2 for 1027 ms | run on for 1500 ms | at 46 ms stall etcd on 1 for 179 ms
-BROKEN  branch  67  depth 15  16.6 s  at 684 ms cut the power of 3, off 46 ms | at 423 ms move the clock of 1 by 13340 ms | at 426 ms deafen 3 for 361 ms
-        members agree (member 1): members differ at the same applied index 17082: member 1 revision 17069 hash 37a9f911, member 2 revision 17069 hash 37a9f911, member 3 revision 17068 hash 697c2cf2
-ok      branch  73  depth  9  12.7 s  run on for 1500 ms | run on for 1500 ms | at 743 ms stall etcd on 3 for 224 ms
-ok      branch  74  depth  6  12.7 s  at 144 ms deafen 3 for 462 ms | run on for 1500 ms | at 158 ms stall etcd on 1 for 394 ms
-ok      branch  70  depth  0  13.2 s  at 87 ms deafen 3 for 1392 ms | at 360 ms kill etcd on 1, down 440 ms | at 22 ms deafen 2 for 1304 ms
-ok      branch  71  depth  9  13.2 s  at 95 ms cut the power of 2, off 224 ms | run on for 1500 ms | run on for 1500 ms
-ok      branch  72  depth  0  18.9 s  run on for 1500 ms | at 202 ms isolate 1 for 336 ms | at 195 ms cut the power of 3, off 96 ms
-ok      branch  75  depth  0  11.7 s  at 744 ms deafen 3 for 298 ms | at 587 ms stall etcd on 1 for 713 ms | at 5 ms isolate 2 for 1105 ms
-ok      branch  79  depth 15  11.3 s  at 139 ms move the clock of 1 by -12893 ms | at 590 ms degrade the network of 2 (+199 to 301 ms, 7.3% lost) for 313 ms | at 128 ms kill etcd on 1, down 549 ms
-ok      branch  77  depth  6  11.8 s  at 458 ms move the clock of 3 by -58602 ms | at 565 ms stall etcd on 3 for 588 ms | at 63 ms isolate 1 for 299 ms
-ok      branch  76  depth  0  11.8 s  at 406 ms degrade the network of 3 (+130 to 239 ms, 8.1% lost) for 202 ms | at 744 ms kill etcd on 3, down 238 ms | at 472 ms kill etcd on 3, down 507 ms
-ok      branch  78  depth  6  11.8 s  at 702 ms move the clock of 3 by -38130 ms | run on for 1500 ms | at 305 ms degrade the network of 1 (+138 to 284 ms, 14.8% lost) for 287 ms
-ok      branch  80  depth  6   6.9 s  at 39 ms move the clock of 1 by -45129 ms | at 305 ms stall etcd on 1 for 1140 ms | at 213 ms stall etcd on 1 for 512 ms
-80 branches, 4 findings, 256 s
-the journal is in /tmp/tmp.OJFPpZ64vk/etcd-3.5.1-1797925778
+exploring etcd-3.5.1 from ceb94e9cfe2e1940 with seed 11
+ok      branch   4  depth  0  12.6 s  run on for 1500 ms | at 454 ms degrade the network of 3 (+114 to 130 ms, 16.3% lost) for 1031 ms | at 518 ms isolate 2 for 646 ms
+ok      branch   1  depth  0  12.6 s  at 149 ms deafen 1 for 807 ms | at 566 ms degrade the network of 3 (+112 to 150 ms, 7.3% lost) for 896 ms | at 460 ms degrade the network of 3 (+119 to 131 ms, 5.3% lost) for 777 ms
+ok      branch   5  depth  0  12.6 s  at 1 ms move the clock of 1 by 45393 ms | at 512 ms move the clock of 1 by -59196 ms | run on for 1500 ms
+ok      branch   2  depth  0  12.7 s  at 294 ms degrade the network of 1 (+29 to 119 ms, 7.6% lost) for 391 ms | at 523 ms degrade the network of 2 (+25 to 158 ms, 18.5% lost) for 862 ms | at 7 ms degrade the network of 2 (+64 to 150 ms, 16% lost) for 1318 ms
+ok      branch   3  depth  0  12.8 s  at 136 ms cut the power of 2, off 307 ms | at 739 ms degrade the network of 1 (+12 to 96 ms, 11.6% lost) for 349 ms | at 70 ms move the clock of 3 by -39477 ms
+ok      branch   9  depth  3  12.2 s  run on for 1500 ms | at 58 ms move the clock of 3 by -35047 ms | run on for 1500 ms
+ok      branch  10  depth  0  12.1 s  at 414 ms deafen 1 for 210 ms | at 531 ms isolate 3 for 556 ms | at 57 ms degrade the network of 2 (+149 to 150 ms, 19.8% lost) for 1000 ms
+ok      branch   8  depth  3  12.2 s  at 699 ms deafen 2 for 251 ms | at 287 ms degrade the network of 3 (+101 to 183 ms, 13.4% lost) for 915 ms | at 717 ms kill etcd on 2, down 170 ms
+ok      branch   6  depth  3  26.7 s  at 173 ms degrade the network of 2 (+143 to 276 ms, 18.1% lost) for 688 ms | run on for 1500 ms | at 522 ms cut the power of 2, off 35 ms
+ok      branch  12  depth  3  14.4 s  run on for 1500 ms | run on for 1500 ms | at 585 ms kill etcd on 2, down 47 ms
+ok      branch   7  depth  3  26.7 s  run on for 1500 ms | at 358 ms kill etcd on 2, down 327 ms | at 55 ms cut the power of 1, off 160 ms
+ok      branch  13  depth  3  14.4 s  at 536 ms kill etcd on 3, down 476 ms | at 234 ms move the clock of 3 by -12314 ms | run on for 1500 ms
+ok      branch  11  depth  3  15.6 s  at 38 ms cut the power of 1, off 166 ms | at 406 ms degrade the network of 2 (+135 to 255 ms, 14.9% lost) for 218 ms | at 553 ms kill etcd on 1, down 171 ms
+ok      branch  18  depth  3  10.5 s  at 630 ms degrade the network of 3 (+85 to 101 ms, 14.2% lost) for 574 ms | run on for 1500 ms | at 736 ms kill etcd on 2, down 133 ms
+ok      branch  16  depth  6  11.7 s  at 91 ms move the clock of 3 by -55967 ms | run on for 1500 ms | at 717 ms kill etcd on 3, down 81 ms
+ok      branch  15  depth  0  11.7 s  at 745 ms kill etcd on 1, down 89 ms | run on for 1500 ms | at 427 ms deafen 2 for 514 ms
+ok      branch  14  depth  3  11.7 s  run on for 1500 ms | at 421 ms move the clock of 2 by 21253 ms | at 657 ms deafen 2 for 250 ms
+ok      branch  17  depth  6  11.7 s  at 85 ms kill etcd on 2, down 281 ms | at 167 ms isolate 1 for 435 ms | at 261 ms move the clock of 1 by 3736 ms
+BROKEN  branch  19  depth  3  11.7 s  at 721 ms kill etcd on 1, down 90 ms | at 731 ms deafen 1 for 403 ms | at 421 ms kill etcd on 1, down 408 ms
+        members agree (member 1): members differ at the same applied index 5463: member 1 revision 5450 hash c6b26323, member 2 revision 5451 hash 0eccdc66, member 3 revision 5451 hash 0eccdc66
+ok      branch  22  depth  6  11.7 s  at 288 ms stall etcd on 1 for 127 ms | run on for 1500 ms | at 283 ms move the clock of 1 by 18292 ms
+ok      branch  20  depth  3  11.7 s  run on for 1500 ms | at 45 ms deafen 2 for 1385 ms | at 597 ms deafen 3 for 687 ms
+ok      branch  23  depth  6  11.7 s  run on for 1500 ms | at 114 ms stall etcd on 3 for 823 ms | run on for 1500 ms
+ok      branch  21  depth  3  11.7 s  at 578 ms isolate 3 for 770 ms | at 279 ms kill etcd on 3, down 466 ms | at 462 ms deafen 2 for 673 ms
+ok      branch  28  depth  3  15.0 s  run on for 1500 ms | at 481 ms deafen 2 for 598 ms | at 271 ms move the clock of 1 by 1863 ms
+ok      branch  27  depth  6  15.1 s  at 184 ms cut the power of 1, off 285 ms | run on for 1500 ms | at 287 ms kill etcd on 1, down 537 ms
+ok      branch  25  depth  6  15.1 s  at 578 ms move the clock of 2 by -6212 ms | at 159 ms stall etcd on 1 for 1094 ms | at 454 ms stall etcd on 3 for 868 ms
+ok      branch  26  depth  9  15.2 s  run on for 1500 ms | at 402 ms cut the power of 1, off 150 ms | at 124 ms deafen 2 for 1179 ms
+ok      branch  24  depth  9  25.5 s  run on for 1500 ms | at 665 ms deafen 3 for 496 ms | at 79 ms cut the power of 2, off 158 ms
+ok      branch  30  depth  9   9.6 s  at 233 ms isolate 3 for 1105 ms | run on for 1500 ms | at 504 ms move the clock of 3 by 39308 ms
+ok      branch  29  depth  9   9.8 s  at 254 ms move the clock of 3 by -9928 ms | at 81 ms move the clock of 1 by -20704 ms | at 534 ms deafen 2 for 167 ms
+ok      branch  35  depth 12  17.1 s  at 320 ms degrade the network of 3 (+101 to 114 ms, 14.6% lost) for 409 ms | at 695 ms degrade the network of 1 (+125 to 238 ms, 9.5% lost) for 179 ms | at 346 ms isolate 3 for 654 ms
+ok      branch  33  depth 12  17.7 s  at 453 ms kill etcd on 1, down 350 ms | run on for 1500 ms | at 636 ms move the clock of 1 by 23845 ms
+ok      branch  34  depth  3  17.3 s  at 576 ms move the clock of 2 by 56361 ms | at 644 ms stall etcd on 2 for 757 ms | at 221 ms deafen 1 for 798 ms
+ok      branch  31  depth  9  27.1 s  at 514 ms cut the power of 1, off 171 ms | at 394 ms degrade the network of 1 (+33 to 129 ms, 4.8% lost) for 1014 ms | at 95 ms stall etcd on 1 for 835 ms
+ok      branch  32  depth  9  27.1 s  at 36 ms isolate 1 for 966 ms | at 145 ms cut the power of 3, off 60 ms | run on for 1500 ms
+ok      branch  36  depth 12  11.6 s  at 169 ms stall etcd on 1 for 1129 ms | at 427 ms degrade the network of 3 (+194 to 286 ms, 13% lost) for 347 ms | at 605 ms stall etcd on 1 for 693 ms
+ok      branch  39  depth 12  11.1 s  at 419 ms kill etcd on 1, down 165 ms | at 183 ms kill etcd on 3, down 435 ms | at 381 ms degrade the network of 1 (+172 to 210 ms, 4.5% lost) for 165 ms
+BROKEN  branch  40  depth 12  11.2 s  at 153 ms kill etcd on 3, down 257 ms | at 218 ms deafen 3 for 696 ms | run on for 1500 ms
+        members agree (member 1): members differ at the same applied index 12839: member 1 revision 12827 hash 1f5ce41e, member 2 revision 12827 hash 1f5ce41e, member 3 revision 12826 hash b6edb817
+ok      branch  37  depth 15  11.7 s  at 633 ms stall etcd on 3 for 759 ms | at 489 ms kill etcd on 3, down 458 ms | at 683 ms move the clock of 2 by 37994 ms
+ok      branch  38  depth 15  11.3 s  at 453 ms move the clock of 3 by 41023 ms | at 487 ms degrade the network of 3 (+115 to 267 ms, 0.8% lost) for 568 ms | run on for 1500 ms
+ok      branch  44  depth 18  11.6 s  at 583 ms move the clock of 2 by 30223 ms | at 581 ms degrade the network of 3 (+51 to 125 ms, 5.9% lost) for 912 ms | at 684 ms stall etcd on 1 for 292 ms
+ok      branch  42  depth 12  12.1 s  at 60 ms isolate 3 for 232 ms | at 191 ms stall etcd on 3 for 1130 ms | run on for 1500 ms
+ok      branch  45  depth 18  11.6 s  at 596 ms stall etcd on 3 for 596 ms | at 99 ms deafen 1 for 548 ms | at 577 ms isolate 1 for 907 ms
+ok      branch  41  depth 18  12.1 s  run on for 1500 ms | at 451 ms kill etcd on 3, down 479 ms | at 153 ms move the clock of 1 by 15301 ms
+ok      branch  43  depth 18  12.1 s  run on for 1500 ms | run on for 1500 ms | at 119 ms stall etcd on 1 for 877 ms
+ok      branch  50  depth  3  10.6 s  run on for 1500 ms | run on for 1500 ms | at 574 ms stall etcd on 3 for 517 ms
+ok      branch  46  depth 12  11.1 s  at 748 ms isolate 2 for 426 ms | at 32 ms stall etcd on 2 for 453 ms | run on for 1500 ms
+ok      branch  48  depth  3  10.7 s  at 55 ms isolate 2 for 1127 ms | at 721 ms move the clock of 2 by -40891 ms | at 168 ms kill etcd on 2, down 491 ms
+ok      branch  49  depth 12  10.7 s  at 25 ms deafen 1 for 1042 ms | at 367 ms deafen 1 for 362 ms | run on for 1500 ms
+ok      branch  51  depth  6  12.8 s  run on for 1500 ms | at 419 ms move the clock of 1 by 12170 ms | run on for 1500 ms
+ok      branch  54  depth  3  12.8 s  at 165 ms deafen 1 for 801 ms | at 636 ms stall etcd on 3 for 828 ms | at 486 ms stall etcd on 1 for 183 ms
+ok      branch  47  depth  0  24.0 s  at 184 ms degrade the network of 1 (+60 to 112 ms, 12.6% lost) for 1217 ms | at 391 ms deafen 2 for 962 ms | at 83 ms cut the power of 3, off 175 ms
+ok      branch  53  depth  6  12.8 s  at 93 ms isolate 1 for 446 ms | at 242 ms degrade the network of 1 (+184 to 319 ms, 19.7% lost) for 1201 ms | at 415 ms isolate 1 for 1080 ms
+ok      branch  52  depth 15  13.0 s  at 620 ms kill etcd on 3, down 82 ms | at 385 ms deafen 3 for 1091 ms | run on for 1500 ms
+ok      branch  57  depth 18  14.0 s  at 518 ms degrade the network of 1 (+194 to 254 ms, 0.7% lost) for 952 ms | at 527 ms stall etcd on 1 for 211 ms | at 415 ms degrade the network of 2 (+68 to 239 ms, 9.9% lost) for 116 ms
+ok      branch  58  depth  3  14.0 s  at 714 ms move the clock of 3 by 1883 ms | at 653 ms degrade the network of 3 (+104 to 211 ms, 10.9% lost) for 830 ms | at 428 ms isolate 3 for 918 ms
+ok      branch  55  depth  6  14.4 s  run on for 1500 ms | at 47 ms cut the power of 1, off 230 ms | at 656 ms isolate 3 for 820 ms
+ok      branch  59  depth  6  14.5 s  at 184 ms deafen 1 for 137 ms | at 195 ms cut the power of 1, off 170 ms | at 724 ms isolate 2 for 364 ms
+ok      branch  61  depth  9  12.4 s  run on for 1500 ms | at 444 ms isolate 1 for 990 ms | at 368 ms degrade the network of 1 (+15 to 91 ms, 8.7% lost) for 712 ms
+ok      branch  60  depth  3  12.5 s  at 397 ms stall etcd on 1 for 405 ms | run on for 1500 ms | at 424 ms stall etcd on 2 for 480 ms
+ok      branch  62  depth  6  12.5 s  at 476 ms deafen 3 for 317 ms | at 644 ms stall etcd on 2 for 236 ms | run on for 1500 ms
+ok      branch  56  depth  9  27.1 s  at 250 ms stall etcd on 1 for 1226 ms | at 280 ms kill etcd on 2, down 526 ms | at 694 ms cut the power of 3, off 183 ms
+ok      branch  63  depth  9  12.0 s  at 251 ms isolate 3 for 871 ms | at 4 ms deafen 2 for 1407 ms | at 181 ms deafen 3 for 1202 ms
+ok      branch  65  depth 12  21.2 s  at 627 ms deafen 3 for 392 ms | run on for 1500 ms | at 150 ms kill etcd on 1, down 513 ms
+ok      branch  68  depth  0  20.8 s  run on for 1500 ms | run on for 1500 ms | at 327 ms move the clock of 1 by 15755 ms
+ok      branch  64  depth 12  21.4 s  at 737 ms isolate 2 for 673 ms | at 287 ms cut the power of 1, off 227 ms | at 137 ms stall etcd on 1 for 638 ms
+ok      branch  67  depth 12  21.0 s  at 684 ms cut the power of 3, off 46 ms | at 423 ms move the clock of 1 by 13340 ms | at 426 ms deafen 3 for 361 ms
+ok      branch  66  depth 12  21.4 s  at 158 ms cut the power of 2, off 229 ms | at 258 ms kill etcd on 1, down 369 ms | at 159 ms isolate 3 for 233 ms
+ok      branch  73  depth 15  13.1 s  run on for 1500 ms | run on for 1500 ms | at 743 ms stall etcd on 3 for 224 ms
+ok      branch  69  depth 15  13.7 s  at 146 ms isolate 2 for 1027 ms | run on for 1500 ms | at 46 ms stall etcd on 1 for 179 ms
+ok      branch  70  depth 15  13.6 s  at 87 ms deafen 3 for 1392 ms | at 360 ms kill etcd on 1, down 440 ms | at 22 ms deafen 2 for 1304 ms
+ok      branch  71  depth 12  13.9 s  at 95 ms cut the power of 2, off 224 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  72  depth 15  27.0 s  run on for 1500 ms | at 202 ms isolate 1 for 336 ms | at 195 ms cut the power of 3, off 96 ms
+ok      branch  75  depth 12  13.2 s  at 744 ms deafen 3 for 298 ms | at 587 ms stall etcd on 1 for 713 ms | at 5 ms isolate 2 for 1105 ms
+ok      branch  76  depth 15  13.1 s  at 406 ms degrade the network of 3 (+130 to 239 ms, 8.1% lost) for 202 ms | at 744 ms kill etcd on 3, down 238 ms | at 472 ms kill etcd on 3, down 507 ms
+ok      branch  74  depth  0  13.3 s  at 144 ms deafen 3 for 462 ms | run on for 1500 ms | at 158 ms stall etcd on 1 for 394 ms
+ok      branch  77  depth  3  13.1 s  at 458 ms move the clock of 3 by -58602 ms | at 565 ms stall etcd on 3 for 588 ms | at 63 ms isolate 1 for 299 ms
+ok      branch  78  depth 18  15.2 s  at 702 ms move the clock of 3 by -38130 ms | run on for 1500 ms | at 305 ms degrade the network of 1 (+138 to 284 ms, 14.8% lost) for 287 ms
+ok      branch  79  depth  3  15.1 s  at 139 ms move the clock of 1 by -12893 ms | at 590 ms degrade the network of 2 (+199 to 301 ms, 7.3% lost) for 313 ms | at 128 ms kill etcd on 1, down 549 ms
+ok      branch  80  depth  0  15.1 s  at 39 ms move the clock of 1 by -45129 ms | at 305 ms stall etcd on 1 for 1140 ms | at 213 ms stall etcd on 1 for 512 ms
+ok      branch  81  depth  3  15.2 s  at 409 ms isolate 3 for 250 ms | at 129 ms cut the power of 1, off 148 ms | at 426 ms deafen 2 for 1073 ms
+ok      branch  82  depth  3  15.4 s  at 714 ms cut the power of 2, off 28 ms | run on for 1500 ms | at 235 ms deafen 3 for 779 ms
+ok      branch  83  depth  6  10.2 s  at 562 ms stall etcd on 1 for 421 ms | at 412 ms move the clock of 1 by -14569 ms | at 478 ms isolate 2 for 126 ms
+ok      branch  86  depth 18   9.9 s  at 201 ms deafen 2 for 287 ms | at 629 ms stall etcd on 1 for 136 ms | at 34 ms stall etcd on 3 for 1292 ms
+ok      branch  84  depth 18  10.3 s  at 4 ms degrade the network of 3 (+13 to 47 ms, 18.4% lost) for 804 ms | at 716 ms stall etcd on 3 for 127 ms | at 701 ms kill etcd on 2, down 161 ms
+ok      branch  87  depth  0  10.1 s  at 623 ms move the clock of 1 by -12444 ms | at 319 ms stall etcd on 3 for 851 ms | at 642 ms degrade the network of 2 (+30 to 47 ms, 19.5% lost) for 786 ms
+ok      branch  85  depth 18  31.3 s  run on for 1500 ms | at 387 ms cut the power of 1, off 262 ms | at 433 ms cut the power of 2, off 209 ms
+ok      branch  89  depth  0  22.2 s  at 478 ms degrade the network of 3 (+173 to 292 ms, 12.5% lost) for 124 ms | at 20 ms stall etcd on 3 for 1421 ms | at 504 ms isolate 1 for 675 ms
+ok      branch  88  depth 18  22.6 s  at 673 ms stall etcd on 3 for 357 ms | at 727 ms move the clock of 1 by -402 ms | run on for 1500 ms
+ok      branch  91  depth 18  22.2 s  at 284 ms cut the power of 3, off 242 ms | at 51 ms isolate 2 for 1387 ms | run on for 1500 ms
+ok      branch  90  depth  3  34.9 s  at 90 ms cut the power of 3, off 236 ms | at 194 ms cut the power of 2, off 313 ms | at 179 ms cut the power of 1, off 135 ms
+ok      branch  93  depth 21  12.7 s  run on for 1500 ms | at 384 ms kill etcd on 2, down 438 ms | at 261 ms deafen 3 for 448 ms
+ok      branch  92  depth 18  12.7 s  at 391 ms stall etcd on 2 for 406 ms | run on for 1500 ms | at 224 ms deafen 2 for 431 ms
+ok      branch  94  depth 12  12.3 s  at 655 ms stall etcd on 1 for 103 ms | at 82 ms degrade the network of 1 (+132 to 265 ms, 16.2% lost) for 1161 ms | at 679 ms isolate 3 for 287 ms
+ok      branch  95  depth 21  24.5 s  at 702 ms move the clock of 1 by -57248 ms | run on for 1500 ms | at 342 ms cut the power of 1, off 71 ms
+ok      branch  96  depth  0  11.9 s  at 516 ms deafen 1 for 923 ms | at 476 ms stall etcd on 1 for 561 ms | at 499 ms deafen 3 for 677 ms
+ok      branch  97  depth 21  11.8 s  at 710 ms stall etcd on 1 for 141 ms | at 610 ms move the clock of 2 by 54599 ms | at 55 ms isolate 2 for 1230 ms
+ok      branch  98  depth 15  24.6 s  at 94 ms degrade the network of 1 (+42 to 165 ms, 17.2% lost) for 449 ms | run on for 1500 ms | at 181 ms cut the power of 2, off 141 ms
+ok      branch  99  depth 15  24.7 s  run on for 1500 ms | at 86 ms cut the power of 1, off 295 ms | run on for 1500 ms
+ok      branch 101  depth 15  13.3 s  at 83 ms stall etcd on 2 for 948 ms | at 735 ms move the clock of 1 by 9659 ms | at 671 ms isolate 2 for 558 ms
+ok      branch 100  depth  3  23.8 s  at 744 ms deafen 3 for 448 ms | at 178 ms cut the power of 1, off 219 ms | at 704 ms move the clock of 2 by -9198 ms
+ok      branch 104  depth 18  12.5 s  at 518 ms isolate 2 for 794 ms | run on for 1500 ms | at 178 ms degrade the network of 1 (+138 to 157 ms, 11.7% lost) for 1075 ms
+ok      branch 102  depth 12  36.6 s  at 156 ms stall etcd on 2 for 1219 ms | at 263 ms cut the power of 2, off 251 ms | at 114 ms cut the power of 2, off 57 ms
+ok      branch 103  depth 18  24.8 s  at 648 ms kill etcd on 1, down 42 ms | at 126 ms cut the power of 3, off 179 ms | at 690 ms move the clock of 2 by -40719 ms
+ok      branch 105  depth 18  23.8 s  at 543 ms isolate 1 for 122 ms | at 565 ms isolate 1 for 143 ms | at 686 ms cut the power of 1, off 103 ms
+ok      branch 106  depth 21  12.4 s  at 710 ms stall etcd on 2 for 297 ms | at 462 ms degrade the network of 3 (+119 to 229 ms, 7.4% lost) for 527 ms | at 52 ms deafen 3 for 1000 ms
+ok      branch 107  depth 21  29.3 s  run on for 1500 ms | at 578 ms degrade the network of 3 (+108 to 150 ms, 10.5% lost) for 837 ms | at 84 ms cut the power of 2, off 180 ms
+ok      branch 109  depth 21  17.1 s  at 379 ms isolate 1 for 770 ms | at 122 ms kill etcd on 3, down 634 ms | run on for 1500 ms
+ok      branch 108  depth 21  17.2 s  run on for 1500 ms | at 680 ms degrade the network of 3 (+46 to 214 ms, 11.9% lost) for 223 ms | at 493 ms isolate 1 for 712 ms
+ok      branch 110  depth 21  17.1 s  at 34 ms cut the power of 2, off 205 ms | at 723 ms deafen 3 for 317 ms | at 541 ms move the clock of 2 by -42209 ms
+ok      branch 111  depth 21  17.5 s  at 559 ms cut the power of 2, off 147 ms | run on for 1500 ms | at 416 ms move the clock of 3 by -24989 ms
+ok      branch 115  depth 21  17.2 s  at 487 ms stall etcd on 1 for 973 ms | at 588 ms kill etcd on 1, down 57 ms | at 49 ms kill etcd on 3, down 353 ms
+ok      branch 113  depth 21  17.3 s  at 309 ms isolate 2 for 311 ms | at 545 ms deafen 2 for 819 ms | at 680 ms stall etcd on 2 for 790 ms
+ok      branch 112  depth 24  17.4 s  at 711 ms move the clock of 2 by -25323 ms | at 380 ms deafen 2 for 630 ms | at 216 ms stall etcd on 1 for 834 ms
+ok      branch 116  depth 24  17.0 s  at 290 ms degrade the network of 2 (+166 to 228 ms, 16.3% lost) for 719 ms | run on for 1500 ms | at 310 ms stall etcd on 1 for 1111 ms
+ok      branch 114  depth 21  17.7 s  at 390 ms cut the power of 1, off 139 ms | at 439 ms stall etcd on 3 for 612 ms | at 268 ms kill etcd on 1, down 615 ms
+ok      branch 117  depth 24  10.7 s  at 614 ms kill etcd on 2, down 293 ms | at 139 ms kill etcd on 1, down 286 ms | at 398 ms isolate 3 for 989 ms
+ok      branch 120  depth 24  24.9 s  at 709 ms degrade the network of 1 (+111 to 197 ms, 4.5% lost) for 245 ms | at 745 ms kill etcd on 2, down 98 ms | at 484 ms degrade the network of 3 (+164 to 224 ms, 19.2% lost) for 921 ms
+ok      branch 119  depth 24  25.3 s  at 423 ms isolate 2 for 376 ms | at 734 ms cut the power of 3, off 29 ms | at 599 ms move the clock of 2 by 54949 ms
+ok      branch 118  depth 24  25.3 s  run on for 1500 ms | at 704 ms cut the power of 1, off 123 ms | at 528 ms stall etcd on 1 for 522 ms
+ok      branch 122  depth 27  16.4 s  at 40 ms isolate 2 for 773 ms | at 677 ms stall etcd on 3 for 775 ms | at 338 ms isolate 2 for 1013 ms
+ok      branch 121  depth  3  41.4 s  at 748 ms cut the power of 1, off 85 ms | at 241 ms kill etcd on 3, down 430 ms | at 121 ms cut the power of 3, off 215 ms
+BROKEN  branch 123  depth 27  16.4 s  at 6 ms move the clock of 1 by 1337 ms | at 641 ms isolate 2 for 323 ms | at 451 ms kill etcd on 1, down 467 ms
+        members agree (member 1): members differ at the same applied index 31151: member 1 revision 31133 hash 921ebad3, member 2 revision 31134 hash d6023790, member 3 revision 31134 hash d6023790
+ok      branch 125  depth  3  16.1 s  at 238 ms isolate 3 for 981 ms | at 579 ms isolate 2 for 862 ms | at 140 ms kill etcd on 1, down 83 ms
+ok      branch 124  depth 27  16.4 s  at 134 ms cut the power of 1, off 283 ms | run on for 1500 ms | at 37 ms deafen 1 for 429 ms
+ok      branch 126  depth  6  18.1 s  at 333 ms kill etcd on 3, down 534 ms | at 213 ms stall etcd on 2 for 791 ms | at 310 ms kill etcd on 2, down 435 ms
+ok      branch 130  depth  6  17.7 s  at 516 ms isolate 1 for 594 ms | at 394 ms stall etcd on 1 for 829 ms | at 166 ms degrade the network of 1 (+60 to 143 ms, 11.8% lost) for 1323 ms
+ok      branch 129  depth  6  18.1 s  at 275 ms degrade the network of 3 (+38 to 67 ms, 19.6% lost) for 1202 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch 128  depth  6  18.5 s  at 478 ms cut the power of 2, off 115 ms | at 502 ms move the clock of 2 by 55001 ms | at 610 ms deafen 3 for 657 ms
+ok      branch 127  depth 27  33.7 s  at 611 ms cut the power of 1, off 108 ms | at 232 ms isolate 3 for 405 ms | at 299 ms cut the power of 2, off 271 ms
+ok      branch 134  depth 27  14.5 s  at 469 ms deafen 2 for 150 ms | run on for 1500 ms | at 288 ms move the clock of 3 by -48258 ms
+ok      branch 131  depth 27  15.0 s  at 79 ms degrade the network of 2 (+139 to 183 ms, 1.1% lost) for 1358 ms | at 653 ms deafen 1 for 295 ms | at 472 ms stall etcd on 3 for 315 ms
+ok      branch 133  depth 12  14.5 s  run on for 1500 ms | at 119 ms deafen 3 for 861 ms | at 726 ms stall etcd on 3 for 488 ms
+ok      branch 137  depth 27  14.8 s  at 125 ms degrade the network of 2 (+134 to 300 ms, 7% lost) for 787 ms | at 537 ms isolate 1 for 517 ms | at 252 ms degrade the network of 1 (+170 to 178 ms, 0.4% lost) for 1145 ms
+ok      branch 132  depth 27  30.1 s  at 226 ms move the clock of 2 by 59469 ms | at 723 ms cut the power of 2, off 139 ms | run on for 1500 ms
+ok      branch 135  depth  0  15.0 s  at 633 ms degrade the network of 3 (+42 to 160 ms, 9.8% lost) for 218 ms | at 602 ms move the clock of 2 by -40725 ms | at 485 ms stall etcd on 2 for 122 ms
+ok      branch 136  depth 27  14.9 s  at 459 ms stall etcd on 3 for 138 ms | run on for 1500 ms | at 724 ms stall etcd on 1 for 300 ms
+ok      branch 142  depth 12  15.9 s  at 659 ms stall etcd on 1 for 93 ms | at 585 ms stall etcd on 1 for 377 ms | at 416 ms deafen 2 for 249 ms
+ok      branch 140  depth 12  16.1 s  run on for 1500 ms | run on for 1500 ms | at 676 ms kill etcd on 1, down 362 ms
+ok      branch 141  depth 30  16.1 s  at 188 ms cut the power of 1, off 94 ms | at 238 ms kill etcd on 3, down 220 ms | run on for 1500 ms
+ok      branch 138  depth 12  39.7 s  run on for 1500 ms | at 743 ms cut the power of 1, off 93 ms | at 3 ms cut the power of 2, off 206 ms
+ok      branch 139  depth 30  24.8 s  at 405 ms deafen 2 for 453 ms | at 385 ms move the clock of 3 by -12289 ms | at 139 ms cut the power of 1, off 130 ms
+ok      branch 144  depth  0  11.8 s  at 614 ms degrade the network of 2 (+14 to 39 ms, 4.4% lost) for 272 ms | at 386 ms isolate 3 for 306 ms | at 129 ms kill etcd on 3, down 489 ms
+ok      branch 143  depth 33  12.5 s  at 27 ms move the clock of 1 by -41527 ms | run on for 1500 ms | at 609 ms stall etcd on 3 for 566 ms
+ok      branch 145  depth 33  25.0 s  at 304 ms stall etcd on 1 for 883 ms | run on for 1500 ms | at 12 ms cut the power of 1, off 112 ms
+ok      branch 146  depth 33  24.8 s  at 76 ms degrade the network of 2 (+165 to 357 ms, 16.5% lost) for 534 ms | run on for 1500 ms | at 748 ms cut the power of 2, off 67 ms
+ok      branch 147  depth 12  26.5 s  at 520 ms cut the power of 2, off 135 ms | run on for 1500 ms | at 78 ms stall etcd on 1 for 1256 ms
+ok      branch 149  depth  3  13.8 s  at 358 ms kill etcd on 2, down 309 ms | at 404 ms degrade the network of 3 (+74 to 83 ms, 1.6% lost) for 917 ms | run on for 1500 ms
+ok      branch 151  depth  3  14.4 s  at 269 ms kill etcd on 1, down 259 ms | at 377 ms deafen 3 for 336 ms | at 68 ms isolate 3 for 703 ms
+ok      branch 150  depth 12  14.6 s  at 614 ms degrade the network of 3 (+171 to 196 ms, 7% lost) for 462 ms | at 597 ms degrade the network of 2 (+30 to 204 ms, 6.1% lost) for 268 ms | at 655 ms move the clock of 2 by 36610 ms
+ok      branch 148  depth  3  14.8 s  at 659 ms cut the power of 3, off 154 ms | at 649 ms kill etcd on 2, down 257 ms | at 583 ms deafen 1 for 195 ms
+ok      branch 152  depth 15  15.7 s  at 739 ms cut the power of 1, off 185 ms | at 434 ms kill etcd on 2, down 215 ms | at 420 ms deafen 1 for 687 ms
+ok      branch 153  depth  3  13.5 s  run on for 1500 ms | at 388 ms kill etcd on 2, down 414 ms | at 118 ms kill etcd on 1, down 414 ms
+ok      branch 157  depth  3  13.1 s  at 489 ms move the clock of 1 by 10219 ms | at 269 ms stall etcd on 3 for 1120 ms | run on for 1500 ms
+ok      branch 154  depth  0  13.5 s  at 669 ms deafen 1 for 127 ms | at 548 ms degrade the network of 2 (+144 to 228 ms, 9.5% lost) for 342 ms | at 36 ms kill etcd on 2, down 402 ms
+ok      branch 155  depth  0  13.4 s  at 270 ms move the clock of 1 by -39313 ms | run on for 1500 ms | at 435 ms stall etcd on 1 for 911 ms
+BROKEN  branch 156  depth 12  15.4 s  at 293 ms cut the power of 3, off 299 ms | at 576 ms degrade the network of 1 (+136 to 183 ms, 12.2% lost) for 438 ms | at 513 ms move the clock of 3 by -44019 ms
+        members agree (member 1): members differ at the same applied index 14282: member 1 revision 14270 hash 26b4a125, member 2 revision 14270 hash 26b4a125, member 3 revision 14269 hash d350f38a
+ok      branch 158  depth 27  16.7 s  run on for 1500 ms | run on for 1500 ms | at 700 ms stall etcd on 1 for 377 ms
+ok      branch 159  depth  3  16.7 s  at 10 ms isolate 3 for 849 ms | at 115 ms move the clock of 3 by 56573 ms | at 633 ms deafen 1 for 333 ms
+ok      branch 160  depth  0  16.7 s  at 162 ms stall etcd on 3 for 754 ms | at 44 ms move the clock of 1 by 45075 ms | at 399 ms stall etcd on 1 for 608 ms
+ok      branch 161  depth 27  17.4 s  at 641 ms cut the power of 2, off 160 ms | at 747 ms isolate 3 for 388 ms | at 464 ms isolate 2 for 834 ms
+ok      branch 162  depth 27  30.7 s  at 270 ms move the clock of 3 by 1718 ms | at 432 ms isolate 2 for 956 ms | at 294 ms cut the power of 3, off 285 ms
+ok      branch 164  depth  3  14.7 s  at 240 ms degrade the network of 2 (+181 to 370 ms, 11.2% lost) for 698 ms | at 710 ms kill etcd on 2, down 195 ms | at 408 ms isolate 1 for 801 ms
+ok      branch 163  depth  0  14.9 s  run on for 1500 ms | at 127 ms degrade the network of 2 (+138 to 202 ms, 8% lost) for 423 ms | at 734 ms kill etcd on 3, down 124 ms
+ok      branch 165  depth  0  14.9 s  at 54 ms degrade the network of 3 (+122 to 180 ms, 11.1% lost) for 837 ms | run on for 1500 ms | at 393 ms kill etcd on 3, down 198 ms
+ok      branch 166  depth  3  15.0 s  run on for 1500 ms | at 558 ms isolate 1 for 926 ms | at 576 ms stall etcd on 3 for 621 ms
+ok      branch 168  depth  3  12.0 s  at 476 ms kill etcd on 3, down 114 ms | at 742 ms isolate 1 for 345 ms | at 555 ms move the clock of 3 by 16988 ms
+ok      branch 169  depth  6  12.5 s  at 443 ms isolate 3 for 252 ms | run on for 1500 ms | at 522 ms stall etcd on 2 for 840 ms
+ok      branch 170  depth 27  13.1 s  run on for 1500 ms | at 568 ms stall etcd on 1 for 601 ms | at 129 ms degrade the network of 2 (+129 to 185 ms, 10.3% lost) for 834 ms
+ok      branch 171  depth  6  13.0 s  run on for 1500 ms | at 628 ms isolate 2 for 159 ms | at 41 ms isolate 2 for 393 ms
+ok      branch 167  depth  3  23.5 s  at 641 ms move the clock of 3 by 16458 ms | run on for 1500 ms | at 123 ms cut the power of 2, off 43 ms
+ok      branch 172  depth 27  10.8 s  at 743 ms move the clock of 3 by -16268 ms | at 213 ms degrade the network of 3 (+26 to 173 ms, 3.4% lost) for 531 ms | at 598 ms stall etcd on 2 for 546 ms
+ok      branch 175  depth 12  10.5 s  at 164 ms deafen 2 for 399 ms | at 209 ms isolate 1 for 488 ms | at 681 ms stall etcd on 2 for 328 ms
+ok      branch 173  depth 12  21.6 s  at 345 ms stall etcd on 1 for 1098 ms | at 263 ms cut the power of 3, off 89 ms | at 137 ms isolate 3 for 207 ms
+ok      branch 174  depth  0  21.6 s  at 609 ms deafen 2 for 469 ms | at 314 ms cut the power of 1, off 225 ms | at 125 ms deafen 1 for 507 ms
+ok      branch 178  depth  3  12.4 s  at 444 ms stall etcd on 2 for 903 ms | at 706 ms move the clock of 1 by 19112 ms | run on for 1500 ms
+ok      branch 177  depth  3  13.3 s  at 639 ms kill etcd on 1, down 298 ms | run on for 1500 ms | at 458 ms degrade the network of 1 (+165 to 268 ms, 19.9% lost) for 858 ms
+ok      branch 176  depth  0  26.1 s  at 713 ms stall etcd on 3 for 116 ms | at 260 ms cut the power of 1, off 44 ms | at 286 ms stall etcd on 2 for 707 ms
+ok      branch 181  depth 27  13.3 s  at 647 ms degrade the network of 1 (+149 to 328 ms, 17% lost) for 498 ms | at 100 ms deafen 1 for 1083 ms | at 592 ms isolate 2 for 216 ms
+ok      branch 180  depth 27  13.5 s  at 19 ms move the clock of 1 by -48467 ms | at 71 ms deafen 1 for 1187 ms | run on for 1500 ms
+ok      branch 182  depth  6  12.9 s  run on for 1500 ms | run on for 1500 ms | at 543 ms kill etcd on 3, down 236 ms
+ok      branch 179  depth 12  26.8 s  at 388 ms move the clock of 1 by -4171 ms | at 447 ms degrade the network of 1 (+125 to 162 ms, 11.4% lost) for 202 ms | at 11 ms cut the power of 2, off 199 ms
+ok      branch 185  depth  3  13.9 s  at 352 ms stall etcd on 1 for 374 ms | run on for 1500 ms | at 53 ms stall etcd on 1 for 1057 ms
+ok      branch 184  depth 27  14.0 s  at 631 ms degrade the network of 2 (+176 to 321 ms, 4.2% lost) for 650 ms | at 149 ms deafen 2 for 883 ms | run on for 1500 ms
+ok      branch 183  depth  0  14.1 s  at 322 ms move the clock of 1 by 52616 ms | run on for 1500 ms | at 523 ms degrade the network of 2 (+97 to 105 ms, 12.7% lost) for 908 ms
+ok      branch 186  depth  0  15.6 s  at 142 ms cut the power of 2, off 180 ms | at 196 ms move the clock of 1 by -34831 ms | at 620 ms isolate 3 for 403 ms
+ok      branch 188  depth 27  15.0 s  at 326 ms move the clock of 1 by 6278 ms | at 175 ms deafen 2 for 942 ms | run on for 1500 ms
+ok      branch 189  depth 27  15.6 s  at 374 ms move the clock of 2 by 25285 ms | at 632 ms stall etcd on 2 for 310 ms | at 746 ms move the clock of 2 by -20570 ms
+ok      branch 191  depth  3  14.8 s  at 402 ms stall etcd on 1 for 1026 ms | at 313 ms move the clock of 1 by -30887 ms | at 736 ms deafen 2 for 718 ms
+ok      branch 190  depth  3  19.4 s  at 347 ms cut the power of 2, off 166 ms | at 688 ms deafen 1 for 136 ms | at 57 ms stall etcd on 2 for 661 ms
+ok      branch 187  depth 27  29.0 s  at 68 ms degrade the network of 1 (+30 to 71 ms, 14.7% lost) for 965 ms | run on for 1500 ms | at 46 ms cut the power of 3, off 241 ms
+ok      branch 195  depth  0  16.9 s  at 203 ms deafen 2 for 651 ms | at 649 ms move the clock of 3 by -2524 ms | run on for 1500 ms
+ok      branch 193  depth  3  17.3 s  run on for 1500 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch 192  depth  3  17.3 s  run on for 1500 ms | run on for 1500 ms | at 291 ms degrade the network of 1 (+11 to 182 ms, 3.4% lost) for 776 ms
+ok      branch 194  depth 27  25.3 s  at 331 ms cut the power of 2, off 183 ms | at 431 ms kill etcd on 1, down 99 ms | run on for 1500 ms
+ok      branch 198  depth  0  13.8 s  at 292 ms deafen 2 for 1053 ms | at 318 ms deafen 1 for 905 ms | at 510 ms degrade the network of 3 (+89 to 251 ms, 18.6% lost) for 736 ms
+ok      branch 197  depth  0  15.0 s  run on for 1500 ms | at 594 ms stall etcd on 2 for 404 ms | at 302 ms kill etcd on 3, down 491 ms
+ok      branch 196  depth  3  21.3 s  at 217 ms cut the power of 1, off 77 ms | at 633 ms deafen 3 for 517 ms | at 298 ms isolate 2 for 673 ms
+ok      branch 199  depth 27  20.9 s  at 335 ms deafen 1 for 1105 ms | at 114 ms move the clock of 2 by -46193 ms | at 604 ms cut the power of 1, off 61 ms
+ok      branch 203  depth 27  13.4 s  at 409 ms degrade the network of 3 (+198 to 374 ms, 19.7% lost) for 612 ms | at 92 ms deafen 3 for 310 ms | at 271 ms deafen 3 for 326 ms
+ok      branch 202  depth 30  13.7 s  at 87 ms isolate 2 for 591 ms | at 625 ms stall etcd on 1 for 563 ms | at 569 ms degrade the network of 3 (+72 to 99 ms, 3.7% lost) for 559 ms
+ok      branch 200  depth 27  13.9 s  at 507 ms isolate 2 for 142 ms | at 471 ms kill etcd on 1, down 454 ms | at 404 ms kill etcd on 1, down 304 ms
+ok      branch 204  depth 30  23.0 s  at 426 ms deafen 3 for 518 ms | at 387 ms degrade the network of 3 (+96 to 247 ms, 9.8% lost) for 357 ms | at 428 ms cut the power of 1, off 147 ms
+ok      branch 201  depth 30  23.4 s  at 550 ms degrade the network of 2 (+199 to 301 ms, 9.8% lost) for 935 ms | run on for 1500 ms | at 341 ms cut the power of 2, off 147 ms
+ok      branch 206  depth 33  19.9 s  run on for 1500 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch 208  depth 33  21.0 s  run on for 1500 ms | run on for 1500 ms | at 217 ms deafen 3 for 1150 ms
+ok      branch 207  depth 33  21.2 s  at 74 ms isolate 2 for 690 ms | at 319 ms isolate 2 for 558 ms | at 604 ms stall etcd on 1 for 704 ms
+ok      branch 209  depth 33  21.2 s  run on for 1500 ms | at 97 ms degrade the network of 3 (+91 to 162 ms, 6.5% lost) for 567 ms | at 189 ms deafen 3 for 314 ms
+ok      branch 205  depth 33  23.2 s  at 562 ms cut the power of 2, off 75 ms | at 220 ms kill etcd on 1, down 522 ms | at 484 ms deafen 2 for 258 ms
+ok      branch 210  depth  3  14.6 s  at 35 ms stall etcd on 2 for 246 ms | at 347 ms degrade the network of 2 (+54 to 192 ms, 3.7% lost) for 962 ms | at 313 ms kill etcd on 1, down 70 ms
+ok      branch 212  depth  0  14.5 s  run on for 1500 ms | at 37 ms isolate 2 for 216 ms | at 64 ms degrade the network of 3 (+106 to 127 ms, 2.2% lost) for 915 ms
+ok      branch 214  depth  3  14.5 s  run on for 1500 ms | at 533 ms isolate 2 for 706 ms | at 594 ms degrade the network of 1 (+165 to 208 ms, 17% lost) for 896 ms
+ok      branch 213  depth 27  15.5 s  run on for 1500 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch 211  depth 27  17.4 s  at 714 ms move the clock of 3 by -47424 ms | at 544 ms stall etcd on 3 for 522 ms | at 731 ms kill etcd on 3, down 266 ms
+ok      branch 216  depth 12  17.5 s  at 443 ms degrade the network of 2 (+109 to 203 ms, 8.4% lost) for 893 ms | at 161 ms deafen 2 for 960 ms | at 432 ms isolate 2 for 131 ms
+ok      branch 218  depth 12  17.2 s  at 92 ms move the clock of 3 by -14949 ms | at 579 ms deafen 1 for 917 ms | at 88 ms degrade the network of 1 (+16 to 96 ms, 13.8% lost) for 335 ms
+ok      branch 219  depth 30  16.2 s  at 433 ms move the clock of 3 by 919 ms | run on for 1500 ms | at 248 ms stall etcd on 2 for 1001 ms
+ok      branch 217  depth 27  17.7 s  at 483 ms degrade the network of 1 (+90 to 165 ms, 8.8% lost) for 581 ms | at 149 ms kill etcd on 1, down 144 ms | run on for 1500 ms
+ok      branch 215  depth  3  26.0 s  at 227 ms stall etcd on 3 for 831 ms | at 196 ms cut the power of 3, off 84 ms | at 48 ms stall etcd on 1 for 761 ms
+ok      branch 223  depth  0  10.5 s  at 273 ms kill etcd on 3, down 535 ms | at 94 ms degrade the network of 3 (+149 to 196 ms, 7.5% lost) for 788 ms | run on for 1500 ms
+ok      branch 222  depth 12  10.6 s  at 438 ms degrade the network of 1 (+101 to 127 ms, 3.5% lost) for 165 ms | at 13 ms degrade the network of 3 (+117 to 128 ms, 5.8% lost) for 232 ms | at 365 ms isolate 2 for 280 ms
+ok      branch 221  depth 27  14.6 s  at 642 ms stall etcd on 2 for 254 ms | at 456 ms isolate 3 for 974 ms | at 391 ms isolate 3 for 284 ms
+ok      branch 220  depth  0  14.7 s  at 404 ms stall etcd on 1 for 308 ms | at 591 ms move the clock of 1 by -3844 ms | at 628 ms cut the power of 2, off 174 ms
+ok      branch 225  depth  3  13.9 s  at 477 ms deafen 2 for 493 ms | at 379 ms stall etcd on 2 for 741 ms | at 438 ms stall etcd on 2 for 160 ms
+ok      branch 224  depth 27  14.0 s  at 536 ms isolate 3 for 917 ms | run on for 1500 ms | at 223 ms isolate 3 for 1006 ms
+ok      branch 226  depth 12  14.5 s  at 327 ms cut the power of 2, off 227 ms | at 652 ms stall etcd on 2 for 328 ms | at 211 ms degrade the network of 1 (+151 to 163 ms, 9.8% lost) for 703 ms
+BROKEN  branch 228  depth  3  20.0 s  at 717 ms deafen 1 for 120 ms | at 28 ms cut the power of 2, off 340 ms | at 273 ms deafen 1 for 605 ms
+        members agree (member 1): members differ at the same applied index 12007: member 1 revision 11998 hash f3233e06, member 2 revision 11997 hash 04192dc1, member 3 revision 11998 hash f3233e06
+ok      branch 227  depth  3  22.3 s  run on for 1500 ms | at 119 ms kill etcd on 2, down 662 ms | at 715 ms cut the power of 2, off 46 ms
+ok      branch 229  depth  6  14.8 s  at 471 ms deafen 2 for 185 ms | at 545 ms isolate 3 for 627 ms | at 287 ms kill etcd on 3, down 199 ms
+ok      branch 230  depth  0  14.7 s  run on for 1500 ms | at 688 ms isolate 3 for 285 ms | at 57 ms kill etcd on 3, down 241 ms
+ok      branch 233  depth  6  14.5 s  at 588 ms stall etcd on 1 for 790 ms | at 511 ms kill etcd on 1, down 198 ms | run on for 1500 ms
+ok      branch 232  depth  6  14.8 s  at 231 ms degrade the network of 2 (+141 to 212 ms, 13.2% lost) for 1111 ms | at 696 ms move the clock of 3 by -59214 ms | at 448 ms move the clock of 2 by -16201 ms
+ok      branch 231  depth  6  14.8 s  at 416 ms cut the power of 1, off 85 ms | run on for 1500 ms | at 201 ms kill etcd on 2, down 320 ms
+ok      branch 234  depth 27  13.2 s  at 686 ms isolate 3 for 376 ms | at 665 ms isolate 2 for 188 ms | at 289 ms kill etcd on 2, down 351 ms
+ok      branch 235  depth 12  13.2 s  at 431 ms stall etcd on 2 for 959 ms | at 440 ms kill etcd on 3, down 445 ms | at 569 ms deafen 1 for 505 ms
+ok      branch 238  depth 12  12.9 s  at 243 ms move the clock of 2 by 22868 ms | at 120 ms kill etcd on 1, down 301 ms | at 36 ms isolate 3 for 1249 ms
+ok      branch 236  depth 12  13.2 s  at 684 ms kill etcd on 2, down 264 ms | at 548 ms deafen 1 for 455 ms | at 341 ms kill etcd on 1, down 447 ms
+ok      branch 237  depth  0  13.3 s  at 603 ms cut the power of 1, off 50 ms | at 71 ms deafen 1 for 965 ms | run on for 1500 ms
+ok      branch 239  depth  3   8.0 s  at 121 ms kill etcd on 3, down 340 ms | at 86 ms move the clock of 3 by 5213 ms | at 388 ms degrade the network of 1 (+165 to 247 ms, 9.5% lost) for 777 ms
+ok      branch 240  depth  3   9.8 s  run on for 1500 ms | at 575 ms cut the power of 3, off 140 ms | at 715 ms stall etcd on 3 for 228 ms
+240 branches, 5 findings, 880 s
+the journal is in /tmp/tmp.TvKHWbv91B/etcd-3.5.1-1797940713

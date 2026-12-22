@@ -1,0 +1,20 @@
+exploring virtax-control from 9f807b579dbf8edd with seed 31
+ok      branch   5  depth  0  13.6 s  run on for 1500 ms | run on for 1500 ms | at 720 ms isolate 1 for 768 ms
+ok      branch   2  depth  0  13.6 s  at 401 ms isolate 3 for 989 ms | at 606 ms isolate 1 for 401 ms | run on for 1500 ms
+ok      branch   4  depth  0  13.6 s  at 494 ms kill control on 3, down 52 ms | run on for 1500 ms | at 695 ms deafen 2 for 723 ms
+ok      branch   1  depth  0  13.6 s  at 296 ms deafen 1 for 226 ms | at 268 ms isolate 1 for 234 ms | at 577 ms kill control on 1, down 208 ms
+ok      branch   6  depth  3  13.0 s  at 593 ms stall control on 1 for 864 ms | at 168 ms move the clock of 3 by -820 ms | at 122 ms degrade the network of 2 (+157 to 268 ms, 8.8% lost) for 352 ms
+ok      branch   7  depth  3  13.0 s  at 478 ms kill control on 1, down 395 ms | at 210 ms move the clock of 1 by -5366 ms | at 145 ms deafen 2 for 735 ms
+ok      branch   8  depth  3  13.7 s  at 354 ms cut the power of 1, off 44 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  12  depth  0  10.4 s  at 104 ms stall control on 3 for 677 ms | run on for 1500 ms | at 153 ms deafen 1 for 784 ms
+ok      branch   9  depth  3  25.4 s  at 260 ms cut the power of 2, off 223 ms | at 183 ms cut the power of 3, off 298 ms | at 719 ms kill control on 3, down 310 ms
+ok      branch  11  depth  3  14.6 s  at 422 ms move the clock of 2 by 26447 ms | at 463 ms kill control on 1, down 506 ms | at 237 ms degrade the network of 2 (+147 to 234 ms, 13.3% lost) for 702 ms
+BROKEN  branch   3  depth  0  45.8 s  at 184 ms cut the power of 3, off 83 ms | run on for 1500 ms | at 320 ms isolate 2 for 477 ms
+        nodes follow (member 1): 10.200.0.3 answers, but has not come to a change that was agreed 30 s ago
+ok      branch  15  depth  3  11.3 s  at 178 ms degrade the network of 2 (+51 to 74 ms, 11.6% lost) for 724 ms | at 680 ms kill control on 1, down 115 ms | run on for 1500 ms
+ok      branch  14  depth  6  13.6 s  at 346 ms cut the power of 1, off 122 ms | at 66 ms deafen 2 for 318 ms | at 269 ms stall control on 1 for 368 ms
+ok      branch  13  depth  6  15.9 s  run on for 1500 ms | run on for 1500 ms | at 709 ms cut the power of 2, off 40 ms
+BROKEN  branch  10  depth  3  46.5 s  run on for 1500 ms | at 464 ms isolate 2 for 532 ms | at 187 ms cut the power of 1, off 161 ms
+        nodes follow (member 1): 10.200.0.1 answers, but has not come to a change that was agreed 30 s ago
+15 branches, 2 findings, 83 s
+the journal is in runs/virtax-control-1797939104

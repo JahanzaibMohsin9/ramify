@@ -1,0 +1,17 @@
+walking back from: nodes follow (member 1): 10.200.0.3 answers, but has not come to a change that was agreed 30 s ago
+  9f807b579dbf8edd  ....................  0 of 12 broken (0 to 24%)  after: the last point known to be well
+  00fdedfc1d026735  #################### 12 of 12 broken (76 to 100%)  after: at 184 ms cut the power of 3, off 83 ms
+  8bbdd2ef10bf2609  #################### 12 of 12 broken (76 to 100%)  after: run on for 1500 ms
+  ccd1f80b33a42222  #################### 12 of 12 broken (76 to 100%)  after: at 320 ms isolate 2 for 477 ms
+it turned with: at 184 ms cut the power of 3, off 83 ms
+  taken again:       ############........  7 of 12 broken (32 to 81%)  from 9f807b579dbf8edd
+open the cluster just before: ramify fork 9f807b579dbf8edd
+open the cluster just after:  ramify fork 00fdedfc1d026735
+taking 4 s of the future again from 9f807b579dbf8edd, 64 times, each with a random half of its 2 faults
+  #####...............  8 of 32 broken (13 to 42%)  with: at 184 ms cut the power of 3, off 83 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 184 ms cut the power of 3, off 83 ms
+  #...................  2 of 32 broken (2 to 20%)  with: at 320 ms isolate 2 for 477 ms
+  ####................  6 of 32 broken (9 to 35%)  without: at 320 ms isolate 2 for 477 ms
+what matters: at 184 ms cut the power of 3, off 83 ms
+  ####................  3 of 16 broken (7 to 43%)  only: at 184 ms cut the power of 3, off 83 ms
+  ....................  0 of 16 broken (0 to 19%)  everything but that

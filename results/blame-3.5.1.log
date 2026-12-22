@@ -1,0 +1,14 @@
+taking 9 s of the future again from ceb94e9cfe2e1940, 64 times, each with a random half of its 6 faults
+  ....................  0 of 32 broken (0 to 11%)  with: at 136 ms cut the power of 2, off 307 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 136 ms cut the power of 2, off 307 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 739 ms degrade the network of 1 (+12 to 96 ms, 11.6% lost) for 349 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 739 ms degrade the network of 1 (+12 to 96 ms, 11.6% lost) for 349 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 70 ms move the clock of 3 by -39477 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 70 ms move the clock of 3 by -39477 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 721 ms kill etcd on 1, down 90 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 721 ms kill etcd on 1, down 90 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 731 ms deafen 1 for 403 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 731 ms deafen 1 for 403 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 421 ms kill etcd on 1, down 408 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 421 ms kill etcd on 1, down 408 ms
+0 of these futures broke, and they do not show that any one fault matters: take more, or start later

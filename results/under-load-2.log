@@ -1,0 +1,15 @@
+plain: every connection carried on in 18 of 24 forks
+    round  5: 20/30 streams carried on in the fork, 2 members saw damage
+    round  3: 13/30 streams carried on in the fork, 3 members saw damage
+    round  4: 24/30 streams carried on in the fork, 1 members saw damage
+    round  1: 18/30 streams carried on in the fork, 0 members saw damage
+    round  2: 24/30 streams carried on in the fork, 1 members saw damage
+    round  4: 25/30 streams carried on in the fork, 1 members saw damage
+paused: every connection carried on in 22 of 24 forks
+    stood still for 1357 ms in the middle, 13046 at most
+    round  6: 21/30 streams carried on in the fork, 1 members saw damage
+    round  4: 15/30 streams carried on in the fork, 2 members saw damage
+paused-ready: every connection carried on in 24 of 24 forks
+    stood still for 2010 ms in the middle, 16256 at most
+ramify: every connection carried on in 24 of 24 forks
+    stood still for 673 ms in the middle, 1866 at most

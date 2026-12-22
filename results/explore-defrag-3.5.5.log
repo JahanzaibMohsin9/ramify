@@ -1,12 +1,11 @@
-exploring etcd-defrag-3.5.5 from 8eba0816c3245e1d with seed 7
-BROKEN  branch   4  depth  0  14.0 s  at 742 ms kill etcd on 2, down 192 ms | run on for 1500 ms | at 402 ms kill etcd on 3, down 344 ms
-        members agree (member 1): members differ at the same applied index 4284: member 1 revision 4275 hash d0ea0657, member 2 revision 4275 hash d0ea0657, member 3 revision 4276 hash 39d3bce4
-ok      branch   5  depth  0  14.0 s  run on for 1500 ms | run on for 1500 ms | at 535 ms kill etcd on 1, down 446 ms
-BROKEN  branch   1  depth  0  14.0 s  at 87 ms kill etcd on 2, down 175 ms | at 466 ms kill etcd on 1, down 64 ms | run on for 1500 ms
-        members agree (member 1): members differ at the same applied index 4074: member 1 revision 4064 hash 812d3971, member 2 revision 4125 hash f6bfcff2, member 3 revision 4064 hash 812d3971
-BROKEN  branch   2  depth  0  14.0 s  run on for 1500 ms | at 317 ms kill etcd on 1, down 556 ms | at 136 ms kill etcd on 3, down 445 ms
-        members agree (member 1): members differ at the same applied index 4055: member 1 revision 4054 hash de8d59e1, member 2 revision 4045 hash 344c9713, member 3 revision 4045 hash 344c9713
-BROKEN  branch   3  depth  0  14.0 s  at 355 ms kill etcd on 2, down 502 ms | at 666 ms kill etcd on 1, down 102 ms | at 473 ms kill etcd on 2, down 199 ms
-        members agree (member 1): members differ at the same applied index 3936: member 1 revision 3925 hash 39c5bc00, member 2 revision 3986 hash 34983c24, member 3 revision 3925 hash 39c5bc00
-5 branches, 4 findings, 23 s
-the journal is in /tmp/tmp.Oiy1eRkemB/etcd-defrag-3.5.5-1797925419
+exploring etcd-defrag-3.5.5 from 3a9b8c56212a346c with seed 7
+BROKEN  branch   4  depth  0  14.4 s  at 742 ms kill etcd on 2, down 192 ms | run on for 1500 ms | at 402 ms kill etcd on 3, down 344 ms
+        members agree (member 1): members differ at the same applied index 4200: member 1 revision 4190 hash c4481be5, member 2 revision 4191 hash 985634d2, member 3 revision 4190 hash c4481be5
+BROKEN  branch   5  depth  0  14.4 s  run on for 1500 ms | run on for 1500 ms | at 535 ms kill etcd on 1, down 446 ms
+        members agree (member 1): members differ at the same applied index 4360: member 1 revision 4353 hash e3e7fac9, member 2 revision 4352 hash 708a56ac, member 3 revision 4352 hash 708a56ac
+ok      branch   2  depth  0  14.4 s  run on for 1500 ms | at 317 ms kill etcd on 1, down 556 ms | at 136 ms kill etcd on 3, down 445 ms
+BROKEN  branch   3  depth  0  14.4 s  at 355 ms kill etcd on 2, down 502 ms | at 666 ms kill etcd on 1, down 102 ms | at 473 ms kill etcd on 2, down 199 ms
+        members agree (member 1): members differ at the same applied index 4384: member 1 revision 4374 hash f89476ff, member 2 revision 4427 hash bd79ccd4, member 3 revision 4374 hash f89476ff
+ok      branch   1  depth  0  14.4 s  at 87 ms kill etcd on 2, down 175 ms | at 466 ms kill etcd on 1, down 64 ms | run on for 1500 ms
+5 branches, 3 findings, 24 s
+the journal is in /tmp/tmp.GPWXr6C8d0/etcd-defrag-3.5.5-1797940262
