@@ -1,0 +1,14 @@
+taking 13 s of the future again from 2a66bf82ea819bd0, 64 times, each with a random half of its 6 faults
+  #...................  1 of 32 broken (1 to 16%)  with: at 504 ms move the clock of 3 by -26860 ms
+  #...................  1 of 32 broken (1 to 16%)  without: at 504 ms move the clock of 3 by -26860 ms
+  #...................  1 of 32 broken (1 to 16%)  with: at 520 ms isolate 2 for 462 ms
+  #...................  1 of 32 broken (1 to 16%)  without: at 520 ms isolate 2 for 462 ms
+  #...................  1 of 32 broken (1 to 16%)  with: at 278 ms degrade the network of 2 (+55 to 173 ms, 8% lost) for 498 ms
+  #...................  1 of 32 broken (1 to 16%)  without: at 278 ms degrade the network of 2 (+55 to 173 ms, 8% lost) for 498 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 447 ms degrade the network of 3 (+22 to 72 ms, 7.3% lost) for 396 ms
+  #...................  2 of 32 broken (2 to 20%)  without: at 447 ms degrade the network of 3 (+22 to 72 ms, 7.3% lost) for 396 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 670 ms deafen 3 for 484 ms
+  #...................  2 of 32 broken (2 to 20%)  without: at 670 ms deafen 3 for 484 ms
+  #...................  2 of 32 broken (2 to 20%)  with: at 22 ms kill control on 1, down 321 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 22 ms kill control on 1, down 321 ms
+2 of these futures broke, and they do not show that any one fault matters: take more, or start later

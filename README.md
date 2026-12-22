@@ -77,7 +77,29 @@ One of the futures of 3.5.1 had six faults, among them a power cut, a clock that
 
 "While the fault holds" is a cluster in which etcd is dead and has not been started again. All its futures are broken already, so the damage was in etcd's files the moment it died, and its restart only revealed it. Both sides of that moment are live clusters that you can open with `ramify fork`.
 
-`blame` gave no answer for either etcd bug, and says so. The kill does its harm only at the right instant: taken again, that step broke 1 time in 12, and none of the 64 futures of `blame` broke. It needs a fault that does harm often enough.
+`blame` gave no answer for either etcd bug, and says so. The kill does its harm only at the right instant: taken again, that step broke 1 time in 12, and none of the 64 futures of `blame` broke. It needs a fault that does harm often enough. In a second run on the bug in Virtax it had no answer for the same reason, while the walk back was as sharp as in the first.
+
+### In PostgreSQL
+
+A primary and two replicas, with the primary's power cut under load, over and over, each time in a fork of the same cluster on two servers. Do the replicas follow afterwards, when little is written?
+
+| PostgreSQL | Tries in which a replica did not follow | |
+|---|---|---|
+| 14.0 | 4 of 48 | for good; known, fixed in 14.1 |
+| 14.18 | 14 of 48 | they have the whole log, and leave its end unapplied until enough more arrives |
+| 14.19 | none of 48 | |
+| 18.7 | none of 24 | |
+
+We ran into the second one with a version that was to be our example of one without bugs, and its cause was not where we first looked. By trying the releases in between, Ramify showed that 14.19 ended it. That release has a commit for such a wait, but its notes speak of logical decoding only, not of replicas. [targets/postgres](targets/postgres) has the whole story, a third bug, and the mistakes of our check.
+
+An exploration finds it too: one of 60 futures of 14.18, and none of 60 of 14.19. Member 1 is the primary:
+
+```
+  8ebc800d  ....................  0 of 12 broken (0 to 24%)    the last point known to be well
+  7c06aea4  ....................  0 of 12 broken (0 to 24%)    after: at 258 ms cut the power of 3, off 294 ms
+  53ee3f42  ....................  0 of 12 broken (0 to 24%)    after: at 658 ms kill postgres on 3, down 42 ms
+  b3039f54  #################### 12 of 12 broken (76 to 100%)  after: at 613 ms kill postgres on 1, down 257 ms
+```
 
 "Nothing found" is not a proof that there is no bug, only that these faults did not reach one.
 
@@ -95,6 +117,8 @@ On one 16-core server on Google Cloud (n2-standard-16, nested virtualization). [
 | Ramify | 48 of 48 | 0.7 to 0.8 s, 4 s |
 
 The second way looks safe, and mostly is. But when the server is busy, a machine can be resumed before its capture was taken, and then its snapshot is from a later moment than the others. Waiting for every point cures that, and holds the cluster about three times as long as Ramify does. Captures taken one after another broke in 5 of 5 (`ramify selftest --control apart`).
+
+**Does it hold across two servers?** With the members spread over two servers of 8 cores, every fork started on another server than its original, and all connections carried on in 20 of 20. In 20 more, a member was moved to the other server just before each capture, while it ran: all connections carried on through every move and in every fork. Virtax took 0.3 to 2.6 s for a move, and the longest silence on a connection during one was 0.18 s. Captures one after another broke in 20 of 20 here too. `move` is a fault like the others when you have a second server: [how to](docs/two-servers.md).
 
 **How long does the app stand still?** On an idle server, 8 of 10 captures of three machines took less than 0.1 s, one 0.6 s and one 1.5 s. When five clusters are explored at once, half of the captures take less than 1.0 s, nine in ten less than 2.2 s, and the longest of 720 took 4.6 s (etcd 3.5.1). The machines share the server's disks then, and Virtax takes longer.
 
@@ -128,6 +152,8 @@ Virtax sets the clock of a machine to the host's after a capture and in a fork, 
 If the coordinator dies halfway, each agent lets its machine go by itself. If one member cannot be captured, the group point is removed whole. All state is kept in Virtax labels, so there is no database to lose.
 
 ## Run it
+
+New to all of this? [The tutorial](docs/tutorial.md) goes from an empty server to a real bug, opened at the instant it happened, and then to a test of your own system.
 
 You need:
 
@@ -165,11 +191,12 @@ ramify point CLUSTER                              # capture all of it
 ramify fork POINT                                 # a second cluster, connections and all
 ramify exec FORK 2 -- cat /var/log/ramify/server.log
 ramify strike SCENARIO FORK STEP                  # break something in it, as an exploration does
+ramify check SCENARIO FORK                        # end the load and ask every check, as at the end of one
 ```
 
 ## Test your own system
 
-A scenario is one TOML file: what to run on each member, and commands that exit with 0 when a promise was kept, 1 when it was broken and 2 when they cannot tell. "Cannot tell" is never counted as either. [targets/etcd](targets/etcd) and [targets/virtax](targets/virtax) are complete examples.
+A scenario is one TOML file: what to run on each member, and commands that exit with 0 when a promise was kept, 1 when it was broken and 2 when they cannot tell. "Cannot tell" is never counted as either. [The tutorial](docs/tutorial.md#6-your-own-system) goes through one. [targets/etcd](targets/etcd), [targets/postgres](targets/postgres) and [targets/virtax](targets/virtax) are complete examples.
 
 ## What it does not do
 
@@ -203,8 +230,10 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `crates/ramify` | the command: group points, explorer, walk-back, blame, report |
 | `crates/mesh` | the self-test's app, which streams records that cannot heal unseen |
 | `targets/etcd` | the etcd scenarios, their load and their checker |
+| `targets/postgres` | the same for PostgreSQL, a primary and two replicas |
 | `targets/virtax` | the same for Virtax's own control nodes, and what was found there |
-| `scripts` | setup, the comparison, and a script that breaks captures on purpose |
+| `docs` | [the tutorial](docs/tutorial.md), and [how to run it on two servers](docs/two-servers.md) |
+| `scripts` | setup, the comparison, and scripts that break captures, and what the checks look at, on purpose |
 | `results` | the logs behind every number here, and the [video's recordings](results/video) |
 
 Apache-2.0.

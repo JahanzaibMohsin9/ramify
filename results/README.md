@@ -1,6 +1,6 @@
 # The logs behind the numbers
 
-All from one 16-core server on Google Cloud. `scripts/reproduce` makes most of them again.
+All from one 16-core server on Google Cloud, but for `two-servers/` and the files named so, which are from two of 8 cores each. `scripts/reproduce` makes most of them again.
 
 | | |
 |---|---|
@@ -11,8 +11,15 @@ All from one 16-core server on Google Cloud. `scripts/reproduce` makes most of t
 | `explore-*`, `walkback-*`, `blame-*` | what the commands printed; the `.jsonl` is the journal, the `.html` the report |
 | `compare.log` | forking against booting anew, measured with the first version of Ramify |
 | `virtax/first*` | how the bug in Virtax was found |
+| `virtax/second-*` | the same exploration once more: found again, and `blame` had no answer that time |
+| `virtax/planted-*` | a bug planted in Virtax's control server, to show that the checks catch one; two runs |
 | `virtax/calm-*` | a follower that lost power, watched for 10, 5 and 1 minutes with no load, and then the leader's restart |
 | `virtax/cut-power-*` | the same with the load going on. Lines written at the same moment overlap in places |
 | `virtax/heavy-load-10-minutes.log` | the one cluster in which the leader's restart did not help within a minute |
+| `two-servers/selftest*` | group points across two servers; `-moves` with a machine moved before each; `-apart` captured one after another, which must break; `-plain` asked for at the same moment without Ramify's protocol, which did not break on these idle servers |
+| `two-servers/explore-*`, `walkback-etcd.log` | explorations with moves among the faults. In the first of etcd, one future failed because Virtax called a move off; Ramify now tries again |
+| `postgres/quiet-*` | the primary's power cut 24 to 72 times for each version, and whether the replicas followed afterwards |
+| `postgres/explore-*`, `walkback-*` | explorations of each version; the number at the end of a walk back is the branch it started from |
+| `postgres/how-long-*` | two stuck replicas, opened and watched: one that waits for more log, and one that loops |
 
 A run of `scripts/reproduce` is not the same twice: the forks are real machines, and drift apart.

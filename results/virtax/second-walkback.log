@@ -1,0 +1,14 @@
+walking back from: nodes follow (member 1): 10.200.0.2 answers, but has not come to a change that was agreed 30 s ago
+  374fbffd3c242a45  ....................  0 of 12 broken (0 to 24%)  after: the last point known to be well
+  d10ad3dae8584efc  #################### 12 of 12 broken (76 to 100%)  after: at 450 ms cut the power of 2, off 258 ms
+  a263666401f19ce1  #################### 12 of 12 broken (76 to 100%)  after: at 507 ms isolate 3 for 346 ms
+  bbbb3cc1da870dfd  #################### 12 of 12 broken (76 to 100%)  after: run on for 1500 ms
+it turned with: at 450 ms cut the power of 2, off 258 ms
+  taken again:       ##..................  1 of 12 broken (1 to 35%)  from 374fbffd3c242a45
+looking closer: taking that step again, with group points within it, until it breaks
+  it broke in one of 16 tries
+  20961ec774666759  ....................  0 of 12 broken (0 to 24%)  just before the fault
+  7e542e074eb2c12a  #################### 12 of 12 broken (76 to 100%)  just after the fault
+  039dd1f0b4ff7e0d  #################### 12 of 12 broken (76 to 100%)  at the end of the step
+open the cluster just before: ramify fork 374fbffd3c242a45
+open the cluster just after:  ramify fork d10ad3dae8584efc

@@ -1,0 +1,15 @@
+walking back from: nodes agree (member 1): nodes differ in 1 networks, such as net_26a6cc7e05702e2a8810: 10.200.0.1 has {"value": "5"}, 10.200.0.2 has nothing
+  db59716c25a978c4  ....................  0 of 12 broken (0 to 24%)  after: the last point known to be well
+  b333027404e84224  ....................  0 of 12 broken (0 to 24%)  after: run on for 1500 ms
+  f83096da66f6e053  ....................  0 of 12 broken (0 to 24%)  after: at 670 ms deafen 3 for 484 ms
+  5fa1593d1ff9b45e  #################### 12 of 12 broken (76 to 100%)  after: at 22 ms kill control on 1, down 321 ms
+it turned with: at 22 ms kill control on 1, down 321 ms
+  taken again:       ##########..........  6 of 12 broken (25 to 75%)  from f83096da66f6e053
+looking closer: taking that step again, with group points within it, until it breaks
+  it broke in one of 5 tries
+  ae330f0c3a58ebaa  ....................  0 of 12 broken (0 to 24%)  just before the fault
+  23a5f9a1b143498f  #################### 12 of 12 broken (76 to 100%)  while the fault holds
+  4b8891fcdca5e199  #################### 12 of 12 broken (76 to 100%)  just after the fault
+  03421d127939eb85  #################### 12 of 12 broken (76 to 100%)  at the end of the step
+open the cluster just before: ramify fork f83096da66f6e053
+open the cluster just after:  ramify fork 5fa1593d1ff9b45e

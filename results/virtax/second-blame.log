@@ -1,0 +1,26 @@
+taking 22 s of the future again from 7d99d2515c729c65, 64 times, each with a random half of its 12 faults
+  ....................  0 of 32 broken (0 to 11%)  with: at 401 ms isolate 3 for 989 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 401 ms isolate 3 for 989 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 606 ms isolate 1 for 401 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 606 ms isolate 1 for 401 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 91 ms isolate 2 for 325 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 91 ms isolate 2 for 325 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 592 ms move the clock of 1 by -27397 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 592 ms move the clock of 1 by -27397 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 180 ms deafen 3 for 428 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 180 ms deafen 3 for 428 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 22 ms kill control on 2, down 573 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 22 ms kill control on 2, down 573 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 69 ms stall control on 2 for 1031 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 69 ms stall control on 2 for 1031 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 726 ms stall control on 3 for 500 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 726 ms stall control on 3 for 500 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 243 ms kill control on 1, down 290 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 243 ms kill control on 1, down 290 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 738 ms move the clock of 1 by -20870 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 738 ms move the clock of 1 by -20870 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 450 ms cut the power of 2, off 258 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 450 ms cut the power of 2, off 258 ms
+  ....................  0 of 32 broken (0 to 11%)  with: at 507 ms isolate 3 for 346 ms
+  ....................  0 of 32 broken (0 to 11%)  without: at 507 ms isolate 3 for 346 ms
+0 of these futures broke, and they do not show that any one fault matters: take more, or start later
