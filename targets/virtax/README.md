@@ -12,28 +12,36 @@ Virtax's binaries are not in this repository: `build` copies the one that your o
 
 ## What it found in Virtax 0.1.17
 
-**A control node whose host loses power may never be sent another change, until the leader restarts.** It comes back, it
+**A control node whose host loses power may be sent no more changes until the leadership changes.** It comes back, it
 answers, it hears the leader's heartbeats, and nothing reports a problem. But it stays where it was. The cluster looks
-like three copies and is two, and the next loss stops it.
+like three copies and is two, and the next loss stops it. In a calm cluster, that can last long. Release 0.1.18 has it
+too.
 
 The leader sends changes over a connection without pings, keepalive or time limit
 ([network.rs](https://github.com/boxd-sh/virtax/blob/8257df1452b1a319fff4d8ae78135dc0499abeaa/cluster/src/raft/network.rs#L70)).
 When the power goes after the follower's kernel took a request and before the program answered it, the leader has
 nothing to send again, so nothing tells it that the other end is gone, and it goes on waiting. Heartbeats have a
-connection of their own, and recover. When the kernel had not taken the request yet, TCP sends it again, and the leader
-finds out by itself, but that can take half a minute.
+connection of their own, and recover. An election ends it, because the leader then starts its replication anew.
 
-Here is how that is known, and not only suspected:
+Here is how that is known, and not only suspected. In all of these the follower's process was stopped for half a second
+before the power went, so that the leader was sure to be waiting for it:
 
-- The stuck leader still has a connection established that does not exist on the follower.
-- One stuck cluster was watched for five minutes. 58 ms after the leader's process was restarted, the follower had
-  everything.
-- If this is the reason, a follower that is slow for a moment when the power goes must be lost nearly every time.
-  `cut-power control.toml 24 6 30 busy` stops its process for half a second first: **24 of 24** had not come to a new
-  change 30 s later. (Without the compaction described below it was 8 of 12; the other 4 came after 26 to 29 s.)
-- With one line changed, so that the leader uses the pinged connection that Virtax has for other purposes
-  ([fixed.patch](fixed.patch)): **0 of 24**, all back within about 4 s.
+| | 0.1.17 | 0.1.18 | 0.1.17 with [one line changed](fixed.patch) |
+|---|---|---|---|
+| The load ends with the power cut | 4 of 4 stayed behind for all of 10 minutes | 4 of 4 stayed behind for all of 5 minutes | 4 of 4 were up to date at every check |
+| The load goes on, on a crowded host with frequent elections | 24 of 24 caught up, after about 38 to 54 s | 24 of 24 caught up, after about 37 to 67 s | 24 of 24 caught up, within 3 s |
+
+- The stuck leader still has a connection established that does not exist on the follower. Neither of them logs a
+  warning.
+- In the eight calm clusters that stayed behind, the leader's process was then restarted, and the next change reached
+  every node within 150 ms.
+- Without the stop, under load, 7 of 24 took 8 to 100 s, and the rest less than 5 s.
 - It is not Ramify's doing: it also happens in clusters that were booted new and never captured or forked.
+- One thing is not explained: in one cluster that stayed under heavy load for 10 minutes, the follower had not caught up
+  60 s after the leader's restart.
+
+We first watched for 30 s only, and took a follower that was late for one that was lost. The check "nodes follow" still
+waits 30 s, so what it reports is a follower that is that late, not that it never comes.
 
 Nothing that was acknowledged was lost in any future, and nodes that had caught up never differed.
 
