@@ -1,0 +1,3 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1797928937, "command": "ramify exec 2b70acff 3 -- wget -qO- http://10.200.0.3:2379/health"}
+[0.011, "o", "{\"health\":\"true\",\"reason\":\"\"}"]
+[0.0111, "x", 0]

@@ -1,0 +1,7 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1797928752, "command": "ramify selftest --rounds 3"}
+[2.3488, "o", "3 members in 2.3s\r\n"]
+[8.0986, "o", "round  1:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 603 ms (froze 0.4, accepted 7, taken 148, 0 seen late), forked in 1779 ms, gap 172 ms\r\n"]
+[11.2496, "o", "round  2:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 76 ms (froze 0.5, accepted 5, taken 37, 0 seen late), forked in 483 ms, gap 174 ms\r\n"]
+[14.3523, "o", "round  3:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 73 ms (froze 0.5, accepted 6, taken 35, 0 seen late), forked in 459 ms, gap 177 ms\r\n"]
+[14.5458, "o", "PASS: every stream carried on in all 3 forks\r\n"]
+[14.5472, "x", 0]

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramify run</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f6f6f4; --surface: #ffffff; --ink: #191919; --soft: #666666; --line: #dededa; --branch: #a9a9a4;
+    --bad: #dc3c3d; --warn: #fbb315; --good: #0aac23; --measure: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #111111; --surface: #191919; --ink: #efefef; --soft: #9c9c9c; --line: #333333; --branch: #6b6b6b;
+      --bad: #dc3c3d; --measure: #338ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; max-width: 72ch; }
+  .soft { color: var(--soft); }
+  .mono, td.id { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .verdict { border-left: 4px solid var(--bad); padding: 10px 16px; background: var(--surface); margin: 20px 0; overflow-wrap: anywhere; }
+  .verdict.kept { border-color: var(--good); }
+  .facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 24px 0 32px; }
+  .facts b { display: block; font-size: 26px; line-height: 1.2; font-weight: 600; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 20px 0; }
+  .scroll { overflow-x: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--soft); font-size: 13px; margin: 8px 0 12px; }
+  .legend i { font-style: normal; font-weight: 700; margin-right: 6px; }
+  svg { display: block; }
+  svg text { fill: var(--ink); font: 12px system-ui, sans-serif; }
+  svg text.soft { fill: var(--soft); }
+  .lane { cursor: default; }
+  .lane:hover .wire, .lane:focus .wire { stroke: var(--ink); }
+  .lane:focus { outline: none; }
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--page); padding: 8px 12px; border-radius: 6px;
+    font-size: 13px; max-width: 420px; display: none; z-index: 2; overflow-wrap: anywhere; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--soft); font-weight: 500; }
+  td.number { font-variant-numeric: tabular-nums; }
+  summary { cursor: pointer; font-weight: 600; }
+</style>
+<main>
+  <p class="soft" id="what"></p>
+  <h1 id="title"></h1>
+  <div id="verdict"></div>
+  <div class="facts" id="facts"></div>
+  <section id="walk" hidden>
+    <h2>When did it become certain?</h2>
+    <p class="soft">Every group point on the way to the failure was forked many times and left to run on, with nothing more going
+      wrong. The dot is the share of those futures that ended broken; the line is its 95% confidence interval.</p>
+    <div class="scroll" id="walk-chart"></div>
+    <p id="walk-words"></p>
+  </section>
+  <section id="near" hidden>
+    <h2>A closer look at that step</h2>
+    <p class="soft">The step was taken again from the point before it until it broke once more, now with group points around each thing
+      that happens in it. Each of those was forked many times too.</p>
+    <div class="scroll" id="near-chart"></div>
+  </section>
+  <section>
+    <h2>The futures</h2>
+    <p class="soft">Each line is a future: it starts at a group point of an earlier one and runs to the right, one step at a time, with
+      a group point after each. Point at a line to see what went wrong in it.</p>
+    <div class="legend" id="legend"></div>
+    <div class="scroll" id="tree"></div>
+  </section>
+  <section>
+    <details><summary>Every future as a table</summary><div class="scroll" id="table"></div></details>
+  </section>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const lines = [{"at":1797928808904,"event":"started","scenario":"etcd-defrag-3.5.5","digest":"4f1fe29fab38","root":"442d0042ec43370c","seed":7,"width":4,"kinds":["kill"],"start":"tree"},{"at":1797928811228,"event":"point","branch":4,"id":"599ce5f298c86a06","parent":"442d0042ec43370c","step":{"lasts":1500,"at":742,"fault":{"kind":"kill","program":"etcd","member":2,"down":192}},"held_ms":178,"on_the_wire":0,"repeated":0},{"at":1797928811519,"event":"point","branch":3,"id":"b5838fd88a9ce4a4","parent":"442d0042ec43370c","step":{"lasts":1500,"at":355,"fault":{"kind":"kill","program":"etcd","member":2,"down":502}},"held_ms":379,"on_the_wire":45,"repeated":0},{"at":1797928811598,"event":"point","branch":1,"id":"d58d25e2bba5d7af","parent":"442d0042ec43370c","step":{"lasts":1500,"at":87,"fault":{"kind":"kill","program":"etcd","member":2,"down":175}},"held_ms":441,"on_the_wire":0,"repeated":0},{"at":1797928811868,"event":"point","branch":2,"id":"a83ce0dfe19ac91e","parent":"442d0042ec43370c","step":{"lasts":1500,"at":0,"fault":null},"held_ms":699,"on_the_wire":69,"repeated":0},{"at":1797928814228,"event":"point","branch":3,"id":"60bd3b967cdf2f5c","parent":"b5838fd88a9ce4a4","step":{"lasts":1500,"at":666,"fault":{"kind":"kill","program":"etcd","member":1,"down":102}},"held_ms":1177,"on_the_wire":45,"repeated":0},{"at":1797928814243,"event":"point","branch":4,"id":"d618c132e9769ab7","parent":"599ce5f298c86a06","step":{"lasts":1500,"at":0,"fault":null},"held_ms":1475,"on_the_wire":0,"repeated":0},{"at":1797928814436,"event":"point","branch":1,"id":"05532818615d4b49","parent":"d58d25e2bba5d7af","step":{"lasts":1500,"at":466,"fault":{"kind":"kill","program":"etcd","member":1,"down":64}},"held_ms":1161,"on_the_wire":0,"repeated":0},{"at":1797928814438,"event":"point","branch":2,"id":"39d37c0032aa67e6","parent":"a83ce0dfe19ac91e","step":{"lasts":1500,"at":317,"fault":{"kind":"kill","program":"etcd","member":1,"down":556}},"held_ms":1039,"on_the_wire":69,"repeated":0},{"at":1797928817046,"event":"point","branch":3,"id":"a3d0072ac1bcb5f4","parent":"60bd3b967cdf2f5c","step":{"lasts":1500,"at":473,"fault":{"kind":"kill","program":"etcd","member":2,"down":199}},"held_ms":1288,"on_the_wire":45,"repeated":0},{"at":1797928817215,"event":"point","branch":4,"id":"fe44c7aa71e7bb76","parent":"d618c132e9769ab7","step":{"lasts":1500,"at":402,"fault":{"kind":"kill","program":"etcd","member":3,"down":344}},"held_ms":1437,"on_the_wire":0,"repeated":0},{"at":1797928817345,"event":"point","branch":2,"id":"0e550615caa7c506","parent":"39d37c0032aa67e6","step":{"lasts":1500,"at":136,"fault":{"kind":"kill","program":"etcd","member":3,"down":445}},"held_ms":1020,"on_the_wire":69,"repeated":0},{"at":1797928817362,"event":"point","branch":1,"id":"c5e58fd9cd1e0bbb","parent":"05532818615d4b49","step":{"lasts":1500,"at":0,"fault":null},"held_ms":1036,"on_the_wire":0,"repeated":0},{"at":1797928820516,"event":"branch","branch":1,"from":"442d0042ec43370c","outcome":"kept","words":"members agree (member 1): all members agree at applied index 3384, revision 3375; acknowledged writes are kept (member 1): all 92 acknowledged writes are there; acknowledged writes are kept (member 2): all 111 acknowledged writes are there; acknowledged writes are kept (member 3): all 83 acknowledged writes are there","took_ms":11610},{"at":1797928820535,"event":"branch","branch":2,"from":"442d0042ec43370c","outcome":"kept","words":"members agree (member 1): all members agree at applied index 3051, revision 3041; acknowledged writes are kept (member 1): all 92 acknowledged writes are there; acknowledged writes are kept (member 2): all 99 acknowledged writes are there; acknowledged writes are kept (member 3): all 84 acknowledged writes are there","took_ms":11629},{"at":1797928820535,"event":"branch","branch":4,"from":"442d0042ec43370c","outcome":"kept","words":"members agree (member 1): all members agree at applied index 3138, revision 3128; acknowledged writes are kept (member 1): all 90 acknowledged writes are there; acknowledged writes are kept (member 2): all 103 acknowledged writes are there; acknowledged writes are kept (member 3): all 84 acknowledged writes are there","took_ms":11629},{"at":1797928820579,"event":"branch","branch":3,"from":"442d0042ec43370c","outcome":"broken","words":"members agree (member 1): members differ at the same applied index 3151: member 1 revision 3141 hash 13220859, member 2 revision 3382 hash 3556fb7b, member 3 revision 3141 hash 13220859","took_ms":11673},{"at":1797928820579,"event":"finding","branch":3,"path":["442d0042ec43370c","b5838fd88a9ce4a4","60bd3b967cdf2f5c","a3d0072ac1bcb5f4"],"words":"members agree (member 1): members differ at the same applied index 3151: member 1 revision 3141 hash 13220859, member 2 revision 3382 hash 3556fb7b, member 3 revision 3141 hash 13220859"},{"at":1797928822810,"event":"point","branch":5,"id":"5d0df28f44af5a9d","parent":"c5e58fd9cd1e0bbb","step":{"lasts":1500,"at":0,"fault":null},"held_ms":196,"on_the_wire":38,"repeated":0},{"at":1797928822851,"event":"point","branch":7,"id":"621d25cf7dadabca","parent":"0e550615caa7c506","step":{"lasts":1500,"at":0,"fault":null},"held_ms":203,"on_the_wire":69,"repeated":0},{"at":1797928823054,"event":"point","branch":6,"id":"56548568726bae96","parent":"0e550615caa7c506","step":{"lasts":1500,"at":40,"fault":{"kind":"kill","program":"etcd","member":3,"down":141}},"held_ms":386,"on_the_wire":69,"repeated":0},{"at":1797928825242,"event":"point","branch":7,"id":"367c7a08c4ae4ce9","parent":"621d25cf7dadabca","step":{"lasts":1500,"at":119,"fault":{"kind":"kill","program":"etcd","member":1,"down":178}},"held_ms":867,"on_the_wire":69,"repeated":0},{"at":1797928825257,"event":"point","branch":5,"id":"8e36bd6b09d3a9fa","parent":"5d0df28f44af5a9d","step":{"lasts":1500,"at":0,"fault":null},"held_ms":924,"on_the_wire":38,"repeated":0},{"at":1797928825419,"event":"point","branch":6,"id":"f133ce91822de023","parent":"56548568726bae96","step":{"lasts":1500,"at":15,"fault":{"kind":"kill","program":"etcd","member":3,"down":268}},"held_ms":590,"on_the_wire":69,"repeated":0},{"at":1797928827745,"event":"point","branch":5,"id":"b642917bb225300b","parent":"8e36bd6b09d3a9fa","step":{"lasts":1500,"at":535,"fault":{"kind":"kill","program":"etcd","member":1,"down":446}},"held_ms":963,"on_the_wire":38,"repeated":0},{"at":1797928827746,"event":"point","branch":7,"id":"980229a5ff7e1c73","parent":"367c7a08c4ae4ce9","step":{"lasts":1500,"at":428,"fault":{"kind":"kill","program":"etcd","member":1,"down":522}},"held_ms":976,"on_the_wire":69,"repeated":0},{"at":1797928828047,"event":"point","branch":6,"id":"640c1cb6d895447b","parent":"f133ce91822de023","step":{"lasts":1500,"at":584,"fault":{"kind":"kill","program":"etcd","member":3,"down":279}},"held_ms":1090,"on_the_wire":69,"repeated":0},{"at":1797928830242,"event":"branch","branch":7,"from":"0e550615caa7c506","outcome":"kept","words":"members agree (member 1): all members agree at applied index 3541, revision 3529; acknowledged writes are kept (member 1): all 107 acknowledged writes are there; acknowledged writes are kept (member 2): all 118 acknowledged writes are there; acknowledged writes are kept (member 3): all 93 acknowledged writes are there","took_ms":9680},{"at":1797928830296,"event":"branch","branch":5,"from":"c5e58fd9cd1e0bbb","outcome":"kept","words":"members agree (member 1): all members agree at applied index 4941, revision 4931; acknowledged writes are kept (member 1): all 147 acknowledged writes are there; acknowledged writes are kept (member 2): all 165 acknowledged writes are there; acknowledged writes are kept (member 3): all 139 acknowledged writes are there","took_ms":9753},{"at":1797928830385,"event":"branch","branch":6,"from":"0e550615caa7c506","outcome":"kept","words":"members agree (member 1): all members agree at applied index 4109, revision 4098; acknowledged writes are kept (member 1): all 125 acknowledged writes are there; acknowledged writes are kept (member 2): all 135 acknowledged writes are there; acknowledged writes are kept (member 3): all 115 acknowledged writes are there","took_ms":9823},{"at":1797928830443,"event":"ended","branches":7,"findings":1,"took_ms":29018},{"at":1797928861193,"event":"walked","id":"442d0042ec43370c","tries":12,"broken":0,"unsure":0},{"at":1797928861193,"event":"walked","id":"b5838fd88a9ce4a4","tries":12,"broken":12,"unsure":0},{"at":1797928861193,"event":"walked","id":"60bd3b967cdf2f5c","tries":12,"broken":12,"unsure":0},{"at":1797928861193,"event":"walked","id":"a3d0072ac1bcb5f4","tries":12,"broken":12,"unsure":0},{"at":1797928870125,"event":"again","from":"442d0042ec43370c","to":"b5838fd88a9ce4a4","step":{"lasts":1500,"at":355,"fault":{"kind":"kill","program":"etcd","member":2,"down":502}},"tries":12,"broken":12,"unsure":0},{"at":1797928909258,"event":"near","id":"1d3f0faf08a86eed","when":"just before the fault"},{"at":1797928909258,"event":"walked","id":"1d3f0faf08a86eed","tries":12,"broken":0,"unsure":0},{"at":1797928909258,"event":"near","id":"31ac9a309aaa3679","when":"while the fault holds"},{"at":1797928909258,"event":"walked","id":"31ac9a309aaa3679","tries":12,"broken":12,"unsure":0},{"at":1797928909258,"event":"near","id":"831b101d5ab766c5","when":"just after the fault"},{"at":1797928909258,"event":"walked","id":"831b101d5ab766c5","tries":12,"broken":12,"unsure":0},{"at":1797928909258,"event":"near","id":"2b052f0ddf1bd877","when":"at the end of the step"},{"at":1797928909258,"event":"walked","id":"2b052f0ddf1bd877","tries":12,"broken":12,"unsure":0}];
+const all = kind => lines.filter(line => line.event === kind);
+const SVG = "http://www.w3.org/2000/svg";
+function add(parent, name, attributes = {}, text) {
+  const svg = ["svg", "g", "path", "circle", "line", "text", "rect"].includes(name);
+  const element = svg ? document.createElementNS(SVG, name) : document.createElement(name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  if (text !== undefined) element.textContent = text;
+  parent.append(element);
+  return element;
+}
+const get = id => document.getElementById(id);
+const plural = (count, word) => `${count.toLocaleString("en")} ${word}${count === 1 ? "" : "s"}`;
+
+function says(step) {
+  const fault = step.fault;
+  if (!fault) return `ran on for ${step.lasts} ms`;
+  return {
+    kill: () => `killed ${fault.program} on member ${fault.member}, down ${fault.down} ms`,
+    power_cut: () => `cut the power of member ${fault.member}, off ${fault.down} ms`,
+    stall: () => `stalled ${fault.program} on member ${fault.member} for ${fault.lasts} ms`,
+    isolate: () => `isolated member ${fault.member} for ${fault.lasts} ms`,
+    deafen: () => `member ${fault.member} heard nothing for ${fault.lasts} ms`,
+    degrade: () => `bad network at member ${fault.member} for ${fault.lasts} ms`,
+    clock: () => `moved the clock of member ${fault.member} by ${fault.by} ms`,
+  }[fault.kind]();
+}
+
+// Several explorations can share a directory's journal only by mistake: the first is shown.
+const started = all("started")[0], points = all("point"), branches = all("branch");
+const findings = all("finding"), walked = all("walked"), again = all("again")[0], ended = all("ended")[0];
+const point = new Map(points.map(one => [one.id, one]));
+const stepsOf = new Map(branches.map(branch => [branch.branch, []]));
+for (const one of points) stepsOf.get(one.branch)?.push(one);
+const outcomes = {
+  kept: { mark: "✓", color: "var(--good)", words: "kept every promise" },
+  broken: { mark: "✕", color: "var(--bad)", words: "broke a promise" },
+  unsure: { mark: "?", color: "var(--soft)", words: "the check could not tell" },
+  failed: { mark: "–", color: "var(--soft)", words: "the run itself failed" },
+};
+
+document.title = `${started.scenario}: ${findings.length ? "a promise was broken" : "every promise kept"}`;
+get("what").textContent = `Ramify explored ${started.scenario} on ${new Date(started.at).toLocaleString("en")}, seed ${started.seed}`;
+get("title").textContent = findings.length
+  ? `${plural(findings.length, "future")} of ${branches.length} broke a promise`
+  : `${plural(branches.length, "future")}, and every promise kept`;
+if (findings.length) add(get("verdict"), "div", { class: "verdict" }, findings[0].words);
+
+const held = points.map(one => one.held_ms).sort((a, b) => a - b);
+const facts = [
+  [branches.length, "futures"],
+  [points.length, "group points taken"],
+  [held.length ? `${held[held.length >> 1]} ms` : "–", "held for a group point, median"],
+  [branches.filter(one => one.outcome === "unsure" || one.outcome === "failed").length, "could not be judged"],
+];
+if (ended) facts.push([`${Math.round(ended.took_ms / 1000)} s`, "in all"]);
+for (const [value, name] of facts) {
+  const fact = add(get("facts"), "div");
+  add(fact, "b", {}, value);
+  add(fact, "span", { class: "soft" }, name);
+}
+
+const tip = get("tip");
+function hint(element, build) {
+  const show = (x, y) => {
+    tip.replaceChildren();
+    build(tip);
+    tip.style.display = "block";
+    tip.style.left = `${Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8))}px`;
+    tip.style.top = `${Math.max(8, Math.min(y + 14, innerHeight - tip.offsetHeight - 8))}px`;
+  };
+  element.addEventListener("pointermove", event => show(event.clientX, event.clientY));
+  element.addEventListener("focus", () => { const box = element.getBoundingClientRect(); show(box.left, box.bottom); });
+  for (const gone of ["pointerleave", "blur"]) element.addEventListener(gone, () => { tip.style.display = "none"; });
+}
+
+function interval(broken, told) {
+  if (!told) return [0, 1];
+  const z = 1.96, share = broken / told, whole = 1 + z * z / told;
+  const middle = share + z * z / (2 * told), spread = z * Math.sqrt(share * (1 - share) / told + z * z / (4 * told * told));
+  return [Math.max(0, (middle - spread) / whole), Math.min(1, (middle + spread) / whole)];
+}
+
+// Draws the share of broken futures from each of these points, with what lies between them.
+function curve(into, seen, name, between) {
+  const gap = 230, left = 100, top = 24, tall = 200, wide = left + gap * (seen.length - 1) + 150;
+  const svg = add(into, "svg", { width: wide, height: top + tall + (between(seen[1]) ? 74 : 34), role: "img", "aria-label": "Share of futures that end broken, from each group point" });
+  const y = share => top + tall * (1 - share);
+  for (const share of [0, 0.5, 1]) {
+    add(svg, "line", { x1: left - 24, x2: wide - 90, y1: y(share), y2: y(share), stroke: "var(--line)" });
+    add(svg, "text", { x: left - 32, y: y(share) + 4, "text-anchor": "end", class: "soft" }, `${share * 100}%`);
+  }
+  const share = one => one.tries - one.unsure ? one.broken / (one.tries - one.unsure) : 0;
+  const at = seen.map((one, index) => [left + gap * index, y(share(one))]);
+  add(svg, "path", { d: "M" + at.map(spot => spot.join(" ")).join("L"), fill: "none", stroke: "var(--measure)", "stroke-width": 2 });
+  seen.forEach((one, index) => {
+    const [x, middle] = at[index], told = one.tries - one.unsure, [low, high] = interval(one.broken, told);
+    const mark = add(svg, "g", { tabindex: 0, class: "lane" });
+    add(mark, "rect", { x: x - 24, y: top, width: 48, height: tall, fill: "transparent" });
+    add(mark, "line", { x1: x, x2: x, y1: y(high), y2: y(low), stroke: "var(--measure)", "stroke-width": 2, opacity: 0.45 });
+    add(mark, "circle", { cx: x, cy: middle, r: 6, fill: "var(--measure)", stroke: "var(--surface)", "stroke-width": 2 });
+    const upper = share(one) > 0.5;
+    add(svg, "text", { x: upper ? x + 12 : x - 12, y: middle + (upper ? 18 : -10), "text-anchor": upper ? "start" : "end" }, `${one.broken} of ${told}`);
+    hint(mark, box => {
+      add(box, "div", {}, `${one.broken} of ${told} futures broken, ${Math.round(low * 100)} to ${Math.round(high * 100)}%`);
+      if (one.unsure) add(box, "div", {}, `${one.unsure} could not be judged`);
+      add(box, "div", { class: "mono" }, `ramify fork ${one.id}`);
+    });
+    add(svg, "text", { x, y: top + tall + 24, "text-anchor": "middle", class: "soft" }, name(one, index));
+    const words = index ? between(one) : "";
+    const split = words.indexOf(",") + 1 || words.length;
+    [words.slice(0, split), words.slice(split).trim()].forEach((part, row) =>
+      add(svg, "text", { x: x - gap / 2, y: top + tall + 46 + row * 16, "text-anchor": "middle" }, part));
+  });
+}
+
+function drawWalk() {
+  const path = findings[0]?.path ?? [];
+  // A second walk of the same finding stands in for the first.
+  const of = new Map(walked.map(one => [one.id, one]));
+  const seen = path.filter(id => of.has(id)).map(id => of.get(id));
+  if (seen.length < 2) return;
+  get("walk").hidden = false;
+  curve(get("walk-chart"), seen, (one, index) => index ? `point ${index}` : "known to be well", one => says(point.get(one.id).step));
+  const near = all("near").filter(one => of.has(one.id));
+  if (near.length) {
+    get("near").hidden = false;
+    const when = new Map(near.map(one => [one.id, one.when]));
+    curve(get("near-chart"), near.map(one => of.get(one.id)), one => when.get(one.id), () => "");
+  }
+  const words = get("walk-words");
+  if (!again) {
+    words.textContent = "No point on the path fails by itself: what broke it lies after the last one.";
+    return;
+  }
+  const told = again.tries - again.unsure;
+  words.textContent = `It turned when Ramify ${says(again.step)}. Taking the same step again from the point before broke ` +
+    `${again.broken} of ${told}` + (again.broken < told ? ": whether it does depends on the exact moment." : ".");
+  for (const [when, id] of [["before", again.from], ["after", again.to]]) {
+    add(add(get("walk"), "div", { class: "soft" }, `Open the cluster just ${when}: `), "span", { class: "mono" }, `ramify fork ${id}`);
+  }
+}
+
+function drawTree() {
+  // Where each future starts, and the futures that start at each point.
+  const from = new Map();
+  for (const branch of branches) from.set(branch.from, [...(from.get(branch.from) ?? []), branch]);
+  const order = [];
+  const visit = (id, depth) => {
+    for (const branch of (from.get(id) ?? []).sort((a, b) => a.branch - b.branch)) {
+      const steps = stepsOf.get(branch.branch);
+      order.push({ branch, steps, depth });
+      steps.forEach((step, index) => visit(step.id, depth + index + 1));
+    }
+  };
+  visit(started.root, 0);
+  const across = 54, row = 20, left = 30, top = 20;
+  const deepest = Math.max(1, ...order.map(one => one.depth + one.steps.length));
+  const wide = left + across * deepest + 130, tall = top + row * order.length + 20;
+  const svg = add(get("tree"), "svg", { width: wide, height: tall, role: "img", "aria-label": "Tree of explored futures" });
+  const place = new Map([[started.root, [left, top]]]);
+  order.forEach((one, index) => {
+    const y = top + row * (index + 1);
+    one.y = y;
+    one.steps.forEach((step, at) => place.set(step.id, [left + across * (one.depth + at + 1), y]));
+  });
+  const onPath = new Set(findings.flatMap(finding => finding.path));
+  for (const one of order) {
+    const { branch, steps, y } = one, start = place.get(branch.from) ?? [left, top];
+    const outcome = outcomes[branch.outcome], bad = branch.outcome === "broken";
+    const end = steps.length ? place.get(steps.at(-1).id)[0] : start[0] + across / 2;
+    const lane = add(svg, "g", { class: "lane", tabindex: 0 });
+    add(lane, "rect", { x: start[0], y: y - row / 2, width: end - start[0] + 60, height: row, fill: "transparent" });
+    add(lane, "path", { class: "wire", d: `M${start[0]} ${start[1]}V${y - 6}Q${start[0]} ${y} ${start[0] + 6} ${y}H${end}`, fill: "none",
+      stroke: bad ? "var(--bad)" : "var(--branch)", "stroke-width": bad ? 2.5 : 1.25 });
+    for (const step of steps) {
+      const [x] = place.get(step.id);
+      const path = onPath.has(step.id);
+      add(lane, "circle", { cx: x, cy: y, r: path ? 4.5 : step.step.fault ? 3.5 : 2.5, stroke: "var(--surface)", "stroke-width": 1,
+        fill: path && bad ? "var(--bad)" : "var(--branch)" });
+    }
+    const mark = add(lane, "text", { x: end + 10, y: y + 4 }, outcome.mark);
+    mark.style.fill = outcome.color;
+    mark.style.fontWeight = 700;
+    if (bad) add(lane, "text", { x: end + 26, y: y + 4 }, `future ${branch.branch}`);
+    hint(lane, box => {
+      add(box, "div", {}, `Future ${branch.branch} ${outcome.words}`);
+      steps.forEach((step, at) => add(box, "div", {}, `${at + 1}. ${says(step.step)}`));
+      if (branch.outcome !== "kept") add(box, "div", {}, branch.words.slice(0, 300));
+    });
+  }
+  add(svg, "circle", { cx: left, cy: top, r: 6, fill: "var(--ink)" });
+  add(svg, "text", { x: left + 12, y: top - 4, class: "soft" }, "the first group point");
+  for (const [name, outcome] of Object.entries(outcomes)) {
+    const count = branches.filter(branch => branch.outcome === name).length;
+    if (!count) continue;
+    const item = add(get("legend"), "span");
+    add(item, "i", { style: `color:${outcome.color}` }, outcome.mark);
+    item.append(`${count} ${outcome.words}`);
+  }
+}
+
+function drawTable() {
+  const table = add(get("table"), "table"), head = add(table, "tr");
+  for (const name of ["Future", "Started at", "Steps", "Outcome", "What the checks said", "Took"]) add(head, "th", {}, name);
+  for (const branch of [...branches].sort((a, b) => a.branch - b.branch)) {
+    const row = add(table, "tr"), steps = stepsOf.get(branch.branch);
+    add(row, "td", { class: "number" }, branch.branch);
+    add(row, "td", { class: "id" }, branch.from.slice(0, 8));
+    const cell = add(row, "td");
+    for (const step of steps) add(cell, "div", {}, says(step.step));
+    add(row, "td", {}, `${outcomes[branch.outcome].mark} ${outcomes[branch.outcome].words}`);
+    add(row, "td", {}, branch.words.slice(0, 400));
+    add(row, "td", { class: "number" }, `${(branch.took_ms / 1000).toFixed(1)} s`);
+  }
+}
+drawWalk();
+drawTree();
+drawTable();
+</script>
+</html>

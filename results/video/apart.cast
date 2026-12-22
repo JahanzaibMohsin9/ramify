@@ -1,0 +1,7 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1797928767, "command": "ramify selftest --control apart --rounds 3"}
+[1.5378, "o", "3 members in 1.5s\r\n"]
+[27.2921, "o", "round  1:  0/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 1390, on the wire 1310, repeated 0 | held 478 ms (froze 0.0, accepted 199, taken 441, 0 seen late), forked in 837 ms, gap 287 ms\r\n"]
+[30.4744, "o", "round  2:  0/6 streams carried on in the fork, 2 members saw damage, 6/6 in the original | packets never sent 183, on the wire 208, repeated 0 | held 85 ms (froze 0.0, accepted 18, taken 52, 0 seen late), forked in 377 ms, gap 195 ms\r\n"]
+[33.6323, "o", "round  3:  0/6 streams carried on in the fork, 2 members saw damage, 6/6 in the original | packets never sent 203, on the wire 139, repeated 0 | held 83 ms (froze 0.0, accepted 9, taken 53, 0 seen late), forked in 368 ms, gap 199 ms\r\n"]
+[33.823, "o", "CONTROL: 3 of 3 forks broke, as they should\r\n"]
+[33.8244, "x", 0]

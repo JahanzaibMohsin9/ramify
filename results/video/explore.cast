@@ -1,0 +1,12 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1797928801, "command": "ramify explore targets/etcd/defrag-3.5.5.toml"}
+[7.7868, "o", "exploring etcd-defrag-3.5.5 from 442d0042ec43370c with seed 7\r\n"]
+[19.3987, "o", "ok      branch   1  depth  0  11.6 s  at 87 ms kill etcd on 2, down 175 ms | at 466 ms kill etcd on 1, down 64 ms | run on for 1500 ms\r\n"]
+[19.4173, "o", "ok      branch   2  depth  0  11.6 s  run on for 1500 ms | at 317 ms kill etcd on 1, down 556 ms | at 136 ms kill etcd on 3, down 445 ms\r\n"]
+[19.4173, "o", "ok      branch   4  depth  0  11.6 s  at 742 ms kill etcd on 2, down 192 ms | run on for 1500 ms | at 402 ms kill etcd on 3, down 344 ms\r\n"]
+[19.4613, "o", "BROKEN  branch   3  depth  0  11.7 s  at 355 ms kill etcd on 2, down 502 ms | at 666 ms kill etcd on 1, down 102 ms | at 473 ms kill etcd on 2, down 199 ms\r\n        members agree (member 1): members differ at the same applied index 3151: member 1 revision 3141 hash 13220859, member 2 revision 3382 hash 3556fb7b, member 3 revision 3141 hash 13220859\r\n"]
+[29.1245, "o", "ok      branch   7  depth  3   9.7 s  run on for 1500 ms | at 119 ms kill etcd on 1, down 178 ms | at 428 ms kill etcd on 1, down 522 ms\r\n"]
+[29.179, "o", "ok      branch   5  depth  3   9.8 s  run on for 1500 ms | run on for 1500 ms | at 535 ms kill etcd on 1, down 446 ms\r\n"]
+[29.2677, "o", "ok      branch   6  depth  3   9.8 s  at 40 ms kill etcd on 3, down 141 ms | at 15 ms kill etcd on 3, down 268 ms | at 584 ms kill etcd on 3, down 279 ms\r\n"]
+[29.3288, "o", "7 branches, 1 findings, 29 s\r\n"]
+[29.3306, "o", "the journal is in runs/etcd-defrag-3.5.5-1797928801\r\n"]
+[29.332, "x", 0]

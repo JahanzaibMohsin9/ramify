@@ -1,0 +1,8 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1797928830, "command": "ramify walkback targets/etcd/defrag-3.5.5.toml runs/etcd-defrag-3.5.5 --tries 12 --zoom 60"}
+[0.2094, "o", "walking back from: members agree (member 1): members differ at the same applied index 3151: member 1 revision 3141 hash 13220859, member 2 revision 3382 hash 3556fb7b, member 3 revision 3141 hash 13220859\r\n"]
+[30.7202, "o", "  442d0042ec43370c  ....................  0 of 12 broken (0 to 24%)  after: the last point known to be well\r\n  b5838fd88a9ce4a4  #################### 12 of 12 broken (76 to 100%)  after: at 355 ms kill etcd on 2, down 502 ms\r\n  60bd3b967cdf2f5c  #################### 12 of 12 broken (76 to 100%)  after: at 666 ms kill etcd on 1, down 102 ms\r\n  a3d0072ac1bcb5f4  #################### 12 of 12 broken (76 to 100%)  after: at 473 ms kill etcd on 2, down 199 ms\r\nit turned with: at 355 ms kill etcd on 2, down 502 ms\r\n"]
+[39.6521, "o", "  taken again:       #################### 12 of 12 broken (76 to 100%)  from 442d0042ec43370c\r\nlooking closer: taking that step again, with group points within it, until it breaks\r\n"]
+[48.4008, "o", "  it broke in one of 4 tries\r\n"]
+[78.7855, "o", "  1d3f0faf08a86eed  ....................  0 of 12 broken (0 to 24%)  just before the fault\r\n  31ac9a309aaa3679  #################### 12 of 12 broken (76 to 100%)  while the fault holds\r\n  831b101d5ab766c5  #################### 12 of 12 broken (76 to 100%)  just after the fault\r\n  2b052f0ddf1bd877  #################### 12 of 12 broken (76 to 100%)  at the end of the step\r\n"]
+[78.7863, "o", "open the cluster just before: ramify fork 442d0042ec43370c\r\nopen the cluster just after:  ramify fork b5838fd88a9ce4a4\r\n"]
+[78.7903, "x", 0]

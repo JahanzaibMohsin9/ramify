@@ -7,7 +7,9 @@
 - **`ramify explore`** grows a tree of futures from one running cluster. Each future gets its own faults (kills, power cuts, partitions, bad networks, wrong clocks), and at its end the system is asked whether it kept its promises.
 - **`ramify walkback`** takes a broken future and forks every point on its path many times, with nothing more going wrong. The share of those futures that break shows *when* the failure became certain, which can be long before anything notices.
 
-It runs on a stock Virtax install and changes nothing in Virtax.
+It runs on a stock Virtax install and changes nothing in Virtax. All of it was built during the Virtax holiday hackathon, by team Splitbrain.
+
+The forks are quick: a stored group point of three machines is a running cluster again 0.4 s after the command ([recording](results/video/fork-after.cast)).
 
 ## What it found
 
@@ -69,7 +71,6 @@ With only one cluster on the server, Virtax's captures alone passed too, 22 of 2
 
 etcd starts in seconds, so there is little to save, and taking group points costs about as much. The rare bug showed too seldom to tell the three apart. A system that takes minutes to reach an interesting state should gain more, but we have not measured one. What a booted cluster cannot give is the walk back: there is nothing to go back to.
 
-
 ## How a cluster is captured at one instant
 
 Capturing every machine "at the same time" is not enough. If one machine's snapshot is a moment older than another's, the second can hold a reply to something the first has not said yet, and the forked cluster is in a state that never existed.
@@ -97,6 +98,8 @@ scripts/setup path/to/cluster.toml 10.0.0.5:5000                    # builds, an
 ```
 
 Virtax changes its guest services only while no machine runs, so stop yours first.
+
+The command is `target/x86_64-unknown-linux-musl/release/ramify`; put it in your `PATH`. Like `vx`, it finds the cluster by `VIRTAX_API` and `VIRTAX_API_KEY`. Then:
 
 ```bash
 ramify selftest                    # are group points consistent on this cluster?
@@ -153,5 +156,6 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `crates/mesh` | the self-test's app, which streams records that cannot heal unseen |
 | `targets/etcd` | the etcd scenarios, their load and their checker |
 | `scripts` | setup, the comparison, and a script that breaks captures on purpose |
+| `results` | the logs behind every number here, and the [video's recordings](results/video) |
 
 Apache-2.0.

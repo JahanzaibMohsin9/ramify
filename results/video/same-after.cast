@@ -1,0 +1,4 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1797928937, "command": "ramify exec 2b70acff 1 -- /opt/etcdcheck same 10.200.0.1:2379,10.200.0.2:2379,10.200.0.3:2379"}
+[0.2313, "o", "members differ at the same applied index 11995: member 1 revision 11987 hash 49ab4b2c, member 2 revision 12228 hash f0a353ce, member 3 revision 11987 hash 49ab4b2c\r\n"]
+[0.2323, "o", "Error: it ended with 1\r\n"]
+[0.2326, "x", 1]

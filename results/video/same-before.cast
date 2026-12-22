@@ -1,0 +1,3 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1797928933, "command": "ramify exec 318c714c 1 -- /opt/etcdcheck same 10.200.0.1:2379,10.200.0.2:2379,10.200.0.3:2379"}
+[0.2745, "o", "all members agree at applied index 3653, revision 3646\r\n"]
+[0.2759, "x", 0]
