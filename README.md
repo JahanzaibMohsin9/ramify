@@ -155,9 +155,18 @@ If the coordinator dies halfway, each agent lets its machine go by itself. If on
 
 New to all of this? [The tutorial](docs/tutorial.md) goes from an empty server to a real bug, opened at the instant it happened, and then to a test of your own system.
 
-You need:
+You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; this was built on 0.1.17), with `vx` and `virtax-install`.
 
-- a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; this was built on 0.1.17), with `vx` and `virtax-install`;
+**Without building anything**, from the [release](https://github.com/JahanzaibMohsin9/ramify/releases/latest). Virtax changes its guest services only while no machine runs, so stop yours first.
+
+```bash
+curl -fsSL https://github.com/JahanzaibMohsin9/ramify/releases/download/v0.1.0/ramify-x86_64.tar.gz | tar -xz && cd ramify
+scripts/setup path/to/cluster.toml     # registers the agent, a public image, with Virtax
+bin/ramify selftest
+```
+
+The checkers for etcd and PostgreSQL are in it, built. **From the source**, you also need:
+
 - a Linux machine to build on, with Rust 1.100 or newer and a C compiler for musl (`musl-tools` on Debian and Ubuntu);
 - [`crane`](https://github.com/google/go-containerregistry), and an image registry that the Virtax hosts reach without a password.
 
@@ -166,9 +175,7 @@ crane registry serve --address 10.0.0.5:5000 --disk ~/registry &   # if you have
 scripts/setup path/to/cluster.toml 10.0.0.5:5000                    # builds, and registers the agent with Virtax
 ```
 
-Virtax changes its guest services only while no machine runs, so stop yours first.
-
-The command is `target/x86_64-unknown-linux-musl/release/ramify`; put it in your `PATH`. Like `vx`, it finds the cluster by `VIRTAX_API` and `VIRTAX_API_KEY`. Then:
+The command is then `target/x86_64-unknown-linux-musl/release/ramify`; put it in your `PATH`. Like `vx`, it finds the cluster by `VIRTAX_API` and `VIRTAX_API_KEY`. Then:
 
 ```bash
 ramify selftest                    # are group points consistent on this cluster?

@@ -17,7 +17,9 @@ You are done when `vx node list` shows your worker as `alive`. Ramify finds the 
 
 ## 2. Ramify
 
-On a Linux machine that reaches the server, and may be the server itself. It needs Rust, Go, a C compiler for musl (`musl-tools` on Debian and Ubuntu) and [`crane`](https://github.com/google/go-containerregistry):
+On a Linux machine that reaches the server, and may be the server itself. The quickest way is [the release](../README.md#run-it), which needs no compiler: unpack it, run `scripts/setup path/to/cluster.toml`, put its `bin` in your `PATH`, and skip `targets/etcd/build` below.
+
+To build it yourself, the machine needs Rust, Go, a C compiler for musl (`musl-tools` on Debian and Ubuntu) and [`crane`](https://github.com/google/go-containerregistry):
 
 ```bash
 git clone https://github.com/JahanzaibMohsin9/ramify && cd ramify
