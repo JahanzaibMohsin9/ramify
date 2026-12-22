@@ -7,9 +7,8 @@ use anyhow::Result;
 use serde::Serialize;
 
 use crate::cluster::{Cluster, each};
+use crate::member::Member;
 use crate::scenario::Scenario;
-
-const CHECKED_WITHIN: Duration = Duration::from_secs(40);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -18,6 +17,16 @@ pub enum Says {
     Broken,
     /// The check could not tell. Never counted as either.
     Unsure,
+}
+
+impl fmt::Display for Says {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.pad(match self {
+            Self::Kept => "kept",
+            Self::Broken => "BROKEN",
+            Self::Unsure => "unsure",
+        })
+    }
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -66,27 +75,30 @@ impl fmt::Display for Verdict {
 /// Every program that should run and does not. Ramify starts again whatever it ends, so these ended by themselves:
 /// a promise broken that no check has to ask about.
 pub async fn ended(scenario: &Scenario, cluster: &Cluster) -> Result<Verdict> {
-    let ended = each(&cluster.members, |member| async {
-        let status = member.status().await?;
-        let mut found = Vec::new();
-        for program in &scenario.programs {
-            let now = status.programs.iter().find(|one| one.name == program.name);
-            if now.is_some_and(|now| now.running) {
-                continue;
-            }
-            let how = now.and_then(|now| now.code).map_or("without a trace".to_owned(), |code| format!("with {code}"));
-            let log = format!("/var/log/ramify/{}.log", program.name);
-            let log = member.output(&["tail", "-c", "600", &log], Duration::from_secs(5)).await.unwrap_or_default();
-            found.push(Finding {
-                check: format!("{} runs", program.name),
-                member: member.index,
-                says: Says::Broken,
-                words: format!("it ended by itself {how}: {log}"),
-            });
+    let ended = each(&cluster.members, |member| ended_on(scenario, member)).await;
+    Ok(Verdict(ended.into_iter().collect::<Result<Vec<_>>>()?.concat()))
+}
+
+/// The same, of one member.
+pub async fn ended_on(scenario: &Scenario, member: &Member) -> Result<Vec<Finding>> {
+    let status = member.status().await?;
+    let mut found = Vec::new();
+    for program in &scenario.programs {
+        let now = status.programs.iter().find(|one| one.name == program.name);
+        if now.is_some_and(|now| now.running) {
+            continue;
         }
-        Ok(found)
-    });
-    Ok(Verdict(ended.await.into_iter().collect::<Result<Vec<_>>>()?.concat()))
+        let how = now.and_then(|now| now.code).map_or("without a trace".to_owned(), |code| format!("with {code}"));
+        let log = format!("/var/log/ramify/{}.log", program.name);
+        let log = member.output(&["tail", "-c", "600", &log], Duration::from_secs(5)).await.unwrap_or_default();
+        found.push(Finding {
+            check: format!("{} runs", program.name),
+            member: member.index,
+            says: Says::Broken,
+            words: format!("it ended by itself {how}: {log}"),
+        });
+    }
+    Ok(found)
 }
 
 /// Starts every program that does not run, on these members, or on all when none is named.
@@ -126,7 +138,7 @@ pub async fn judge(scenario: &Scenario, cluster: &Cluster) -> Result<Verdict> {
                 return Ok(None);
             }
             let argv = scenario.command(&check.argv, member.index);
-            let answer = member.exec(&argv, CHECKED_WITHIN).await?;
+            let answer = member.exec(&argv, Duration::from_secs(check.seconds)).await?;
             let says = match (answer.timed_out, answer.code) {
                 (false, 0) => Says::Kept,
                 (false, 1) => Says::Broken,

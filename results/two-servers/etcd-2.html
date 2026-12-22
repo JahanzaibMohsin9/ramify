@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramify run</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f6f6f4; --surface: #ffffff; --ink: #191919; --soft: #666666; --line: #dededa; --branch: #a9a9a4;
+    --bad: #dc3c3d; --warn: #fbb315; --good: #0aac23; --measure: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #111111; --surface: #191919; --ink: #efefef; --soft: #9c9c9c; --line: #333333; --branch: #6b6b6b;
+      --bad: #dc3c3d; --measure: #338ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; max-width: 72ch; }
+  .soft { color: var(--soft); }
+  .mono, td.id { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .verdict { border-left: 4px solid var(--bad); padding: 10px 16px; background: var(--surface); margin: 20px 0; overflow-wrap: anywhere; }
+  .verdict.kept { border-color: var(--good); }
+  .facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 24px 0 32px; }
+  .facts b { display: block; font-size: 26px; line-height: 1.2; font-weight: 600; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 20px 0; }
+  .scroll { overflow-x: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--soft); font-size: 13px; margin: 8px 0 12px; }
+  .legend i { font-style: normal; font-weight: 700; margin-right: 6px; }
+  svg { display: block; }
+  svg text { fill: var(--ink); font: 12px system-ui, sans-serif; }
+  svg text.soft { fill: var(--soft); }
+  .lane { cursor: default; }
+  .lane:hover .wire, .lane:focus .wire { stroke: var(--ink); }
+  .lane:focus { outline: none; }
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--page); padding: 8px 12px; border-radius: 6px;
+    font-size: 13px; max-width: 420px; display: none; z-index: 2; overflow-wrap: anywhere; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--soft); font-weight: 500; }
+  td.number { font-variant-numeric: tabular-nums; }
+  summary { cursor: pointer; font-weight: 600; }
+</style>
+<main>
+  <p class="soft" id="what"></p>
+  <h1 id="title"></h1>
+  <div id="verdict"></div>
+  <div class="facts" id="facts"></div>
+  <section id="walk" hidden>
+    <h2>When did it become certain?</h2>
+    <p class="soft">Every group point on the way to the failure was forked many times and left to run on, with nothing more going
+      wrong. The dot is the share of those futures that ended broken; the line is its 95% confidence interval.</p>
+    <div class="scroll" id="walk-chart"></div>
+    <p id="walk-words"></p>
+  </section>
+  <section id="near" hidden>
+    <h2>A closer look at that step</h2>
+    <p class="soft">The step was taken again from the point before it until it broke once more, now with group points around each thing
+      that happens in it. Each of those was forked many times too.</p>
+    <div class="scroll" id="near-chart"></div>
+  </section>
+  <section id="blame" hidden>
+    <h2>Which fault did it?</h2>
+    <p class="soft">The future was taken again many times, each time with a random half of its faults, and with no group point on the
+      way. A fault matters when the futures with it break more often than those without it.</p>
+    <div class="scroll" id="blame-table"></div>
+  </section>
+  <section>
+    <h2>The futures</h2>
+    <p class="soft">Each line is a future: it starts at a group point of an earlier one and runs to the right, one step at a time, with
+      a group point after each. Point at a line to see what went wrong in it.</p>
+    <div class="legend" id="legend"></div>
+    <div class="scroll" id="tree"></div>
+  </section>
+  <section>
+    <details><summary>Every future as a table</summary><div class="scroll" id="table"></div></details>
+  </section>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const lines = [{"at":1797953435806,"event":"started","scenario":"etcd-defrag-3.5.5","digest":"4f1fe29fab38","root":"17c7c6bedac78aa8","seed":11,"width":3,"kinds":["kill","move"],"start":"tree"},{"at":1797953441223,"event":"point","branch":3,"id":"fc6e790816c316e6","parent":"17c7c6bedac78aa8","step":{"lasts":1500,"at":308,"fault":{"kind":"kill","program":"etcd","member":3,"down":85}},"held_ms":696,"on_the_wire":4,"repeated":0},{"at":1797953441285,"event":"point","branch":2,"id":"a595a0e86f5c11b4","parent":"17c7c6bedac78aa8","step":{"lasts":1500,"at":0,"fault":null},"held_ms":712,"on_the_wire":0,"repeated":0},{"at":1797953441876,"event":"point","branch":1,"id":"51036bb56dd9e500","parent":"17c7c6bedac78aa8","step":{"lasts":1500,"at":149,"fault":{"kind":"move","member":1}},"held_ms":1325,"on_the_wire":13,"repeated":0},{"at":1797953443611,"event":"point","branch":2,"id":"d630e46058865f08","parent":"a595a0e86f5c11b4","step":{"lasts":1500,"at":0,"fault":null},"held_ms":800,"on_the_wire":0,"repeated":0},{"at":1797953447095,"event":"point","branch":2,"id":"5e9a463b8cc414dd","parent":"d630e46058865f08","step":{"lasts":1500,"at":4,"fault":{"kind":"move","member":1}},"held_ms":1299,"on_the_wire":0,"repeated":0},{"at":1797953447618,"event":"point","branch":3,"id":"9a720347c15b95e9","parent":"fc6e790816c316e6","step":{"lasts":1500,"at":523,"fault":{"kind":"move","member":2}},"held_ms":319,"on_the_wire":4,"repeated":0},{"at":1797953448620,"event":"point","branch":1,"id":"54ee3b49186c93ff","parent":"51036bb56dd9e500","step":{"lasts":1500,"at":566,"fault":{"kind":"move","member":3}},"held_ms":1155,"on_the_wire":13,"repeated":0},{"at":1797953449791,"event":"point","branch":3,"id":"56ba6c2bb9f05020","parent":"9a720347c15b95e9","step":{"lasts":1500,"at":0,"fault":null},"held_ms":645,"on_the_wire":4,"repeated":0},{"at":1797953451302,"event":"branch","branch":2,"from":"17c7c6bedac78aa8","outcome":"kept","words":"members agree (member 1): all members agree at applied index 4216, revision 4209; acknowledged writes are kept (member 1): all 128 acknowledged writes are there; acknowledged writes are kept (member 2): all 128 acknowledged writes are there; acknowledged writes are kept (member 3): all 127 acknowledged writes are there","took_ms":15495},{"at":1797953455724,"event":"branch","branch":3,"from":"17c7c6bedac78aa8","outcome":"kept","words":"members agree (member 1): all members agree at applied index 7881, revision 7873; acknowledged writes are kept (member 1): all 292 acknowledged writes are there; acknowledged writes are kept (member 2): all 181 acknowledged writes are there; acknowledged writes are kept (member 3): all 274 acknowledged writes are there","took_ms":19916},{"at":1797953456348,"event":"point","branch":1,"id":"19d408fcb67a093e","parent":"54ee3b49186c93ff","step":{"lasts":1500,"at":636,"fault":{"kind":"move","member":1}},"held_ms":632,"on_the_wire":13,"repeated":0},{"at":1797953460217,"event":"branch","branch":1,"from":"17c7c6bedac78aa8","outcome":"kept","words":"members agree (member 1): all members agree at applied index 7820, revision 7813; acknowledged writes are kept (member 1): all 269 acknowledged writes are there; acknowledged writes are kept (member 2): all 256 acknowledged writes are there; acknowledged writes are kept (member 3): all 212 acknowledged writes are there","took_ms":24409},{"at":1797953462032,"event":"point","branch":4,"id":"2f29c8957638e201","parent":"5e9a463b8cc414dd","step":{"lasts":1500,"at":640,"fault":{"kind":"move","member":3}},"held_ms":1721,"on_the_wire":0,"repeated":0},{"at":1797953464623,"event":"point","branch":4,"id":"242d64552bdaa1bd","parent":"2f29c8957638e201","step":{"lasts":1500,"at":190,"fault":{"kind":"move","member":1}},"held_ms":314,"on_the_wire":0,"repeated":0},{"at":1797953467536,"event":"point","branch":6,"id":"ec3ce4a2eb1035f9","parent":"19d408fcb67a093e","step":{"lasts":1500,"at":0,"fault":null},"held_ms":2039,"on_the_wire":13,"repeated":0},{"at":1797953469037,"event":"point","branch":5,"id":"decfa6b493d01023","parent":"5e9a463b8cc414dd","step":{"lasts":1500,"at":623,"fault":{"kind":"move","member":3}},"held_ms":368,"on_the_wire":0,"repeated":0},{"at":1797953469044,"event":"point","branch":4,"id":"ac8ff1f506d93a34","parent":"242d64552bdaa1bd","step":{"lasts":1500,"at":668,"fault":{"kind":"move","member":3}},"held_ms":318,"on_the_wire":0,"repeated":0},{"at":1797953471445,"event":"point","branch":6,"id":"7a5d818ba0cba810","parent":"ec3ce4a2eb1035f9","step":{"lasts":1500,"at":0,"fault":null},"held_ms":2387,"on_the_wire":13,"repeated":0},{"at":1797953472303,"event":"point","branch":5,"id":"d0add931459d4dca","parent":"decfa6b493d01023","step":{"lasts":1500,"at":477,"fault":{"kind":"kill","program":"etcd","member":2,"down":94}},"held_ms":1739,"on_the_wire":0,"repeated":0},{"at":1797953474991,"event":"point","branch":5,"id":"5a651ce3421babb0","parent":"d0add931459d4dca","step":{"lasts":1500,"at":0,"fault":null},"held_ms":1043,"on_the_wire":0,"repeated":0},{"at":1797953477160,"event":"branch","branch":4,"from":"5e9a463b8cc414dd","outcome":"kept","words":"members agree (member 1): all members agree at applied index 9365, revision 9358; acknowledged writes are kept (member 1): all 327 acknowledged writes are there; acknowledged writes are kept (member 2): all 332 acknowledged writes are there; acknowledged writes are kept (member 3): all 220 acknowledged writes are there","took_ms":25805},{"at":1797953479085,"event":"branch","branch":5,"from":"5e9a463b8cc414dd","outcome":"kept","words":"members agree (member 1): all members agree at applied index 11354, revision 11346; acknowledged writes are kept (member 1): all 407 acknowledged writes are there; acknowledged writes are kept (member 2): all 413 acknowledged writes are there; acknowledged writes are kept (member 3): all 278 acknowledged writes are there","took_ms":23346},{"at":1797953479473,"event":"point","branch":6,"id":"fef2415261c6d170","parent":"7a5d818ba0cba810","step":{"lasts":1500,"at":454,"fault":{"kind":"move","member":3}},"held_ms":306,"on_the_wire":13,"repeated":0},{"at":1797953481822,"event":"point","branch":7,"id":"d292a8eee1db1a1d","parent":"19d408fcb67a093e","step":{"lasts":1500,"at":0,"fault":null},"held_ms":818,"on_the_wire":13,"repeated":0},{"at":1797953486689,"event":"branch","branch":6,"from":"19d408fcb67a093e","outcome":"kept","words":"members agree (member 1): all members agree at applied index 13202, revision 13195; acknowledged writes are kept (member 1): all 472 acknowledged writes are there; acknowledged writes are kept (member 2): all 461 acknowledged writes are there; acknowledged writes are kept (member 3): all 321 acknowledged writes are there","took_ms":26455},{"at":1797953491444,"event":"point","branch":7,"id":"8c5edb3951534ca4","parent":"d292a8eee1db1a1d","step":{"lasts":1500,"at":513,"fault":{"kind":"move","member":2}},"held_ms":4844,"on_the_wire":13,"repeated":0},{"at":1797953491832,"event":"point","branch":8,"id":"7c09d9c94bcca521","parent":"19d408fcb67a093e","step":{"lasts":1500,"at":109,"fault":{"kind":"move","member":1}},"held_ms":5064,"on_the_wire":13,"repeated":0},{"at":1797953493952,"event":"point","branch":7,"id":"4bfde961a0c51011","parent":"8c5edb3951534ca4","step":{"lasts":1500,"at":457,"fault":{"kind":"kill","program":"etcd","member":2,"down":110}},"held_ms":977,"on_the_wire":13,"repeated":0},{"at":1797953494052,"event":"point","branch":8,"id":"7ebccc1c1e77148b","parent":"7c09d9c94bcca521","step":{"lasts":1500,"at":168,"fault":{"kind":"kill","program":"etcd","member":3,"down":575}},"held_ms":700,"on_the_wire":13,"repeated":0},{"at":1797953496910,"event":"point","branch":8,"id":"81680b3454a42e19","parent":"7ebccc1c1e77148b","step":{"lasts":1500,"at":349,"fault":{"kind":"kill","program":"etcd","member":1,"down":491}},"held_ms":1331,"on_the_wire":13,"repeated":0},{"at":1797953498661,"event":"branch","branch":7,"from":"19d408fcb67a093e","outcome":"broken","words":"members agree (member 1): members differ at the same applied index 11075: member 1 revision 11067 hash 5eca9495, member 2 revision 11079 hash 2ff7f7d9, member 3 revision 11067 hash 5eca9495","took_ms":21446},{"at":1797953498661,"event":"finding","branch":7,"path":["19d408fcb67a093e","d292a8eee1db1a1d","8c5edb3951534ca4","4bfde961a0c51011"],"words":"members agree (member 1): members differ at the same applied index 11075: member 1 revision 11067 hash 5eca9495, member 2 revision 11079 hash 2ff7f7d9, member 3 revision 11067 hash 5eca9495"},{"at":1797953500692,"event":"point","branch":9,"id":"38bb10c0bf06257b","parent":"5a651ce3421babb0","step":{"lasts":1500,"at":456,"fault":{"kind":"move","member":1}},"held_ms":284,"on_the_wire":0,"repeated":0},{"at":1797953500741,"event":"point","branch":10,"id":"91229a2066732e05","parent":"5e9a463b8cc414dd","step":{"lasts":1500,"at":126,"fault":{"kind":"kill","program":"etcd","member":2,"down":398}},"held_ms":186,"on_the_wire":0,"repeated":0},{"at":1797953503662,"event":"point","branch":10,"id":"75ed55e45fdc9263","parent":"91229a2066732e05","step":{"lasts":1500,"at":122,"fault":{"kind":"kill","program":"etcd","member":1,"down":638}},"held_ms":1378,"on_the_wire":0,"repeated":0},{"at":1797953503679,"event":"point","branch":9,"id":"01301248fc1e521f","parent":"38bb10c0bf06257b","step":{"lasts":1500,"at":0,"fault":null},"held_ms":1465,"on_the_wire":0,"repeated":0},{"at":1797953505723,"event":"point","branch":9,"id":"3fbde5a8f7448b4f","parent":"01301248fc1e521f","step":{"lasts":1500,"at":226,"fault":{"kind":"kill","program":"etcd","member":2,"down":117}},"held_ms":522,"on_the_wire":0,"repeated":0},{"at":1797953506021,"event":"point","branch":10,"id":"8116ea81e9145334","parent":"75ed55e45fdc9263","step":{"lasts":1500,"at":0,"fault":null},"held_ms":833,"on_the_wire":0,"repeated":0},{"at":1797953507643,"event":"branch","branch":8,"from":"19d408fcb67a093e","outcome":"kept","words":"members agree (member 1): all members agree at applied index 10300, revision 10290; acknowledged writes are kept (member 1): all 341 acknowledged writes are there; acknowledged writes are kept (member 2): all 339 acknowledged writes are there; acknowledged writes are kept (member 3): all 296 acknowledged writes are there","took_ms":28544},{"at":1797953512709,"event":"branch","branch":9,"from":"5a651ce3421babb0","outcome":"kept","words":"members agree (member 1): all members agree at applied index 14708, revision 14699; acknowledged writes are kept (member 1): all 512 acknowledged writes are there; acknowledged writes are kept (member 2): all 522 acknowledged writes are there; acknowledged writes are kept (member 3): all 385 acknowledged writes are there","took_ms":26007},{"at":1797953512709,"event":"branch","branch":10,"from":"5e9a463b8cc414dd","outcome":"broken","words":"members agree (member 1): members differ at the same applied index 5306: member 1 revision 5316 hash 0e5ae6f4, member 2 revision 5296 hash a46a315a, member 3 revision 5296 hash a46a315a","took_ms":14047},{"at":1797953512709,"event":"finding","branch":10,"path":["5e9a463b8cc414dd","91229a2066732e05","75ed55e45fdc9263","8116ea81e9145334"],"words":"members agree (member 1): members differ at the same applied index 5306: member 1 revision 5316 hash 0e5ae6f4, member 2 revision 5296 hash a46a315a, member 3 revision 5296 hash a46a315a"},{"at":1797953524403,"event":"point","branch":11,"id":"84eb3daafdfc3231","parent":"56ba6c2bb9f05020","step":{"lasts":1500,"at":0,"fault":null},"held_ms":1691,"on_the_wire":4,"repeated":0},{"at":1797953526946,"event":"point","branch":11,"id":"12012a5ca754544a","parent":"84eb3daafdfc3231","step":{"lasts":1500,"at":287,"fault":{"kind":"move","member":3}},"held_ms":320,"on_the_wire":4,"repeated":0},{"at":1797953528482,"event":"point","branch":12,"id":"e9f88753bbb25447","parent":"fef2415261c6d170","step":{"lasts":1500,"at":502,"fault":{"kind":"kill","program":"etcd","member":1,"down":336}},"held_ms":1084,"on_the_wire":15,"repeated":0},{"at":1797953528485,"event":"point","branch":13,"id":"96f147418313be1d","parent":"81680b3454a42e19","step":{"lasts":1500,"at":531,"fault":{"kind":"kill","program":"etcd","member":3,"down":278}},"held_ms":1060,"on_the_wire":13,"repeated":0},{"at":1797953529135,"event":"point","branch":11,"id":"732c15676348ff08","parent":"12012a5ca754544a","step":{"lasts":1500,"at":472,"fault":{"kind":"kill","program":"etcd","member":2,"down":459}},"held_ms":658,"on_the_wire":4,"repeated":0},{"at":1797953536698,"event":"point","branch":13,"id":"add3bd53ec56d35c","parent":"96f147418313be1d","step":{"lasts":1500,"at":57,"fault":{"kind":"move","member":2}},"held_ms":357,"on_the_wire":13,"repeated":0},{"at":1797953538770,"event":"point","branch":13,"id":"93dcf2953ec6d37f","parent":"add3bd53ec56d35c","step":{"lasts":1500,"at":714,"fault":{"kind":"kill","program":"etcd","member":1,"down":182}},"held_ms":531,"on_the_wire":13,"repeated":0},{"at":1797953540906,"event":"branch","branch":13,"from":"81680b3454a42e19","outcome":"kept","words":"members agree (member 1): all members agree at applied index 15467, revision 15456; acknowledged writes are kept (member 1): all 512 acknowledged writes are there; acknowledged writes are kept (member 2): all 513 acknowledged writes are there; acknowledged writes are kept (member 3): all 459 acknowledged writes are there","took_ms":28174},{"at":1797953549110,"event":"branch","branch":11,"from":"56ba6c2bb9f05020","outcome":"broken","words":"members agree (member 1): members differ at the same applied index 9737: member 1 revision 9728 hash 04b797d1, member 2 revision 9735 hash 8e768083, member 3 revision 9728 hash 04b797d1","took_ms":41444},{"at":1797953549110,"event":"finding","branch":11,"path":["56ba6c2bb9f05020","84eb3daafdfc3231","12012a5ca754544a","732c15676348ff08"],"words":"members agree (member 1): members differ at the same applied index 9737: member 1 revision 9728 hash 04b797d1, member 2 revision 9735 hash 8e768083, member 3 revision 9728 hash 04b797d1"},{"at":1797953549876,"event":"point","branch":12,"id":"9af6a6d57c4adc90","parent":"e9f88753bbb25447","step":{"lasts":1500,"at":714,"fault":{"kind":"move","member":3}},"held_ms":736,"on_the_wire":15,"repeated":0},{"at":1797953554111,"event":"point","branch":14,"id":"8ea96f3765ffc99a","parent":"5a651ce3421babb0","step":{"lasts":1500,"at":0,"fault":null},"held_ms":2761,"on_the_wire":0,"repeated":0},{"at":1797953554723,"event":"point","branch":12,"id":"7805c6107344ab2a","parent":"9af6a6d57c4adc90","step":{"lasts":1500,"at":389,"fault":{"kind":"kill","program":"etcd","member":2,"down":331}},"held_ms":3315,"on_the_wire":15,"repeated":0},{"at":1797953562286,"event":"branch","branch":12,"from":"fef2415261c6d170","outcome":"kept","words":"members agree (member 1): all members agree at applied index 26227, revision 26217; acknowledged writes are kept (member 1): all 1000 acknowledged writes are there; acknowledged writes are kept (member 2): all 1002 acknowledged writes are there; acknowledged writes are kept (member 3): all 544 acknowledged writes are there","took_ms":49576},{"at":1797953563082,"event":"point","branch":14,"id":"7713fcc325818d65","parent":"8ea96f3765ffc99a","step":{"lasts":1500,"at":11,"fault":{"kind":"move","member":3}},"held_ms":218,"on_the_wire":0,"repeated":0},{"at":1797953564595,"event":"point","branch":15,"id":"316a3e6a48b528d8","parent":"3fbde5a8f7448b4f","step":{"lasts":1500,"at":0,"fault":null},"held_ms":583,"on_the_wire":4,"repeated":0},{"at":1797953568092,"event":"point","branch":16,"id":"e875598e7abc8ccb","parent":"56ba6c2bb9f05020","step":{"lasts":1500,"at":536,"fault":{"kind":"kill","program":"etcd","member":3,"down":476}},"held_ms":1231,"on_the_wire":4,"repeated":0},{"at":1797953572283,"event":"point","branch":16,"id":"8ae5d477b935690f","parent":"e875598e7abc8ccb","step":{"lasts":1500,"at":234,"fault":{"kind":"move","member":3}},"held_ms":312,"on_the_wire":4,"repeated":0},{"at":1797953573890,"event":"point","branch":14,"id":"e4d6920414e6cd20","parent":"7713fcc325818d65","step":{"lasts":1500,"at":298,"fault":{"kind":"move","member":2}},"held_ms":293,"on_the_wire":0,"repeated":0},{"at":1797953574081,"event":"point","branch":16,"id":"67589befddd62941","parent":"8ae5d477b935690f","step":{"lasts":1500,"at":598,"fault":{"kind":"kill","program":"etcd","member":1,"down":325}},"held_ms":261,"on_the_wire":4,"repeated":0},{"at":1797953578224,"event":"branch","branch":16,"from":"56ba6c2bb9f05020","outcome":"broken","words":"members agree (member 1): members differ at the same applied index 9531: member 1 revision 9522 hash d21bfa83, member 2 revision 9520 hash 0d63b2a6, member 3 revision 9521 hash f6a2329b","took_ms":15917},{"at":1797953578224,"event":"finding","branch":16,"path":["56ba6c2bb9f05020","e875598e7abc8ccb","8ae5d477b935690f","67589befddd62941"],"words":"members agree (member 1): members differ at the same applied index 9531: member 1 revision 9522 hash d21bfa83, member 2 revision 9520 hash 0d63b2a6, member 3 revision 9521 hash f6a2329b"},{"at":1797953578239,"event":"branch","branch":14,"from":"5a651ce3421babb0","outcome":"kept","words":"members agree (member 1): all members agree at applied index 19291, revision 19283; acknowledged writes are kept (member 1): all 729 acknowledged writes are there; acknowledged writes are kept (member 2): all 636 acknowledged writes are there; acknowledged writes are kept (member 3): all 510 acknowledged writes are there","took_ms":37311},{"at":1797953581754,"event":"point","branch":15,"id":"7d09b4573087f017","parent":"316a3e6a48b528d8","step":{"lasts":1500,"at":731,"fault":{"kind":"move","member":3}},"held_ms":3461,"on_the_wire":4,"repeated":0},{"at":1797953586436,"event":"point","branch":15,"id":"aad937bd23787023","parent":"7d09b4573087f017","step":{"lasts":1500,"at":585,"fault":{"kind":"kill","program":"etcd","member":2,"down":47}},"held_ms":3161,"on_the_wire":4,"repeated":0},{"at":1797953589427,"event":"point","branch":18,"id":"2902131d2b2809c6","parent":"81680b3454a42e19","step":{"lasts":1500,"at":0,"fault":null},"held_ms":513,"on_the_wire":13,"repeated":0},{"at":1797953596988,"event":"branch","branch":15,"from":"3fbde5a8f7448b4f","outcome":"kept","words":"members agree (member 1): all members agree at applied index 21631, revision 21621; acknowledged writes are kept (member 1): all 780 acknowledged writes are there; acknowledged writes are kept (member 2): all 800 acknowledged writes are there; acknowledged writes are kept (member 3): all 517 acknowledged writes are there","took_ms":47877},{"at":1797953597034,"event":"point","branch":17,"id":"64b9c328bfc9437b","parent":"ac8ff1f506d93a34","step":{"lasts":1500,"at":508,"fault":{"kind":"move","member":3}},"held_ms":1486,"on_the_wire":0,"repeated":0},{"at":1797953600330,"event":"point","branch":18,"id":"9e4b019cbb692794","parent":"2902131d2b2809c6","step":{"lasts":1500,"at":120,"fault":{"kind":"move","member":3}},"held_ms":2852,"on_the_wire":13,"repeated":0},{"at":1797953600344,"event":"point","branch":17,"id":"bf28af623e606047","parent":"64b9c328bfc9437b","step":{"lasts":1500,"at":494,"fault":{"kind":"kill","program":"etcd","member":3,"down":495}},"held_ms":1783,"on_the_wire":0,"repeated":0},{"at":1797953603823,"event":"point","branch":17,"id":"772e911d7e542ee1","parent":"bf28af623e606047","step":{"lasts":1500,"at":0,"fault":null},"held_ms":1947,"on_the_wire":0,"repeated":0},{"at":1797953607791,"event":"branch","branch":17,"from":"ac8ff1f506d93a34","outcome":"broken","words":"members agree (member 1): members differ at the same applied index 12126: member 1 revision 12118 hash a547d2be, member 2 revision 12118 hash a547d2be, member 3 revision 12167 hash fba99d1d","took_ms":29531},{"at":1797953607791,"event":"finding","branch":17,"path":["ac8ff1f506d93a34","64b9c328bfc9437b","bf28af623e606047","772e911d7e542ee1"],"words":"members agree (member 1): members differ at the same applied index 12126: member 1 revision 12118 hash a547d2be, member 2 revision 12118 hash a547d2be, member 3 revision 12167 hash fba99d1d"},{"at":1797953616339,"event":"point","branch":19,"id":"28f7cbbbeb242833","parent":"ac8ff1f506d93a34","step":{"lasts":1500,"at":25,"fault":{"kind":"move","member":1}},"held_ms":8362,"on_the_wire":0,"repeated":0},{"at":1797953616493,"event":"point","branch":18,"id":"f76e6843ebe59585","parent":"9e4b019cbb692794","step":{"lasts":1500,"at":381,"fault":{"kind":"move","member":1}},"held_ms":8532,"on_the_wire":13,"repeated":0},{"at":1797953623931,"event":"branch","branch":18,"from":"81680b3454a42e19","outcome":"kept","words":"members agree (member 1): all members agree at applied index 18789, revision 18779; acknowledged writes are kept (member 1): all 601 acknowledged writes are there; acknowledged writes are kept (member 2): all 653 acknowledged writes are there; acknowledged writes are kept (member 3): all 544 acknowledged writes are there","took_ms":45670},{"at":1797953624101,"event":"point","branch":20,"id":"a6938d960da808e3","parent":"aad937bd23787023","step":{"lasts":1500,"at":0,"fault":null},"held_ms":200,"on_the_wire":4,"repeated":0},{"at":1797953626670,"event":"point","branch":20,"id":"ac31c1dc9667d071","parent":"a6938d960da808e3","step":{"lasts":1500,"at":370,"fault":{"kind":"kill","program":"etcd","member":3,"down":96}},"held_ms":1044,"on_the_wire":4,"repeated":0},{"at":1797953632850,"event":"point","branch":20,"id":"425bf00cf922a79d","parent":"ac31c1dc9667d071","step":{"lasts":1500,"at":0,"fault":null},"held_ms":4653,"on_the_wire":4,"repeated":0},{"at":1797953648129,"event":"branch","branch":20,"from":"aad937bd23787023","outcome":"broken","words":"members agree (member 1): members differ at the same applied index 22347: member 1 revision 22336 hash 38467517, member 2 revision 22336 hash 38467517, member 3 revision 22351 hash fd5e2817","took_ms":40298},{"at":1797953648129,"event":"finding","branch":20,"path":["aad937bd23787023","a6938d960da808e3","ac31c1dc9667d071","425bf00cf922a79d"],"words":"members agree (member 1): members differ at the same applied index 22347: member 1 revision 22336 hash 38467517, member 2 revision 22336 hash 38467517, member 3 revision 22351 hash fd5e2817"},{"at":1797953648864,"event":"point","branch":21,"id":"d95a5a0bf2bc93c6","parent":"7805c6107344ab2a","step":{"lasts":1500,"at":40,"fault":{"kind":"move","member":2}},"held_ms":397,"on_the_wire":15,"repeated":0},{"at":1797953656993,"event":"point","branch":22,"id":"31af79549e2cdbc5","parent":"7805c6107344ab2a","step":{"lasts":1500,"at":0,"fault":null},"held_ms":6502,"on_the_wire":15,"repeated":0},{"at":1797953657032,"event":"point","branch":21,"id":"c26ee6dadeeaf6b6","parent":"d95a5a0bf2bc93c6","step":{"lasts":1500,"at":542,"fault":{"kind":"kill","program":"etcd","member":3,"down":52}},"held_ms":6628,"on_the_wire":15,"repeated":0},{"at":1797953659013,"event":"point","branch":22,"id":"7cadf3fa9ef9064d","parent":"31af79549e2cdbc5","step":{"lasts":1500,"at":0,"fault":null},"held_ms":481,"on_the_wire":15,"repeated":0},{"at":1797953662172,"event":"point","branch":22,"id":"2345d975aab314ff","parent":"7cadf3fa9ef9064d","step":{"lasts":1500,"at":721,"fault":{"kind":"kill","program":"etcd","member":1,"down":90}},"held_ms":1630,"on_the_wire":15,"repeated":0},{"at":1797953669277,"event":"point","branch":21,"id":"671a3fb5f0c27fb0","parent":"c26ee6dadeeaf6b6","step":{"lasts":1500,"at":293,"fault":{"kind":"move","member":1}},"held_ms":886,"on_the_wire":15,"repeated":0},{"at":1797953670432,"event":"point","branch":19,"id":"78d62875261539c1","parent":"28f7cbbbeb242833","step":{"lasts":1500,"at":89,"fault":{"kind":"move","member":1}},"held_ms":761,"on_the_wire":77,"repeated":0},{"at":1797953670518,"event":"branch","branch":22,"from":"7805c6107344ab2a","outcome":"broken","words":"members agree (member 1): members differ at the same applied index 26556: member 1 revision 26588 hash b5dbc4b5, member 2 revision 26544 hash a00bc33f, member 3 revision 26544 hash a00bc33f","took_ms":22362},{"at":1797953670518,"event":"finding","branch":22,"path":["7805c6107344ab2a","31af79549e2cdbc5","7cadf3fa9ef9064d","2345d975aab314ff"],"words":"members agree (member 1): members differ at the same applied index 26556: member 1 revision 26588 hash b5dbc4b5, member 2 revision 26544 hash a00bc33f, member 3 revision 26544 hash a00bc33f"},{"at":1797953673325,"event":"point","branch":19,"id":"90fb3b1f7f0992d4","parent":"78d62875261539c1","step":{"lasts":1500,"at":85,"fault":{"kind":"kill","program":"etcd","member":2,"down":281}},"held_ms":1374,"on_the_wire":77,"repeated":0},{"at":1797953674590,"event":"branch","branch":21,"from":"7805c6107344ab2a","outcome":"kept","words":"members agree (member 1): all members agree at applied index 38055, revision 38044; acknowledged writes are kept (member 1): all 1471 acknowledged writes are there; acknowledged writes are kept (member 2): all 1236 acknowledged writes are there; acknowledged writes are kept (member 3): all 991 acknowledged writes are there","took_ms":50622},{"at":1797953676370,"event":"branch","branch":19,"from":"ac8ff1f506d93a34","outcome":"kept","words":"members agree (member 1): all members agree at applied index 20226, revision 20218; acknowledged writes are kept (member 1): all 648 acknowledged writes are there; acknowledged writes are kept (member 2): all 687 acknowledged writes are there; acknowledged writes are kept (member 3): all 576 acknowledged writes are there","took_ms":79024},{"at":1797953694037,"event":"point","branch":24,"id":"a2dc6c9ccfef5e39","parent":"e4d6920414e6cd20","step":{"lasts":1500,"at":711,"fault":{"kind":"move","member":3}},"held_ms":295,"on_the_wire":0,"repeated":0},{"at":1797953699435,"event":"point","branch":24,"id":"9e9402b9f8d2a9a1","parent":"a2dc6c9ccfef5e39","step":{"lasts":1500,"at":551,"fault":{"kind":"move","member":2}},"held_ms":266,"on_the_wire":0,"repeated":0},{"at":1797953700228,"event":"point","branch":23,"id":"b37dac7b04a6f245","parent":"19d408fcb67a093e","step":{"lasts":1500,"at":355,"fault":{"kind":"move","member":2}},"held_ms":395,"on_the_wire":13,"repeated":0},{"at":1797953710211,"event":"point","branch":24,"id":"e7a0173b89effa04","parent":"9e9402b9f8d2a9a1","step":{"lasts":1500,"at":578,"fault":{"kind":"move","member":3}},"held_ms":358,"on_the_wire":0,"repeated":0},{"at":1797953712693,"event":"branch","branch":24,"from":"e4d6920414e6cd20","outcome":"kept","words":"members agree (member 1): all members agree at applied index 27748, revision 27740; acknowledged writes are kept (member 1): all 1031 acknowledged writes are there; acknowledged writes are kept (member 2): all 928 acknowledged writes are there; acknowledged writes are kept (member 3): all 752 acknowledged writes are there","took_ms":37927},{"at":1797953713023,"event":"point","branch":23,"id":"991723a5c6ca14f2","parent":"b37dac7b04a6f245","step":{"lasts":1500,"at":549,"fault":{"kind":"move","member":1}},"held_ms":247,"on_the_wire":13,"repeated":0},{"at":1797953715143,"event":"point","branch":23,"id":"29e5c53c0cdfd161","parent":"991723a5c6ca14f2","step":{"lasts":1500,"at":0,"fault":null},"held_ms":568,"on_the_wire":13,"repeated":0},{"at":1797953717048,"event":"branch","branch":23,"from":"19d408fcb67a093e","outcome":"kept","words":"members agree (member 1): all members agree at applied index 27075, revision 27068; acknowledged writes are kept (member 1): all 1009 acknowledged writes are there; acknowledged writes are kept (member 2): all 688 acknowledged writes are there; acknowledged writes are kept (member 3): all 949 acknowledged writes are there","took_ms":43599},{"at":1797953717155,"event":"ended","branches":24,"findings":7,"took_ms":289822}];
+const all = kind => lines.filter(line => line.event === kind);
+const SVG = "http://www.w3.org/2000/svg";
+function add(parent, name, attributes = {}, text) {
+  const svg = ["svg", "g", "path", "circle", "line", "text", "rect"].includes(name);
+  const element = svg ? document.createElementNS(SVG, name) : document.createElement(name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  if (text !== undefined) element.textContent = text;
+  parent.append(element);
+  return element;
+}
+const get = id => document.getElementById(id);
+const plural = (count, word) => `${count.toLocaleString("en")} ${word}${count === 1 ? "" : "s"}`;
+
+function says(step) {
+  const fault = step.fault;
+  if (!fault) return `ran on for ${step.lasts} ms`;
+  return {
+    kill: () => `killed ${fault.program} on member ${fault.member}, down ${fault.down} ms`,
+    power_cut: () => `cut the power of member ${fault.member}, off ${fault.down} ms`,
+    stall: () => `stalled ${fault.program} on member ${fault.member} for ${fault.lasts} ms`,
+    isolate: () => `isolated member ${fault.member} for ${fault.lasts} ms`,
+    deafen: () => `member ${fault.member} heard nothing for ${fault.lasts} ms`,
+    degrade: () => `bad network at member ${fault.member} for ${fault.lasts} ms`,
+    clock: () => `moved the clock of member ${fault.member} by ${fault.by} ms`,
+  }[fault.kind]();
+}
+
+// Several explorations can share a directory's journal only by mistake: the first is shown.
+const started = all("started")[0], points = all("point"), branches = all("branch");
+const findings = all("finding"), walked = all("walked"), again = all("again")[0], ended = all("ended")[0];
+const point = new Map(points.map(one => [one.id, one]));
+const stepsOf = new Map(branches.map(branch => [branch.branch, []]));
+for (const one of points) stepsOf.get(one.branch)?.push(one);
+const outcomes = {
+  kept: { mark: "✓", color: "var(--good)", words: "kept every promise" },
+  broken: { mark: "✕", color: "var(--bad)", words: "broke a promise" },
+  unsure: { mark: "?", color: "var(--soft)", words: "the check could not tell" },
+  failed: { mark: "–", color: "var(--soft)", words: "the run itself failed" },
+};
+
+document.title = `${started.scenario}: ${findings.length ? "a promise was broken" : "every promise kept"}`;
+get("what").textContent = `Ramify explored ${started.scenario} on ${new Date(started.at).toLocaleString("en")}, seed ${started.seed}`;
+get("title").textContent = findings.length
+  ? `${plural(findings.length, "future")} of ${branches.length} broke a promise`
+  : `${plural(branches.length, "future")}, and every promise kept`;
+if (findings.length) add(get("verdict"), "div", { class: "verdict" }, findings[0].words);
+
+const held = points.map(one => one.held_ms).sort((a, b) => a - b);
+const facts = [
+  [branches.length, "futures"],
+  [points.length, "group points taken"],
+  [held.length ? `${held[held.length >> 1]} ms` : "–", "held for a group point, median"],
+  [branches.filter(one => one.outcome === "unsure" || one.outcome === "failed").length, "could not be judged"],
+];
+if (ended) facts.push([`${Math.round(ended.took_ms / 1000)} s`, "in all"]);
+for (const [value, name] of facts) {
+  const fact = add(get("facts"), "div");
+  add(fact, "b", {}, value);
+  add(fact, "span", { class: "soft" }, name);
+}
+
+const tip = get("tip");
+function hint(element, build) {
+  const show = (x, y) => {
+    tip.replaceChildren();
+    build(tip);
+    tip.style.display = "block";
+    tip.style.left = `${Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8))}px`;
+    tip.style.top = `${Math.max(8, Math.min(y + 14, innerHeight - tip.offsetHeight - 8))}px`;
+  };
+  element.addEventListener("pointermove", event => show(event.clientX, event.clientY));
+  element.addEventListener("focus", () => { const box = element.getBoundingClientRect(); show(box.left, box.bottom); });
+  for (const gone of ["pointerleave", "blur"]) element.addEventListener(gone, () => { tip.style.display = "none"; });
+}
+
+function interval(broken, told) {
+  if (!told) return [0, 1];
+  const z = 1.96, share = broken / told, whole = 1 + z * z / told;
+  const middle = share + z * z / (2 * told), spread = z * Math.sqrt(share * (1 - share) / told + z * z / (4 * told * told));
+  return [Math.max(0, (middle - spread) / whole), Math.min(1, (middle + spread) / whole)];
+}
+
+// Draws the share of broken futures from each of these points, with what lies between them.
+function curve(into, seen, name, between) {
+  const gap = 230, left = 100, top = 24, tall = 200, wide = left + gap * (seen.length - 1) + 150;
+  const svg = add(into, "svg", { width: wide, height: top + tall + (between(seen[1]) ? 74 : 34), role: "img", "aria-label": "Share of futures that end broken, from each group point" });
+  const y = share => top + tall * (1 - share);
+  for (const share of [0, 0.5, 1]) {
+    add(svg, "line", { x1: left - 24, x2: wide - 90, y1: y(share), y2: y(share), stroke: "var(--line)" });
+    add(svg, "text", { x: left - 32, y: y(share) + 4, "text-anchor": "end", class: "soft" }, `${share * 100}%`);
+  }
+  const share = one => one.tries - one.unsure ? one.broken / (one.tries - one.unsure) : 0;
+  const at = seen.map((one, index) => [left + gap * index, y(share(one))]);
+  add(svg, "path", { d: "M" + at.map(spot => spot.join(" ")).join("L"), fill: "none", stroke: "var(--measure)", "stroke-width": 2 });
+  seen.forEach((one, index) => {
+    const [x, middle] = at[index], told = one.tries - one.unsure, [low, high] = interval(one.broken, told);
+    const mark = add(svg, "g", { tabindex: 0, class: "lane" });
+    add(mark, "rect", { x: x - 24, y: top, width: 48, height: tall, fill: "transparent" });
+    add(mark, "line", { x1: x, x2: x, y1: y(high), y2: y(low), stroke: "var(--measure)", "stroke-width": 2, opacity: 0.45 });
+    add(mark, "circle", { cx: x, cy: middle, r: 6, fill: "var(--measure)", stroke: "var(--surface)", "stroke-width": 2 });
+    const upper = share(one) > 0.5;
+    add(svg, "text", { x: upper ? x + 12 : x - 12, y: middle + (upper ? 18 : -10), "text-anchor": upper ? "start" : "end" }, `${one.broken} of ${told}`);
+    hint(mark, box => {
+      add(box, "div", {}, `${one.broken} of ${told} futures broken, ${Math.round(low * 100)} to ${Math.round(high * 100)}%`);
+      if (one.unsure) add(box, "div", {}, `${one.unsure} could not be judged`);
+      add(box, "div", { class: "mono" }, `ramify fork ${one.id}`);
+    });
+    add(svg, "text", { x, y: top + tall + 24, "text-anchor": "middle", class: "soft" }, name(one, index));
+    const words = index ? between(one) : "";
+    const split = words.indexOf(",") + 1 || words.length;
+    [words.slice(0, split), words.slice(split).trim()].forEach((part, row) =>
+      add(svg, "text", { x: x - gap / 2, y: top + tall + 46 + row * 16, "text-anchor": "middle" }, part));
+  });
+}
+
+function drawWalk() {
+  const path = findings[0]?.path ?? [];
+  // A second walk of the same finding stands in for the first.
+  const of = new Map(walked.map(one => [one.id, one]));
+  const seen = path.filter(id => of.has(id)).map(id => of.get(id));
+  if (seen.length < 2) return;
+  get("walk").hidden = false;
+  curve(get("walk-chart"), seen, (one, index) => index ? `point ${index}` : "known to be well", one => says(point.get(one.id).step));
+  const near = all("near").filter(one => of.has(one.id));
+  if (near.length) {
+    get("near").hidden = false;
+    const when = new Map(near.map(one => [one.id, one.when]));
+    curve(get("near-chart"), near.map(one => of.get(one.id)), one => when.get(one.id), () => "");
+  }
+  const words = get("walk-words");
+  if (!again) {
+    words.textContent = "No point on the path fails by itself: what broke it lies after the last one.";
+    return;
+  }
+  const told = again.tries - again.unsure;
+  const turned = again.sure === false
+    ? `The share rose most when Ramify ${says(again.step)}, but so few tries do not tell that from chance`
+    : `It turned when Ramify ${says(again.step)}`;
+  words.textContent = `${turned}. Taking the same step again from the point before broke ` +
+    `${again.broken} of ${told}` + (again.broken < told ? ": whether it does depends on the exact moment." : ".");
+  for (const [when, id] of [["before", again.from], ["after", again.to]]) {
+    add(add(get("walk"), "div", { class: "soft" }, `Open the cluster just ${when}: `), "span", { class: "mono" }, `ramify fork ${id}`);
+  }
+}
+
+function drawBlame() {
+  // Blamed twice, the later answer counts.
+  const ways = new Map(all("blamed").map(one => [one.way, one]));
+  if (!ways.size) return;
+  get("blame").hidden = false;
+  const table = add(get("blame-table"), "table");
+  const head = add(table, "tr");
+  for (const name of ["Futures", "Broken", "95% interval"]) add(head, "th", {}, name);
+  for (const one of ways.values()) {
+    const row = add(table, "tr"), told = one.tries - one.unsure, [low, high] = interval(one.broken, told);
+    add(row, "td", {}, one.way);
+    add(row, "td", { class: "number" }, `${one.broken} of ${told}`);
+    add(row, "td", { class: "number" }, `${Math.round(low * 100)} to ${Math.round(high * 100)}%`);
+  }
+}
+
+function drawTree() {
+  // Where each future starts, and the futures that start at each point.
+  const from = new Map();
+  for (const branch of branches) from.set(branch.from, [...(from.get(branch.from) ?? []), branch]);
+  const order = [];
+  const visit = (id, depth) => {
+    for (const branch of (from.get(id) ?? []).sort((a, b) => a.branch - b.branch)) {
+      const steps = stepsOf.get(branch.branch);
+      order.push({ branch, steps, depth });
+      steps.forEach((step, index) => visit(step.id, depth + index + 1));
+    }
+  };
+  visit(started.root, 0);
+  const across = 54, row = 20, left = 30, top = 20;
+  const deepest = Math.max(1, ...order.map(one => one.depth + one.steps.length));
+  const wide = left + across * deepest + 130, tall = top + row * order.length + 20;
+  const svg = add(get("tree"), "svg", { width: wide, height: tall, role: "img", "aria-label": "Tree of explored futures" });
+  const place = new Map([[started.root, [left, top]]]);
+  order.forEach((one, index) => {
+    const y = top + row * (index + 1);
+    one.y = y;
+    one.steps.forEach((step, at) => place.set(step.id, [left + across * (one.depth + at + 1), y]));
+  });
+  const onPath = new Set(findings.flatMap(finding => finding.path));
+  for (const one of order) {
+    const { branch, steps, y } = one, start = place.get(branch.from) ?? [left, top];
+    const outcome = outcomes[branch.outcome], bad = branch.outcome === "broken";
+    const end = steps.length ? place.get(steps.at(-1).id)[0] : start[0] + across / 2;
+    const lane = add(svg, "g", { class: "lane", tabindex: 0 });
+    add(lane, "rect", { x: start[0], y: y - row / 2, width: end - start[0] + 60, height: row, fill: "transparent" });
+    add(lane, "path", { class: "wire", d: `M${start[0]} ${start[1]}V${y - 6}Q${start[0]} ${y} ${start[0] + 6} ${y}H${end}`, fill: "none",
+      stroke: bad ? "var(--bad)" : "var(--branch)", "stroke-width": bad ? 2.5 : 1.25 });
+    for (const step of steps) {
+      const [x] = place.get(step.id);
+      const path = onPath.has(step.id);
+      add(lane, "circle", { cx: x, cy: y, r: path ? 4.5 : step.step.fault ? 3.5 : 2.5, stroke: "var(--surface)", "stroke-width": 1,
+        fill: path && bad ? "var(--bad)" : "var(--branch)" });
+    }
+    const mark = add(lane, "text", { x: end + 10, y: y + 4 }, outcome.mark);
+    mark.style.fill = outcome.color;
+    mark.style.fontWeight = 700;
+    if (bad) add(lane, "text", { x: end + 26, y: y + 4 }, `future ${branch.branch}`);
+    hint(lane, box => {
+      add(box, "div", {}, `Future ${branch.branch} ${outcome.words}`);
+      steps.forEach((step, at) => add(box, "div", {}, `${at + 1}. ${says(step.step)}`));
+      if (branch.outcome !== "kept") add(box, "div", {}, branch.words.slice(0, 300));
+    });
+  }
+  add(svg, "circle", { cx: left, cy: top, r: 6, fill: "var(--ink)" });
+  add(svg, "text", { x: left + 12, y: top - 4, class: "soft" }, "the first group point");
+  for (const [name, outcome] of Object.entries(outcomes)) {
+    const count = branches.filter(branch => branch.outcome === name).length;
+    if (!count) continue;
+    const item = add(get("legend"), "span");
+    add(item, "i", { style: `color:${outcome.color}` }, outcome.mark);
+    item.append(`${count} ${outcome.words}`);
+  }
+}
+
+function drawTable() {
+  const table = add(get("table"), "table"), head = add(table, "tr");
+  for (const name of ["Future", "Started at", "Steps", "Outcome", "What the checks said", "Took"]) add(head, "th", {}, name);
+  for (const branch of [...branches].sort((a, b) => a.branch - b.branch)) {
+    const row = add(table, "tr"), steps = stepsOf.get(branch.branch);
+    add(row, "td", { class: "number" }, branch.branch);
+    add(row, "td", { class: "id" }, branch.from.slice(0, 8));
+    const cell = add(row, "td");
+    for (const step of steps) add(cell, "div", {}, says(step.step));
+    add(row, "td", {}, `${outcomes[branch.outcome].mark} ${outcomes[branch.outcome].words}`);
+    add(row, "td", {}, branch.words.slice(0, 400));
+    add(row, "td", { class: "number" }, `${(branch.took_ms / 1000).toFixed(1)} s`);
+  }
+}
+drawWalk();
+drawBlame();
+drawTree();
+drawTable();
+</script>
+</html>

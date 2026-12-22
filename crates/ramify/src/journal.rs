@@ -158,6 +158,20 @@ impl Journal {
         let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
         text.lines().map(|line| serde_json::from_str(line).with_context(|| format!("in {line}"))).collect()
     }
+
+    /// The points that lead to a finding, and its words: of the run's first finding, unless `of` names its branch.
+    pub fn finding(lines: &[Line], of: Option<u32>) -> Result<(Vec<Id>, String)> {
+        let found = lines.iter().find_map(|line| match &line.event {
+            Event::Finding { branch, path, words } if of.is_none_or(|of| of == *branch) => {
+                Some((path.clone(), words.clone()))
+            }
+            _ => None,
+        });
+        found.with_context(|| match of {
+            Some(branch) => format!("branch {branch} of this run has no finding"),
+            None => "the run has no finding".to_owned(),
+        })
+    }
 }
 
 fn now() -> u64 {
@@ -186,6 +200,17 @@ mod tests {
         let back: Line = serde_json::from_str(&text)?;
         assert_eq!(serde_json::to_string(&back)?, text);
         assert!(text.contains(r#""id":"ffffffffffffffff""#), "{text}");
+        Ok(())
+    }
+
+    #[test]
+    fn a_finding_is_the_first_unless_its_branch_is_named() -> Result<()> {
+        let found = |branch| Event::Finding { branch, path: vec![Id(branch.into())], words: format!("of {branch}") };
+        let lines = [18, 40].map(|branch| Line { at: 0, event: found(branch) });
+        assert_eq!(Journal::finding(&lines, None)?.1, "of 18");
+        assert_eq!(Journal::finding(&lines, Some(40))?, (vec![Id(40)], "of 40".to_owned()));
+        assert!(Journal::finding(&lines, Some(7)).is_err());
+        assert!(Journal::finding(&[], None).is_err());
         Ok(())
     }
 }

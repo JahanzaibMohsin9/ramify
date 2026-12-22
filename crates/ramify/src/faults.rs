@@ -31,6 +31,8 @@ pub enum Fault {
     Degrade { member: u32, delay: u32, jitter: u32, loss: u32, lasts: u64 },
     /// A member's wall clock jumps, and stays there: in every fork too, but not past a power cut.
     Clock { member: u32, by: i64 },
+    /// A machine is moved to another server while it runs.
+    Move { member: u32 },
 }
 
 /// A stretch of a future: how long it runs, and what goes wrong in it, and when.
@@ -45,6 +47,9 @@ pub struct Step {
 pub const HOLDS: &str = "while the fault holds";
 
 pub const KINDS: [&str; 7] = ["kill", "power", "stall", "isolate", "deafen", "degrade", "clock"];
+/// Only when asked for, as it needs a second server.
+pub const MOVE: &str = "move";
+pub const ALL: [&str; 8] = ["kill", "power", "stall", "isolate", "deafen", "degrade", "clock", MOVE];
 
 impl fmt::Display for Fault {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -63,6 +68,7 @@ impl fmt::Display for Fault {
                 )
             }
             Self::Clock { member, by } => write!(f, "move the clock of {member} by {by} ms"),
+            Self::Move { member } => write!(f, "move {member} to another server"),
         }
     }
 }
@@ -107,6 +113,7 @@ impl Step {
                 loss: random.u32(..200),
                 lasts: while_,
             },
+            MOVE => Fault::Move { member },
             _ => Fault::Clock { member, by: random.i64(-60_000..60_000) },
         };
         Self { lasts, at, fault: Some(fault) }
@@ -139,7 +146,7 @@ impl Step {
             capture(cluster, name, "just before the fault", points).await?;
             fault.strike(scenario, cluster).await?;
             // A machine without power has nothing to capture.
-            if !matches!(fault, Fault::PowerCut { .. } | Fault::Clock { .. }) {
+            if !matches!(fault, Fault::PowerCut { .. } | Fault::Clock { .. } | Fault::Move { .. }) {
                 capture(cluster, name, HOLDS, points).await?;
             }
             pass(fault.lasts()).await;
@@ -179,7 +186,7 @@ impl Fault {
             Self::Kill { down, .. } | Self::PowerCut { down, .. } => *down,
             Self::Stall { lasts, .. } | Self::Isolate { lasts, .. } => *lasts,
             Self::Deafen { lasts, .. } | Self::Degrade { lasts, .. } => *lasts,
-            Self::Clock { .. } => 0,
+            Self::Clock { .. } | Self::Move { .. } => 0,
         }
     }
 
@@ -215,6 +222,7 @@ impl Fault {
             Self::Clock { member: index, by } => {
                 member(cluster, *index)?.shift_clock(*by).await?;
             }
+            Self::Move { member: index } => cluster.move_away(member(cluster, *index)?).await?,
         }
         Ok(())
     }
@@ -233,7 +241,7 @@ impl Fault {
             Self::Deafen { member: index, .. } | Self::Degrade { member: index, .. } => {
                 member(cluster, *index)?.set_links(Vec::new()).await?;
             }
-            Self::Clock { .. } => {}
+            Self::Clock { .. } | Self::Move { .. } => {}
         }
         Ok(())
     }

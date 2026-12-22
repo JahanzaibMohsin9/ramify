@@ -29,6 +29,8 @@ pub struct Options {
     pub width: usize,
     /// The point on the finding's path to start from, by the beginning of its id: the first, unless given.
     pub from: Option<String>,
+    /// The branch whose finding it is: the run's first, unless given.
+    pub branch: Option<u32>,
     pub seed: u64,
 }
 
@@ -43,14 +45,10 @@ fn coins(random: &mut Rng, faults: usize, futures: u32) -> Vec<Vec<bool>> {
     all
 }
 
-/// The steps from a point on the path to the end of the run's first finding, and that point: the first, unless `start`
-/// names another.
-fn future_of(lines: &[Line], start: Option<&str>) -> Result<(Id, Vec<Step>)> {
-    let found = lines.iter().find_map(|line| match &line.event {
-        Event::Finding { path, .. } => path.last().copied(),
-        _ => None,
-    });
-    let Some(mut at) = found else { bail!("the run has no finding") };
+/// The steps from a point on the path to the end of a finding, and that point: the first, unless `start` names another.
+fn future_of(lines: &[Line], branch: Option<u32>, start: Option<&str>) -> Result<(Id, Vec<Step>)> {
+    let (path, _) = Journal::finding(lines, branch)?;
+    let mut at = *path.last().context("the finding has no path")?;
     let mut steps = Vec::new();
     while !start.is_some_and(|start| hex(at.0).starts_with(start)) {
         let Some((parent, step)) = lines.iter().find_map(|line| match &line.event {
@@ -85,7 +83,7 @@ fn together(tallies: &[Tally], of: impl Fn(usize) -> bool) -> Tally {
 
 pub async fn blame(client: &Client, scenario: Scenario, run: &Path, options: Options) -> Result<()> {
     let journal = Journal::open(run)?;
-    let (from, steps) = future_of(&Journal::read(run)?, options.from.as_deref())?;
+    let (from, steps) = future_of(&Journal::read(run)?, options.branch, options.from.as_deref())?;
     let from = GroupPoint::find(client, from.0).await.context("the point to start from is gone")?;
     let faulty: Vec<usize> = (0..steps.len()).filter(|&at| steps[at].fault.is_some()).collect();
     let faults: Vec<String> = faulty.iter().map(|&at| steps[at].to_string()).collect();

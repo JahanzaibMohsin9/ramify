@@ -65,8 +65,14 @@ pub struct Check {
     pub argv: Vec<String>,
     /// The member it runs on; on every one when not given.
     pub on: Option<u32>,
+    /// How long it may take. After that, nobody can tell.
+    #[serde(default = "check_seconds")]
+    pub seconds: u64,
 }
 
+fn check_seconds() -> u64 {
+    40
+}
 fn one() -> u32 {
     1
 }
@@ -163,6 +169,10 @@ impl Scenario {
             if !answer.timed_out && answer.code == 0 {
                 return Ok(());
             }
+            let gone = judge::Verdict(judge::ended_on(self, member).await?);
+            if gone.broken() {
+                bail!("the scenario did not start: {gone}");
+            }
             if started.elapsed() > READY_WITHIN {
                 let says = String::from_utf8_lossy(&answer.stdout).trim().to_owned();
                 bail!("member {} was not ready within {READY_WITHIN:?}: {says}", member.index);
@@ -217,7 +227,27 @@ fn fill(arg: &str, index: u32, members: u32) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::fill;
+    use super::{Scenario, fill};
+
+    #[test]
+    fn every_scenario_here_can_be_read() {
+        let mut names = std::collections::BTreeSet::new();
+        for file in glob("../../targets") {
+            // Not `Scenario::read`: the programs that a scenario puts in its machines are built apart.
+            let scenario: Scenario =
+                toml::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap_or_else(|e| panic!("{file:?}: {e}"));
+            assert!(scenario.targets().next().is_some(), "{file:?} has nothing to test");
+            assert!(!scenario.checks.is_empty(), "{file:?} promises nothing");
+            assert!(names.insert(scenario.name.clone()), "{file:?} has the name of another: {}", scenario.name);
+        }
+        assert!(names.len() >= 9, "only {names:?}");
+    }
+
+    fn glob(targets: &str) -> Vec<std::path::PathBuf> {
+        let folders = std::fs::read_dir(targets).unwrap().map(|entry| entry.unwrap().path());
+        let files = folders.filter(|path| path.is_dir()).flat_map(|folder| std::fs::read_dir(folder).unwrap());
+        files.map(|entry| entry.unwrap().path()).filter(|path| path.extension().is_some_and(|e| e == "toml")).collect()
+    }
 
     #[test]
     fn a_command_is_filled_in_for_its_member() {

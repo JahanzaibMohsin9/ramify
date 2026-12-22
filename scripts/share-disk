@@ -1,0 +1,25 @@
+#!/bin/bash
+# Lends a file on this server's disk to the workers of a Virtax cluster, as an NVMe namespace over TCP. With that, two
+# ordinary servers are a cluster in which machines move and fork from one to the other: see docs/two-servers.md.
+#   sudo scripts/share-disk ADDRESS SIZE NGUID HOST_NQN...
+# Only the hosts named may connect, but nothing is encrypted: for a private network.
+set -euo pipefail
+address=$1 size=$2 nguid=$3; shift 3
+# Shared as a file, with the page cache between, some reads came back as errors. So it goes through a loop device.
+file=/var/lib/ramify-pool.img nqn=nqn.2026-12.ramify:pool N=/sys/kernel/config/nvmet
+[ -e $file ] || truncate -s "$size" $file
+modprobe -a nvmet nvmet-tcp nvme-tcp loop
+device=$(losetup -j $file | cut -d: -f1)
+[ -n "$device" ] || device=$(losetup --find --show --direct-io=on --sector-size 4096 $file)
+S=$N/subsystems/$nqn; mkdir -p $S; echo 0 >$S/attr_allow_any_host
+mkdir -p $S/namespaces/1
+if [ "$(cat $S/namespaces/1/enable)" = 0 ]; then
+    echo -n "$device" >$S/namespaces/1/device_path; echo "$nguid" >$S/namespaces/1/device_nguid; echo 1 >$S/namespaces/1/enable
+fi
+for host; do mkdir -p $N/hosts/$host; [ -e $S/allowed_hosts/$host ] || ln -s $N/hosts/$host $S/allowed_hosts/$host; done
+P=$N/ports/1; mkdir -p $P
+if [ ! -e $P/subsystems/$nqn ]; then
+    echo tcp >$P/addr_trtype; echo ipv4 >$P/addr_adrfam; echo "$address" >$P/addr_traddr; echo 4420 >$P/addr_trsvcid
+    ln -s $S $P/subsystems/$nqn
+fi
+losetup -l "$device"

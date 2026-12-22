@@ -65,6 +65,8 @@ pub struct Options {
     pub members: u32,
     pub rounds: u32,
     pub how: How,
+    /// Moves a member to another server while it runs, before each capture.
+    pub moves: bool,
 }
 
 pub async fn run(client: &Client, options: &Options) -> Result<()> {
@@ -118,6 +120,21 @@ async fn rounds(client: &Client, cluster: &Cluster, options: &Options) -> Result
     let mut failed = 0;
     for round in 1..=options.rounds {
         room(client).await?;
+        if options.moves {
+            let member = &cluster.members[(round - 1) as usize % cluster.members.len()];
+            let started = Instant::now();
+            cluster.move_away(member).await?;
+            let took = started.elapsed();
+            let (good, of, gap) = carries_on(cluster, Duration::from_secs(1)).await?;
+            println!(
+                "round {round:>2}: member {} moved to another server in {} ms, {good}/{of} streams carried on, gap {gap} ms",
+                member.index,
+                took.as_millis()
+            );
+            if good != of {
+                bail!("a stream did not survive the move");
+            }
+        }
         let (point, timing) = cluster.capture(&format!("selftest-{round}"), options.how).await?;
         let forked = Instant::now();
         let fork = point.fork(&format!("selftest-fork-{round}")).await?;

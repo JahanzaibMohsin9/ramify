@@ -1,0 +1,34 @@
+exploring etcd-defrag-3.5.5 from 17c7c6bedac78aa8 with seed 11
+ok      branch   2  depth  0  15.5 s  run on for 1500 ms | run on for 1500 ms | at 4 ms move 1 to another server
+ok      branch   3  depth  0  19.9 s  at 308 ms kill etcd on 3, down 85 ms | at 523 ms move 2 to another server | run on for 1500 ms
+ok      branch   1  depth  0  24.4 s  at 149 ms move 1 to another server | at 566 ms move 3 to another server | at 636 ms move 1 to another server
+ok      branch   4  depth  3  25.8 s  at 640 ms move 3 to another server | at 190 ms move 1 to another server | at 668 ms move 3 to another server
+ok      branch   5  depth  3  23.3 s  at 623 ms move 3 to another server | at 477 ms kill etcd on 2, down 94 ms | run on for 1500 ms
+ok      branch   6  depth  3  26.5 s  run on for 1500 ms | run on for 1500 ms | at 454 ms move 3 to another server
+BROKEN  branch   7  depth  3  21.4 s  run on for 1500 ms | at 513 ms move 2 to another server | at 457 ms kill etcd on 2, down 110 ms
+        members agree (member 1): members differ at the same applied index 11075: member 1 revision 11067 hash 5eca9495, member 2 revision 11079 hash 2ff7f7d9, member 3 revision 11067 hash 5eca9495
+ok      branch   8  depth  3  28.5 s  at 109 ms move 1 to another server | at 168 ms kill etcd on 3, down 575 ms | at 349 ms kill etcd on 1, down 491 ms
+ok      branch   9  depth  6  26.0 s  at 456 ms move 1 to another server | run on for 1500 ms | at 226 ms kill etcd on 2, down 117 ms
+BROKEN  branch  10  depth  3  14.0 s  at 126 ms kill etcd on 2, down 398 ms | at 122 ms kill etcd on 1, down 638 ms | run on for 1500 ms
+        members agree (member 1): members differ at the same applied index 5306: member 1 revision 5316 hash 0e5ae6f4, member 2 revision 5296 hash a46a315a, member 3 revision 5296 hash a46a315a
+ok      branch  13  depth  6  28.2 s  at 531 ms kill etcd on 3, down 278 ms | at 57 ms move 2 to another server | at 714 ms kill etcd on 1, down 182 ms
+BROKEN  branch  11  depth  3  41.4 s  run on for 1500 ms | at 287 ms move 3 to another server | at 472 ms kill etcd on 2, down 459 ms
+        members agree (member 1): members differ at the same applied index 9737: member 1 revision 9728 hash 04b797d1, member 2 revision 9735 hash 8e768083, member 3 revision 9728 hash 04b797d1
+ok      branch  12  depth  6  49.6 s  at 502 ms kill etcd on 1, down 336 ms | at 714 ms move 3 to another server | at 389 ms kill etcd on 2, down 331 ms
+BROKEN  branch  16  depth  3  15.9 s  at 536 ms kill etcd on 3, down 476 ms | at 234 ms move 3 to another server | at 598 ms kill etcd on 1, down 325 ms
+        members agree (member 1): members differ at the same applied index 9531: member 1 revision 9522 hash d21bfa83, member 2 revision 9520 hash 0d63b2a6, member 3 revision 9521 hash f6a2329b
+ok      branch  14  depth  6  37.3 s  run on for 1500 ms | at 11 ms move 3 to another server | at 298 ms move 2 to another server
+ok      branch  15  depth  9  47.9 s  run on for 1500 ms | at 731 ms move 3 to another server | at 585 ms kill etcd on 2, down 47 ms
+BROKEN  branch  17  depth  6  29.5 s  at 508 ms move 3 to another server | at 494 ms kill etcd on 3, down 495 ms | run on for 1500 ms
+        members agree (member 1): members differ at the same applied index 12126: member 1 revision 12118 hash a547d2be, member 2 revision 12118 hash a547d2be, member 3 revision 12167 hash fba99d1d
+ok      branch  18  depth  6  45.7 s  run on for 1500 ms | at 120 ms move 3 to another server | at 381 ms move 1 to another server
+BROKEN  branch  20  depth 12  40.3 s  run on for 1500 ms | at 370 ms kill etcd on 3, down 96 ms | run on for 1500 ms
+        members agree (member 1): members differ at the same applied index 22347: member 1 revision 22336 hash 38467517, member 2 revision 22336 hash 38467517, member 3 revision 22351 hash fd5e2817
+BROKEN  branch  22  depth  9  22.4 s  run on for 1500 ms | run on for 1500 ms | at 721 ms kill etcd on 1, down 90 ms
+        members agree (member 1): members differ at the same applied index 26556: member 1 revision 26588 hash b5dbc4b5, member 2 revision 26544 hash a00bc33f, member 3 revision 26544 hash a00bc33f
+ok      branch  21  depth  9  50.6 s  at 40 ms move 2 to another server | at 542 ms kill etcd on 3, down 52 ms | at 293 ms move 1 to another server
+ok      branch  19  depth  6  79.0 s  at 25 ms move 1 to another server | at 89 ms move 1 to another server | at 85 ms kill etcd on 2, down 281 ms
+ok      branch  24  depth  9  37.9 s  at 711 ms move 3 to another server | at 551 ms move 2 to another server | at 578 ms move 3 to another server
+ok      branch  23  depth  3  43.6 s  at 355 ms move 2 to another server | at 549 ms move 1 to another server | run on for 1500 ms
+24 branches, 7 findings, 290 s
+the journal is in runs/etcd-defrag-3.5.5-1797953427

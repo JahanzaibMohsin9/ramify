@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow};
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 use virtax::Client;
@@ -28,6 +28,8 @@ pub struct Options {
     pub settle_ms: u64,
     /// How often at most the step that did it is taken again, to look closer; 0 for not at all.
     pub zoom: u32,
+    /// The branch whose finding to walk back from: the run's first, unless given.
+    pub branch: Option<u32>,
 }
 
 /// How a number of futures ended.
@@ -139,11 +141,7 @@ fn turning(tallies: &[Tally]) -> Option<usize> {
 pub async fn walk(client: &Client, scenario: Scenario, run: &Path, options: Options) -> Result<()> {
     let journal = Journal::open(run)?;
     let lines = Journal::read(run)?;
-    let finding = lines.iter().find_map(|line| match &line.event {
-        Event::Finding { path, words, .. } => Some((path.clone(), words.clone())),
-        _ => None,
-    });
-    let Some((path, words)) = finding else { bail!("{} has no finding to walk back from", run.display()) };
+    let (path, words) = Journal::finding(&lines, options.branch)?;
     let step_to = |id: Id| {
         lines.iter().find_map(|line| match &line.event {
             Event::Point { id: of, step, .. } if *of == id => Some(step.clone()),

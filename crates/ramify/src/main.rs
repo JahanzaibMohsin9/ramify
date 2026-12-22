@@ -7,6 +7,7 @@ use futures_util::future::join_all;
 use ramify::cluster::{self, Cluster, GroupPoint, How, Spec, hex, remove_universe};
 use ramify::faults::Step;
 use ramify::journal::Journal;
+use ramify::judge::{self, Finding};
 use ramify::scenario::{ROOT, Scenario};
 use ramify::{blame, explore, faults, report, selftest, walkback};
 use virtax::{Bytes, Client};
@@ -58,6 +59,8 @@ enum Do {
     /// Break something in a cluster by hand, as an exploration does. Takes one step as a run's journal has it, such as
     /// '{"lasts":1500,"at":0,"fault":{"kind":"kill","program":"etcd","member":3,"down":81}}'
     Strike { scenario: PathBuf, cluster: String, step: String },
+    /// Did a cluster keep its promises? Ends the load in it and asks every check, as an exploration does at its end
+    Check { scenario: PathBuf, cluster: String },
     /// Capture a whole cluster at one instant
     Point {
         cluster: String,
@@ -84,8 +87,9 @@ enum Do {
         steps: u32,
         #[arg(long, default_value_t = 1500)]
         step_ms: u64,
-        /// The kinds of fault to draw from
-        #[arg(long, value_delimiter = ',', value_parser = faults::KINDS, default_values = faults::KINDS)]
+        /// The kinds of fault to draw from. There is also "move", which moves a machine to another server while it
+        /// runs, and is not among them unless it is named
+        #[arg(long, value_delimiter = ',', value_parser = faults::ALL, default_values = faults::KINDS)]
         faults: Vec<String>,
         /// Draws the same plans again. What the futures do with them still differs
         #[arg(long)]
@@ -118,6 +122,9 @@ enum Do {
         /// Take the step that did it again, up to so many times, with group points within it
         #[arg(long, default_value_t = 0)]
         zoom: u32,
+        /// The branch whose finding to walk back from [default: the first that was found]
+        #[arg(long)]
+        branch: Option<u32>,
     },
     /// Which fault did it? Takes a finding's future again many times, each with a random half of its faults
     Blame {
@@ -132,6 +139,9 @@ enum Do {
         /// The point on the finding's path to start from [default: the first]
         #[arg(long)]
         from: Option<String>,
+        /// The branch whose finding it is [default: the first that was found]
+        #[arg(long)]
+        branch: Option<u32>,
         #[arg(long, default_value_t = 1)]
         seed: u64,
     },
@@ -164,6 +174,8 @@ enum Do {
     },
     /// Remove what captures that were cut short left behind
     Prune,
+    /// Move a member to another server while it runs
+    Move { cluster: String, member: u32 },
     /// Show that group points are consistent here
     Selftest {
         #[arg(long, default_value_t = 3)]
@@ -176,6 +188,9 @@ enum Do {
         /// "paused-ready" resumes them only once every point is ready
         #[arg(long, value_parser = ["apart", "plain", "paused", "paused-ready"])]
         control: Option<String>,
+        /// Move a member to another server while it runs, before each capture
+        #[arg(long)]
+        moves: bool,
     },
 }
 
@@ -247,12 +262,12 @@ async fn main() -> Result<()> {
             let (run, _) = explore::explore(&client, scenario, options, journal).await?;
             println!("the journal is in {}", run.display());
         }
-        Do::Walkback { scenario, run, tries, width, settle_ms, zoom } => {
-            let options = walkback::Options { tries, width, settle_ms, zoom };
+        Do::Walkback { scenario, run, tries, width, settle_ms, zoom, branch } => {
+            let options = walkback::Options { tries, width, settle_ms, zoom, branch };
             walkback::walk(&client, Scenario::read(&scenario)?, &run, options).await?;
         }
-        Do::Blame { scenario, run, futures, width, from, seed } => {
-            let options = blame::Options { futures, width, from, seed };
+        Do::Blame { scenario, run, futures, width, from, branch, seed } => {
+            let options = blame::Options { futures, width, from, branch, seed };
             blame::blame(&client, Scenario::read(&scenario)?, &run, options).await?;
         }
         Do::Report { .. } => {}
@@ -302,13 +317,30 @@ async fn main() -> Result<()> {
             let step: Step = serde_json::from_str(&step)?;
             step.run(&Scenario::read(&scenario)?, &find_cluster(&client, &cluster).await?).await?;
         }
+        Do::Check { scenario, cluster } => {
+            let (scenario, cluster) = (Scenario::read(&scenario)?, find_cluster(&client, &cluster).await?);
+            // A point can be from while a fault held, with a program ended.
+            judge::start_missing(&scenario, &cluster, &[]).await?;
+            let verdict = judge::judge(&scenario, &cluster).await?;
+            for Finding { check, member, says, words } in &verdict.0 {
+                println!("{says:<6}  {check} (member {member}): {words}");
+            }
+            if verdict.broken() || verdict.unsure() {
+                bail!("not every promise was seen to be kept");
+            }
+        }
         Do::ShiftClock { cluster: of, member, by_ms } => {
             let cluster = find_cluster(&client, &of).await?;
             let member = cluster.member(member).ok_or_else(|| anyhow!("no member {member}"))?;
             member.shift_clock(by_ms).await?;
         }
+        Do::Move { cluster: of, member } => {
+            let cluster = find_cluster(&client, &of).await?;
+            let member = cluster.member(member).ok_or_else(|| anyhow!("no member {member}"))?;
+            cluster.move_away(member).await?;
+        }
         Do::Prune => println!("{} removed", GroupPoint::prune(&client).await?),
-        Do::Selftest { members, rounds, control } => {
+        Do::Selftest { members, rounds, control, moves } => {
             let how = match control.as_deref() {
                 None => How::Together,
                 Some("apart") => How::Apart,
@@ -316,7 +348,7 @@ async fn main() -> Result<()> {
                 Some("paused-ready") => How::PausedReady,
                 Some(_) => How::Plain,
             };
-            selftest::run(&client, &selftest::Options { members, rounds, how }).await?;
+            selftest::run(&client, &selftest::Options { members, rounds, how, moves }).await?;
         }
     }
     Ok(())

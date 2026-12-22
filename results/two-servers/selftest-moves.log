@@ -1,0 +1,42 @@
+3 members in 1.7s
+round  1: member 1 moved to another server in 258 ms, 6/6 streams carried on, gap 140 ms
+round  1:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 128 ms (froze 1.0, accepted 5, taken 71, 0 seen late), forked in 2893 ms, gap 413 ms
+round  2: member 2 moved to another server in 1401 ms, 6/6 streams carried on, gap 122 ms
+round  2:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 87 ms (froze 2.0, accepted 5, taken 39, 0 seen late), forked in 1344 ms, gap 577 ms
+round  3: member 3 moved to another server in 1007 ms, 6/6 streams carried on, gap 86 ms
+round  3:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 91 ms (froze 2.0, accepted 6, taken 37, 0 seen late), forked in 963 ms, gap 175 ms
+round  4: member 1 moved to another server in 1241 ms, 6/6 streams carried on, gap 154 ms
+round  4:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 91 ms (froze 1.0, accepted 6, taken 39, 0 seen late), forked in 1528 ms, gap 682 ms
+round  5: member 2 moved to another server in 1042 ms, 6/6 streams carried on, gap 182 ms
+round  5:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 88 ms (froze 2.5, accepted 5, taken 35, 0 seen late), forked in 1350 ms, gap 653 ms
+round  6: member 3 moved to another server in 1342 ms, 6/6 streams carried on, gap 134 ms
+round  6:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 99 ms (froze 2.7, accepted 4, taken 38, 0 seen late), forked in 2844 ms, gap 1410 ms
+round  7: member 1 moved to another server in 1206 ms, 6/6 streams carried on, gap 88 ms
+round  7:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 82 ms (froze 1.5, accepted 5, taken 35, 0 seen late), forked in 2295 ms, gap 393 ms
+round  8: member 2 moved to another server in 1448 ms, 6/6 streams carried on, gap 109 ms
+round  8:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 100 ms (froze 1.6, accepted 5, taken 39, 0 seen late), forked in 1778 ms, gap 723 ms
+round  9: member 3 moved to another server in 2319 ms, 6/6 streams carried on, gap 136 ms
+round  9:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 96 ms (froze 1.8, accepted 6, taken 35, 0 seen late), forked in 1031 ms, gap 208 ms
+round 10: member 1 moved to another server in 1162 ms, 6/6 streams carried on, gap 163 ms
+round 10:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 93 ms (froze 1.5, accepted 5, taken 36, 0 seen late), forked in 1470 ms, gap 636 ms
+round 11: member 2 moved to another server in 1016 ms, 6/6 streams carried on, gap 92 ms
+round 11:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 97 ms (froze 0.9, accepted 6, taken 44, 0 seen late), forked in 1104 ms, gap 227 ms
+round 12: member 3 moved to another server in 1235 ms, 6/6 streams carried on, gap 110 ms
+round 12:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 95 ms (froze 1.8, accepted 5, taken 36, 0 seen late), forked in 1083 ms, gap 217 ms
+round 13: member 1 moved to another server in 1073 ms, 6/6 streams carried on, gap 116 ms
+round 13:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 106 ms (froze 2.0, accepted 5, taken 38, 0 seen late), forked in 2189 ms, gap 358 ms
+round 14: member 2 moved to another server in 1471 ms, 6/6 streams carried on, gap 141 ms
+round 14:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 79 ms (froze 2.5, accepted 6, taken 37, 0 seen late), forked in 2323 ms, gap 1321 ms
+round 15: member 3 moved to another server in 1203 ms, 6/6 streams carried on, gap 155 ms
+round 15:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 105 ms (froze 1.4, accepted 6, taken 38, 0 seen late), forked in 1175 ms, gap 220 ms
+round 16: member 1 moved to another server in 2608 ms, 6/6 streams carried on, gap 135 ms
+round 16:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 98 ms (froze 2.2, accepted 6, taken 37, 0 seen late), forked in 997 ms, gap 186 ms
+round 17: member 2 moved to another server in 973 ms, 6/6 streams carried on, gap 88 ms
+round 17:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 99 ms (froze 1.0, accepted 5, taken 37, 0 seen late), forked in 2042 ms, gap 1175 ms
+round 18: member 3 moved to another server in 1322 ms, 6/6 streams carried on, gap 183 ms
+round 18:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 89 ms (froze 1.2, accepted 5, taken 35, 0 seen late), forked in 1085 ms, gap 219 ms
+round 19: member 1 moved to another server in 1031 ms, 6/6 streams carried on, gap 128 ms
+round 19:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 100 ms (froze 2.3, accepted 6, taken 43, 0 seen late), forked in 1575 ms, gap 861 ms
+round 20: member 2 moved to another server in 1381 ms, 6/6 streams carried on, gap 86 ms
+round 20:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 99 ms (froze 1.6, accepted 6, taken 43, 0 seen late), forked in 1605 ms, gap 696 ms
+PASS: every stream carried on in all 20 forks

@@ -13,7 +13,8 @@ use futures_util::future::join_all;
 use ramify_wire::SERVICE;
 use ramify_wire::agent::{Flow, PeersRequest, StatusAnswer};
 use virtax::{
-    Arrival, Bytes, Client, DiskId, DiskState, Net, NetworkId, PointId, PointState, RemoveDisks, Size, UsesService,
+    Arrival, Bytes, Client, DiskId, DiskState, Health, Member as NodeMember, Membership, Net, NetworkId, NodeName,
+    Placement, PointId, PointState, RemoveDisks, Size, UsesService,
 };
 
 use crate::member::Member;
@@ -168,8 +169,9 @@ impl Cluster {
         let made = async {
             let image = image_disk(client, &spec.image).await?;
             let network = network(client, universe, &spec.name).await?;
+            let workers = workers(client).await?;
             let machines = join_all((1..=spec.members).map(|index| {
-                let (image, network) = (&image, &network);
+                let (image, network, worker) = (&image, &network, place(&workers, universe, index));
                 async move {
                     let disk = client.disk(image).copy().wait().await?;
                     let size = Size::new(spec.cpus, spec.memory);
@@ -180,6 +182,9 @@ impl Cluster {
                         [program] => machine.command(["env"]).args([program]),
                         [program, args @ ..] => machine.command([program]).args(args),
                     };
+                    if let Some(worker) = worker {
+                        machine = machine.on(worker.clone());
+                    }
                     let machine = machine
                         .name(format!("{}-{index}", spec.name))
                         .label(UNIVERSE, hex(universe))
@@ -370,6 +375,22 @@ impl Cluster {
         Ok(Captured { index: member.index, epoch, point, accepted, taken: after, flows: (taken.life, taken.flows) })
     }
 
+    /// Moves a member to another server while it runs.
+    pub async fn move_away(&self, member: &Member) -> Result<()> {
+        let machine = self.client.machine(&member.id);
+        let from = machine.get().await?.on;
+        let to = workers(&self.client).await?.into_iter().find(|worker| Some(worker) != from.as_ref());
+        let to = to.ok_or_else(|| anyhow!("a move needs a second server"))?;
+        // Virtax calls a move off when a disk is not let go of in time. The machine then runs on where it was.
+        let mut arrival = machine.move_().to(to.clone()).wait().await?;
+        for _ in 0..2 {
+            if matches!(arrival, Arrival::CalledOff { .. }) {
+                arrival = machine.move_().to(to.clone()).wait().await?;
+            }
+        }
+        running(&self.client, member.index, arrival).map(drop)
+    }
+
     /// Cuts a member's power: what its programs had not flushed to disk is gone, as on a real machine.
     pub async fn power_off(&self, member: &Member) -> Result<()> {
         self.client.machine(&member.id).stop().force().wait().await?;
@@ -459,11 +480,15 @@ impl GroupPoint {
         let universe = fresh_id();
         let made = async {
             let network = network_of(&self.client, universe, name, Some(self.id)).await?;
+            let workers = workers(&self.client).await?;
             let machines = join_all(self.points.iter().map(|(index, point)| {
-                let network = &network;
+                let (network, worker) = (&network, place(&workers, universe, *index));
                 async move {
                     let disk = self.client.point(point).boot_disk().await?;
-                    let machine = self.client.machines().create_from_point(point, &disk.id);
+                    let mut machine = self.client.machines().create_from_point(point, &disk.id);
+                    if let Some(worker) = worker {
+                        machine = machine.on(worker.clone());
+                    }
                     let machine = machine
                         .name(format!("{name}-{index}"))
                         .label(UNIVERSE, hex(universe))
@@ -604,6 +629,34 @@ pub async fn room(client: &Client) -> Result<()> {
     Ok(())
 }
 
+/// The servers that take machines, in the order of their names.
+async fn workers(client: &Client) -> Result<Vec<NodeName>> {
+    let nodes = client.nodes().await?;
+    let mut found: Vec<NodeName> = nodes
+        .members
+        .into_iter()
+        .filter_map(|node| match node {
+            NodeMember::Worker(worker)
+                if worker.membership == Membership::Serving
+                    && worker.placement == Placement::Included
+                    && worker.health == Health::Alive =>
+            {
+                Some(worker.name)
+            }
+            _ => None,
+        })
+        .collect();
+    found.sort();
+    Ok(found)
+}
+
+/// Where a member goes, when there is a choice: neighbours to different servers, so that what they say to each other
+/// crosses a real network. Each fork begins at another server, so that members also wake up where they never were.
+fn place(workers: &[NodeName], universe: u64, index: u32) -> Option<&NodeName> {
+    let count = workers.len() as u64;
+    (count > 1).then(|| &workers[((universe % count + u64::from(index)) % count) as usize])
+}
+
 /// Waits until a point is in the pool.
 async fn kept(client: &Client, point: &PointId) -> Result<()> {
     match client.point(point).ready().await?.state {
@@ -615,7 +668,14 @@ async fn kept(client: &Client, point: &PointId) -> Result<()> {
 fn running(client: &Client, index: u32, arrival: Arrival) -> Result<Member> {
     match arrival {
         Arrival::Arrived(machine) => Ok(Member::new(client, index, machine.id)),
-        other => bail!("member {index} did not start: {:?}", other.machine().waiting),
+        Arrival::CalledOff { doing, why, .. } => bail!("member {index}: {doing} was called off: {why}"),
+        Arrival::Overtaken(machine) => {
+            bail!(
+                "member {index} was asked for something else meanwhile: it is {}, {:?}",
+                machine.phase,
+                machine.waiting
+            )
+        }
     }
 }
 

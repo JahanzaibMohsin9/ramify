@@ -1,0 +1,9 @@
+walking back from: members agree (member 1): members differ at the same applied index 4296: member 1 revision 4287 hash 1d0bee52, member 2 revision 4290 hash 21e34852, member 3 revision 4349 hash 30262fa2
+  8618a4da81242ef5  ....................  0 of 12 broken (0 to 24%)  after: the last point known to be well
+  fc0bf37324b0906c  #################### 12 of 12 broken (76 to 100%)  after: at 742 ms kill etcd on 2, down 192 ms
+  fc2d70b31fea52c3  #################### 12 of 12 broken (76 to 100%)  after: run on for 1500 ms
+  83cf3b8fdfd45e19  #################### 12 of 12 broken (76 to 100%)  after: at 402 ms kill etcd on 3, down 344 ms
+it turned with: at 742 ms kill etcd on 2, down 192 ms
+  taken again:       ##..................  1 of 12 broken (1 to 35%)  from 8618a4da81242ef5
+open the cluster just before: ramify fork 8618a4da81242ef5
+open the cluster just after:  ramify fork fc0bf37324b0906c
