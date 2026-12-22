@@ -1,0 +1,40 @@
+# PostgreSQL 14.0, unmodified: a primary and two replicas, under steady writes.
+# A primary that crashes while a record of its log lies across the end of a segment writes over the record's first half.
+# A replica that has that half already is stuck (fixed in 14.1, according to its release notes).
+name = "postgres-14.0"
+image = "mirror.gcr.io/library/postgres:14.0"
+members = 3
+cpus = 1
+memory_mib = 256
+warm_up_ms = 1000
+ready = ["/opt/pgcheck", "ready", "10.200.0.1", "2"]
+
+[files]
+"/opt/start" = "start"
+"/opt/pgcheck" = "bin/pgcheck"
+
+[[programs]]
+name = "postgres"
+argv = ["/opt/start", "{index}", "10.200.0.1"]
+
+# The work the cluster does meanwhile. It is ended before the checks, and never a target.
+[[programs]]
+name = "load"
+load = true
+argv = ["/opt/pgcheck", "load", "10.200.0.1", "2", "m{index}", "/acknowledged"]
+
+[[checks]]
+name = "replicas follow"
+on = 1
+seconds = 120
+argv = ["/opt/pgcheck", "follows", "10.200.0.1", "10.200.0.2", "10.200.0.3"]
+
+[[checks]]
+name = "acknowledged writes are kept"
+argv = ["/opt/pgcheck", "kept", "10.200.0.1", "/acknowledged"]
+
+[[checks]]
+name = "replicas have the same rows"
+on = 1
+seconds = 120
+argv = ["/opt/pgcheck", "same", "10.200.0.1", "10.200.0.2", "10.200.0.3"]

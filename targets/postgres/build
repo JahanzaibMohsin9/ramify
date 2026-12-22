@@ -1,0 +1,10 @@
+#!/bin/bash
+# Builds the checker: targets/postgres/build. PostgreSQL itself comes from its own images, as it is.
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p bin
+# A release has it built, for those without Go.
+if [ ! -e bin/pgcheck ] || command -v go >/dev/null; then
+    (cd check && CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o ../bin/pgcheck .)
+fi
+ls -l bin

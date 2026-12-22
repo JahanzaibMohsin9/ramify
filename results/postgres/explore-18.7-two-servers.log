@@ -1,0 +1,63 @@
+exploring postgres-18.7 from 7717cb9ce2373119 with seed 9
+ok      branch   2  depth  0  14.7 s  at 455 ms degrade the network of 2 (+118 to 233 ms, 10.1% lost) for 585 ms | at 563 ms move the clock of 1 by 1302 ms | at 349 ms degrade the network of 3 (+194 to 241 ms, 11.5% lost) for 1144 ms
+ok      branch   1  depth  0  31.2 s  at 391 ms move 1 to another server | at 497 ms move 3 to another server | at 666 ms cut the power of 3, off 24 ms
+ok      branch   3  depth  3  16.5 s  at 254 ms deafen 3 for 828 ms | at 241 ms cut the power of 1, off 93 ms | run on for 1500 ms
+ok      branch   5  depth  0  18.0 s  run on for 1500 ms | run on for 1500 ms | at 220 ms kill postgres on 2, down 493 ms
+ok      branch   4  depth  3  23.2 s  at 503 ms cut the power of 1, off 227 ms | at 324 ms deafen 1 for 343 ms | at 382 ms move the clock of 1 by -31833 ms
+ok      branch   6  depth  3  17.4 s  at 96 ms kill postgres on 2, down 497 ms | at 741 ms kill postgres on 2, down 139 ms | at 205 ms degrade the network of 3 (+89 to 173 ms, 0.3% lost) for 302 ms
+ok      branch   7  depth  3  15.7 s  run on for 1500 ms | at 556 ms isolate 3 for 802 ms | run on for 1500 ms
+ok      branch   8  depth  3  18.6 s  at 221 ms kill postgres on 2, down 436 ms | at 746 ms cut the power of 1, off 165 ms | at 7 ms degrade the network of 2 (+161 to 334 ms, 5.3% lost) for 1217 ms
+ok      branch   9  depth  3  15.8 s  at 576 ms cut the power of 3, off 142 ms | run on for 1500 ms | at 663 ms isolate 3 for 650 ms
+ok      branch  11  depth  6  17.9 s  at 390 ms move the clock of 3 by -8252 ms | at 175 ms deafen 1 for 1227 ms | at 112 ms kill postgres on 2, down 410 ms
+ok      branch  10  depth  6  23.0 s  at 459 ms move the clock of 2 by 29260 ms | at 395 ms move the clock of 3 by 34796 ms | at 564 ms kill postgres on 1, down 161 ms
+ok      branch  12  depth  6  23.6 s  run on for 1500 ms | at 393 ms move the clock of 3 by 53451 ms | at 129 ms degrade the network of 1 (+184 to 352 ms, 11.8% lost) for 772 ms
+ok      branch  13  depth  9  25.5 s  at 255 ms isolate 1 for 919 ms | at 211 ms stall postgres on 3 for 805 ms | run on for 1500 ms
+ok      branch  15  depth  6  17.5 s  at 326 ms stall postgres on 3 for 429 ms | at 105 ms stall postgres on 1 for 1282 ms | at 523 ms degrade the network of 2 (+155 to 329 ms, 1.2% lost) for 963 ms
+ok      branch  14  depth  6  31.6 s  at 355 ms cut the power of 3, off 256 ms | at 369 ms move 3 to another server | at 267 ms kill postgres on 1, down 305 ms
+ok      branch  17  depth  9  19.1 s  run on for 1500 ms | at 321 ms degrade the network of 1 (+191 to 254 ms, 0.7% lost) for 902 ms | at 318 ms stall postgres on 1 for 642 ms
+ok      branch  16  depth  9  38.5 s  at 723 ms cut the power of 2, off 144 ms | run on for 1500 ms | at 58 ms move 3 to another server
+ok      branch  19  depth  9  16.4 s  run on for 1500 ms | at 65 ms stall postgres on 2 for 934 ms | run on for 1500 ms
+ok      branch  18  depth  9  31.2 s  at 264 ms cut the power of 1, off 222 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  21  depth 12  25.7 s  at 35 ms degrade the network of 2 (+151 to 298 ms, 16.8% lost) for 1310 ms | at 184 ms move the clock of 1 by -44866 ms | at 362 ms deafen 3 for 275 ms
+ok      branch  20  depth  9  36.1 s  at 63 ms degrade the network of 3 (+94 to 230 ms, 11.6% lost) for 789 ms | at 240 ms cut the power of 2, off 49 ms | run on for 1500 ms
+ok      branch  22  depth  0  24.8 s  at 312 ms cut the power of 1, off 104 ms | at 530 ms isolate 1 for 122 ms | at 636 ms isolate 2 for 725 ms
+ok      branch  23  depth 12  34.9 s  at 234 ms kill postgres on 2, down 484 ms | at 371 ms move 2 to another server | at 653 ms move the clock of 2 by 6983 ms
+ok      branch  24  depth  3  25.4 s  at 128 ms cut the power of 2, off 183 ms | at 102 ms move the clock of 2 by 17686 ms | at 490 ms kill postgres on 2, down 385 ms
+ok      branch  25  depth 12  28.0 s  at 453 ms degrade the network of 2 (+105 to 184 ms, 2.8% lost) for 218 ms | at 6 ms degrade the network of 3 (+191 to 271 ms, 15% lost) for 314 ms | at 249 ms move 2 to another server
+ok      branch  26  depth 12  24.3 s  at 413 ms deafen 2 for 1014 ms | at 81 ms stall postgres on 2 for 913 ms | at 731 ms move 3 to another server
+ok      branch  28  depth  9  10.2 s  at 371 ms stall postgres on 1 for 900 ms | run on for 1500 ms | at 286 ms kill postgres on 3, down 425 ms
+ok      branch  27  depth  9  32.0 s  at 473 ms kill postgres on 2, down 230 ms | at 742 ms move 3 to another server | at 621 ms move the clock of 1 by 48722 ms
+ok      branch  30  depth 12  21.6 s  at 657 ms stall postgres on 2 for 430 ms | at 682 ms stall postgres on 1 for 494 ms | run on for 1500 ms
+ok      branch  29  depth 15  38.0 s  at 349 ms cut the power of 1, off 194 ms | at 462 ms cut the power of 3, off 160 ms | run on for 1500 ms
+ok      branch  31  depth 15  20.6 s  at 417 ms move the clock of 3 by 24858 ms | at 736 ms isolate 2 for 605 ms | at 614 ms move the clock of 1 by 36845 ms
+ok      branch  32  depth 15  20.4 s  at 169 ms stall postgres on 3 for 1141 ms | at 669 ms degrade the network of 1 (+191 to 252 ms, 18.7% lost) for 282 ms | at 177 ms isolate 2 for 1173 ms
+ok      branch  34  depth  6  35.0 s  at 630 ms stall postgres on 1 for 740 ms | run on for 1500 ms | at 315 ms cut the power of 3, off 75 ms
+ok      branch  33  depth 15  54.6 s  at 43 ms cut the power of 3, off 361 ms | at 515 ms stall postgres on 1 for 717 ms | at 227 ms cut the power of 2, off 200 ms
+ok      branch  35  depth 15  27.8 s  at 653 ms kill postgres on 3, down 112 ms | at 407 ms isolate 3 for 909 ms | at 532 ms deafen 3 for 190 ms
+ok      branch  36  depth 12  26.5 s  run on for 1500 ms | at 538 ms degrade the network of 1 (+128 to 133 ms, 11.8% lost) for 320 ms | run on for 1500 ms
+ok      branch  38  depth 18  36.0 s  at 335 ms move 3 to another server | at 218 ms degrade the network of 1 (+21 to 187 ms, 6.1% lost) for 687 ms | at 605 ms stall postgres on 2 for 833 ms
+ok      branch  37  depth 18  54.4 s  at 598 ms cut the power of 2, off 194 ms | run on for 1500 ms | at 459 ms kill postgres on 2, down 103 ms
+ok      branch  40  depth  9  32.8 s  at 413 ms kill postgres on 2, down 109 ms | run on for 1500 ms | at 19 ms kill postgres on 3, down 313 ms
+ok      branch  39  depth 18  42.8 s  at 350 ms cut the power of 3, off 129 ms | at 65 ms degrade the network of 2 (+96 to 171 ms, 4.2% lost) for 805 ms | at 78 ms kill postgres on 3, down 521 ms
+ok      branch  41  depth 12  42.2 s  run on for 1500 ms | run on for 1500 ms | at 704 ms move 2 to another server
+ok      branch  42  depth 12  65.0 s  at 577 ms cut the power of 3, off 81 ms | at 748 ms cut the power of 1, off 98 ms | at 733 ms cut the power of 2, off 155 ms
+ok      branch  43  depth 21  30.3 s  at 657 ms stall postgres on 2 for 751 ms | at 206 ms kill postgres on 1, down 70 ms | at 528 ms degrade the network of 2 (+156 to 189 ms, 12.1% lost) for 519 ms
+ok      branch  44  depth  0  15.1 s  at 480 ms stall postgres on 1 for 507 ms | run on for 1500 ms | at 140 ms stall postgres on 2 for 371 ms
+ok      branch  45  depth 18  26.8 s  run on for 1500 ms | at 283 ms deafen 3 for 836 ms | at 571 ms move the clock of 2 by 16806 ms
+ok      branch  46  depth  3  25.2 s  run on for 1500 ms | at 631 ms deafen 3 for 173 ms | at 474 ms kill postgres on 3, down 227 ms
+ok      branch  48  depth  6  25.3 s  at 33 ms kill postgres on 2, down 325 ms | at 695 ms deafen 1 for 592 ms | at 240 ms degrade the network of 2 (+150 to 162 ms, 12.1% lost) for 180 ms
+ok      branch  47  depth 21  48.3 s  run on for 1500 ms | run on for 1500 ms | at 226 ms move 1 to another server
+ok      branch  49  depth  9  20.1 s  at 431 ms deafen 1 for 648 ms | run on for 1500 ms | at 96 ms degrade the network of 3 (+131 to 187 ms, 18.8% lost) for 862 ms
+ok      branch  50  depth 15  35.5 s  run on for 1500 ms | at 379 ms degrade the network of 3 (+162 to 226 ms, 19% lost) for 959 ms | at 608 ms cut the power of 1, off 55 ms
+ok      branch  51  depth 24  34.6 s  at 209 ms cut the power of 1, off 58 ms | at 730 ms move the clock of 2 by 28089 ms | at 49 ms degrade the network of 2 (+18 to 144 ms, 5.9% lost) for 1439 ms
+ok      branch  52  depth 24  15.7 s  at 344 ms stall postgres on 1 for 207 ms | at 83 ms deafen 3 for 613 ms | run on for 1500 ms
+ok      branch  53  depth 27  19.1 s  at 691 ms move the clock of 2 by 41508 ms | at 632 ms isolate 2 for 740 ms | at 555 ms move the clock of 3 by -21088 ms
+ok      branch  54  depth 27  25.2 s  run on for 1500 ms | at 54 ms degrade the network of 1 (+96 to 216 ms, 15% lost) for 544 ms | at 561 ms deafen 1 for 188 ms
+ok      branch  55  depth 12  31.2 s  at 325 ms isolate 3 for 587 ms | at 569 ms isolate 1 for 333 ms | run on for 1500 ms
+ok      branch  57  depth 18  26.9 s  at 640 ms deafen 1 for 799 ms | at 293 ms move the clock of 1 by -9569 ms | run on for 1500 ms
+ok      branch  58  depth 27  21.3 s  at 455 ms move 1 to another server | at 150 ms isolate 3 for 748 ms | run on for 1500 ms
+ok      branch  56  depth 30  77.7 s  at 235 ms kill postgres on 2, down 364 ms | at 405 ms move 3 to another server | at 706 ms cut the power of 2, off 161 ms
+ok      branch  59  depth  0  16.2 s  at 420 ms stall postgres on 3 for 203 ms | at 348 ms isolate 2 for 333 ms | at 304 ms kill postgres on 2, down 588 ms
+ok      branch  60  depth 15  17.8 s  at 660 ms move the clock of 2 by -45277 ms | at 199 ms deafen 3 for 1127 ms | run on for 1500 ms
+60 branches, 0 findings, 902 s
+the journal is in runs/postgres-18.7-1797950884

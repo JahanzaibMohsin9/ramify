@@ -1,0 +1,42 @@
+#!/bin/bash
+# Forks a group point in which a replica is stuck, ends the load, and looks at what ends it: first a minute in which
+# nobody writes, and then one small write after another. It prints where each server's log stands.
+#   targets/postgres/how-long POINT [SECONDS]
+set -uo pipefail
+cd "$(dirname "$0")/../.." || exit
+ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
+cluster=$("$ramify" fork "$1" --name how-long) || exit
+trap '"$ramify" rm "$cluster" >/dev/null' EXIT
+sql() { # sql MEMBER QUERY
+    # shellcheck disable=SC2016
+    "$ramify" exec --seconds 20 "$cluster" "$1" -- /bin/bash -c \
+        'PATH=$(echo /usr/lib/postgresql/*/bin):$PATH; exec psql -h /tmp -U postgres -Atqc "$0"' "$2" 2>&1 | tail -1
+}
+for member in 1 2 3; do
+    # shellcheck disable=SC2016
+    "$ramify" exec "$cluster" $member -- /bin/bash -c 'for p in /proc/[0-9]*; do
+        [ "$(cat "$p/comm" 2>/dev/null)" = pgcheck ] && kill -9 "${p#/proc/}"; done; true'
+done
+at() { sql "$1" "select ${2}::pg_lsn - '0/0'::pg_lsn"; }
+show() {
+    end=$(at 1 'pg_current_wal_lsn()')
+    printf '%-34s the log ends at %s' "$1" "$end"
+    behind=0
+    for member in 2 3; do
+        got=$(at $member 'pg_last_wal_receive_lsn()') applied=$(at $member 'pg_last_wal_replay_lsn()')
+        printf ' | replica %s received %+d, replayed %+d' $member $((got - end)) $((applied - end))
+        [ "$applied" -ge "$end" ] || behind=1
+    done
+    echo
+}
+sleep 5
+show "5 s after the load:"
+[ $behind = 1 ] || { echo "no replica is stuck here"; exit; }
+sleep "${2:-60}"
+show "${2:-60} s later, with no write:"
+for write in $(seq 200); do
+    sql 1 "set synchronous_commit = local; select pg_logical_emit_message(true, 'small', repeat('s', 200))" >/dev/null
+    sleep 0.3
+    show "after small write $write:"
+    [ $behind = 1 ] || break
+done

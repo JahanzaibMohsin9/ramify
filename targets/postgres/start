@@ -1,0 +1,52 @@
+#!/bin/bash
+# Runs PostgreSQL on a member: start INDEX PRIMARY_ADDRESS
+# Member 1 is the primary; the others are copied from it, and follow it. Run again after a crash, it carries on.
+set -euo pipefail
+index=$1 primary=$2 data=/data/pg
+export PGCONNECT_TIMEOUT=2
+PATH=$(echo /usr/lib/postgresql/*/bin):$PATH
+
+# A killed postmaster's children take a moment to notice. A new one refuses to start beside them.
+while grep -sqx postgres /proc/[0-9]*/comm; do sleep 0.05; done
+
+as() { gosu postgres "$@"; }
+if [ ! -e /data/made ]; then
+    rm -rf $data && mkdir -p $data && chown postgres $data && chmod 700 $data
+    if [ "$index" = 1 ]; then
+        # Small segments, so that their ends, where the interesting things happen, come often.
+        as initdb -D $data --wal-segsize=1 --auth=trust --no-sync >/dev/null
+        echo "host all,replication all all trust" >>$data/pg_hba.conf
+        cat >>$data/postgresql.conf <<C
+listen_addresses = '*'
+shared_buffers = 32MB
+max_connections = 40
+min_wal_size = 8MB
+wal_keep_size = 1GB
+# Small, so that a long record leaves for the disk, and for the replicas, in parts.
+wal_buffers = 64kB
+# A write is acknowledged once a replica has it on its disk too.
+synchronous_standby_names = 'ANY 1 (m2, m3)'
+# A connection whose other end is gone is given up within seconds. TCP finds out: PostgreSQL's own timeouts go by the
+# wall clock, which jumps ahead in a fork, by as much as its group point is old.
+wal_sender_timeout = 0
+wal_receiver_timeout = 0
+tcp_keepalives_idle = 1
+tcp_keepalives_interval = 1
+tcp_keepalives_count = 3
+tcp_user_timeout = 3s
+wal_receiver_status_interval = 1s
+wal_retrieve_retry_interval = 500ms
+C
+    else
+        until as pg_basebackup -h "$primary" -U postgres -D $data --write-recovery-conf --checkpoint=fast --no-sync; do
+            rm -rf "${data:?}"/* && sleep 0.3
+        done
+        echo "primary_conninfo = 'host=$primary user=postgres application_name=m$index connect_timeout=2 \
+keepalives_idle=1 keepalives_interval=1 keepalives_count=3 tcp_user_timeout=3000'" \
+            >>$data/postgresql.auto.conf
+    fi
+    sync
+    touch /data/made
+fi
+# The socket's usual place, /run, is empty after every start of a machine.
+exec gosu postgres postgres -D $data -k /tmp

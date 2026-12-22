@@ -1,0 +1,29 @@
+5 s after the load:                the log ends at 333816000 | replica 2 received +0, replayed -60128 | replica 3 received -175481024, replayed -173642840
+300 s later, with no write:        the log ends at 333816056 | replica 2 received +0, replayed -60184 | replica 3 received +0, replayed -60184
+after small write 1:               the log ends at 333816408 | replica 2 received +0, replayed -60536 | replica 3 received +0, replayed -60536
+after small write 2:               the log ends at 333816704 | replica 2 received +0, replayed -60832 | replica 3 received +0, replayed -60832
+after small write 3:               the log ends at 333817000 | replica 2 received +0, replayed -61128 | replica 3 received +0, replayed -61128
+after small write 4:               the log ends at 333817296 | replica 2 received +0, replayed -61424 | replica 3 received +0, replayed -61424
+after small write 5:               the log ends at 333817592 | replica 2 received +0, replayed -61720 | replica 3 received +0, replayed -61720
+after small write 6:               the log ends at 333817888 | replica 2 received +0, replayed -62016 | replica 3 received +0, replayed -62016
+after small write 7:               the log ends at 333818184 | replica 2 received +0, replayed -62312 | replica 3 received +0, replayed -62312
+after small write 8:               the log ends at 333818480 | replica 2 received +0, replayed -62608 | replica 3 received +0, replayed -62608
+after small write 9:               the log ends at 333818776 | replica 2 received +0, replayed -62904 | replica 3 received +0, replayed -62904
+after small write 10:              the log ends at 333819072 | replica 2 received +0, replayed -63200 | replica 3 received +0, replayed -63200
+after small write 11:              the log ends at 333819368 | replica 2 received +0, replayed -63496 | replica 3 received +0, replayed -63496
+after small write 12:              the log ends at 333819664 | replica 2 received +0, replayed -63792 | replica 3 received +0, replayed -63792
+after small write 13:              the log ends at 333819960 | replica 2 received +0, replayed -64088 | replica 3 received +0, replayed -64088
+after small write 14:              the log ends at 333820256 | replica 2 received +0, replayed -64384 | replica 3 received +0, replayed -64384
+after small write 15:              the log ends at 333820552 | replica 2 received +0, replayed -64680 | replica 3 received +0, replayed -64680
+after small write 16:              the log ends at 333820848 | replica 2 received +0, replayed -64976 | replica 3 received +0, replayed -64976
+after small write 17:              the log ends at 333821144 | replica 2 received +0, replayed -65272 | replica 3 received +0, replayed -65272
+after small write 18:              the log ends at 333821440 | replica 2 received +0, replayed -65568 | replica 3 received +0, replayed -65568
+after small write 19:              the log ends at 333821736 | replica 2 received +0, replayed -65864 | replica 3 received +0, replayed -65864
+after small write 20:              the log ends at 333822032 | replica 2 received +0, replayed -66160 | replica 3 received +0, replayed -66160
+after small write 21:              the log ends at 333822328 | replica 2 received +0, replayed -66456 | replica 3 received +0, replayed -66456
+after small write 22:              the log ends at 333822624 | replica 2 received +0, replayed -66752 | replica 3 received +0, replayed -66752
+after small write 23:              the log ends at 333822920 | replica 2 received +0, replayed -67048 | replica 3 received +0, replayed -67048
+after small write 24:              the log ends at 333823216 | replica 2 received +0, replayed -67344 | replica 3 received +0, replayed -67344
+after small write 25:              the log ends at 333823512 | replica 2 received +0, replayed -67640 | replica 3 received +0, replayed -67640
+after small write 26:              the log ends at 333823808 | replica 2 received +0, replayed -67936 | replica 3 received +0, replayed -67936
+after small write 27:              the log ends at 333824128 | replica 2 received +0, replayed +0 | replica 3 received +0, replayed +0

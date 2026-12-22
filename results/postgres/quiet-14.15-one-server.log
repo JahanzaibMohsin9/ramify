@@ -1,0 +1,24 @@
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+LATE: replica 2 received +0, applied -1726264; replica 3 received +0, applied -1726264; With a small write now and then: still stuck after 45 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/36402B8
+LATE: replica 2 received +0, applied -1594768; replica 3 received +0, applied -1594768; With a small write now and then: still stuck after 45 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/3B24860
+LATE: replica 2 received +0, applied -325200; replica 3 received +0, applied -325200; With a small write now and then: still stuck after 46 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/35BD250
+LATE: replica 2 received +0, applied -6128; replica 3 received +0, applied -6128; With a small write now and then: still stuck after 45 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/3A323A0
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+LATE: replica 2 received +0, applied -270872; replica 3 received +0, applied -270872; With a small write now and then: still stuck after 45 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/3B793B8

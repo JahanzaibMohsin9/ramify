@@ -1,0 +1,38 @@
+# The same with 14.19, which has the cures of all three.
+name = "postgres-14.19"
+image = "mirror.gcr.io/library/postgres:14.19"
+members = 3
+cpus = 1
+memory_mib = 256
+warm_up_ms = 1000
+ready = ["/opt/pgcheck", "ready", "10.200.0.1", "2"]
+
+[files]
+"/opt/start" = "start"
+"/opt/pgcheck" = "bin/pgcheck"
+
+[[programs]]
+name = "postgres"
+argv = ["/opt/start", "{index}", "10.200.0.1"]
+
+# The work the cluster does meanwhile. It is ended before the checks, and never a target.
+[[programs]]
+name = "load"
+load = true
+argv = ["/opt/pgcheck", "load", "10.200.0.1", "2", "m{index}", "/acknowledged"]
+
+[[checks]]
+name = "replicas follow"
+on = 1
+seconds = 120
+argv = ["/opt/pgcheck", "follows", "10.200.0.1", "10.200.0.2", "10.200.0.3"]
+
+[[checks]]
+name = "acknowledged writes are kept"
+argv = ["/opt/pgcheck", "kept", "10.200.0.1", "/acknowledged"]
+
+[[checks]]
+name = "replicas have the same rows"
+on = 1
+seconds = 120
+argv = ["/opt/pgcheck", "same", "10.200.0.1", "10.200.0.2", "10.200.0.3"]

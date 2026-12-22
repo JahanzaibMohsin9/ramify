@@ -1,0 +1,63 @@
+exploring postgres-14.0 from 6b6b04dd99cae55f with seed 5
+ok      branch   1  depth  0  15.2 s  at 620 ms cut the power of 2, off 24 ms | at 303 ms kill postgres on 1, down 461 ms | at 529 ms kill postgres on 2, down 469 ms
+ok      branch   2  depth  0  20.1 s  run on for 1500 ms | at 697 ms kill postgres on 2, down 174 ms | at 641 ms cut the power of 3, off 84 ms
+ok      branch   4  depth  0  18.5 s  at 395 ms kill postgres on 2, down 59 ms | at 119 ms cut the power of 1, off 74 ms | at 56 ms kill postgres on 3, down 137 ms
+ok      branch   3  depth  3  26.7 s  at 422 ms cut the power of 2, off 137 ms | at 746 ms cut the power of 3, off 74 ms | at 340 ms kill postgres on 1, down 345 ms
+ok      branch   5  depth  3  16.9 s  at 719 ms cut the power of 1, off 95 ms | at 646 ms kill postgres on 1, down 329 ms | at 357 ms kill postgres on 2, down 355 ms
+ok      branch   6  depth  3  33.6 s  run on for 1500 ms | at 60 ms cut the power of 3, off 119 ms | at 660 ms cut the power of 3, off 141 ms
+ok      branch   7  depth  3  20.5 s  at 340 ms kill postgres on 2, down 364 ms | at 731 ms cut the power of 3, off 114 ms | at 22 ms kill postgres on 2, down 108 ms
+ok      branch   9  depth  6  11.5 s  run on for 1500 ms | at 729 ms kill postgres on 2, down 66 ms | run on for 1500 ms
+ok      branch   8  depth  6  27.9 s  at 665 ms kill postgres on 2, down 145 ms | at 721 ms kill postgres on 1, down 377 ms | at 272 ms cut the power of 3, off 155 ms
+ok      branch  10  depth  6  29.8 s  at 284 ms kill postgres on 1, down 466 ms | at 316 ms kill postgres on 3, down 510 ms | at 460 ms cut the power of 3, off 161 ms
+ok      branch  11  depth  9  35.4 s  at 530 ms kill postgres on 2, down 295 ms | at 586 ms cut the power of 3, off 69 ms | at 485 ms cut the power of 3, off 90 ms
+ok      branch  12  depth  6  20.8 s  at 415 ms kill postgres on 1, down 512 ms | at 551 ms kill postgres on 3, down 55 ms | at 153 ms cut the power of 1, off 147 ms
+ok      branch  14  depth  3  13.5 s  at 732 ms kill postgres on 1, down 304 ms | at 25 ms kill postgres on 1, down 336 ms | run on for 1500 ms
+ok      branch  13  depth  9  29.2 s  at 659 ms kill postgres on 2, down 328 ms | at 156 ms cut the power of 2, off 38 ms | run on for 1500 ms
+ok      branch  16  depth  6  21.4 s  run on for 1500 ms | at 222 ms cut the power of 1, off 261 ms | at 183 ms kill postgres on 2, down 450 ms
+ok      branch  15  depth  9  39.6 s  at 480 ms cut the power of 1, off 107 ms | at 168 ms cut the power of 1, off 279 ms | at 579 ms kill postgres on 3, down 73 ms
+ok      branch  17  depth  9  24.5 s  at 83 ms kill postgres on 3, down 147 ms | run on for 1500 ms | at 196 ms kill postgres on 1, down 131 ms
+ok      branch  18  depth  9  34.6 s  run on for 1500 ms | at 177 ms cut the power of 2, off 167 ms | at 183 ms cut the power of 3, off 209 ms
+ok      branch  19  depth  9  27.4 s  run on for 1500 ms | run on for 1500 ms | at 547 ms cut the power of 3, off 33 ms
+ok      branch  20  depth  3  11.6 s  at 514 ms kill postgres on 2, down 217 ms | at 260 ms kill postgres on 3, down 540 ms | run on for 1500 ms
+ok      branch  22  depth 12  29.9 s  run on for 1500 ms | at 168 ms cut the power of 2, off 204 ms | at 487 ms kill postgres on 2, down 390 ms
+ok      branch  21  depth 12  33.0 s  at 445 ms kill postgres on 1, down 94 ms | at 223 ms cut the power of 2, off 32 ms | at 225 ms cut the power of 3, off 100 ms
+ok      branch  23  depth  9  35.9 s  at 124 ms cut the power of 2, off 338 ms | at 347 ms cut the power of 2, off 210 ms | at 714 ms kill postgres on 1, down 186 ms
+ok      branch  24  depth 15  45.0 s  at 564 ms cut the power of 3, off 46 ms | at 317 ms cut the power of 3, off 267 ms | at 549 ms cut the power of 2, off 147 ms
+ok      branch  26  depth 18  28.5 s  run on for 1500 ms | at 93 ms cut the power of 1, off 244 ms | at 221 ms cut the power of 3, off 229 ms
+ok      branch  25  depth 12  48.5 s  at 285 ms cut the power of 3, off 167 ms | at 640 ms cut the power of 3, off 214 ms | at 749 ms cut the power of 1, off 101 ms
+ok      branch  27  depth 12  33.3 s  at 484 ms kill postgres on 1, down 406 ms | at 631 ms cut the power of 2, off 79 ms | run on for 1500 ms
+ok      branch  28  depth 12  24.7 s  at 689 ms cut the power of 3, off 132 ms | at 204 ms kill postgres on 1, down 188 ms | at 92 ms cut the power of 1, off 347 ms
+ok      branch  29  depth 21  29.5 s  run on for 1500 ms | at 384 ms cut the power of 1, off 208 ms | run on for 1500 ms
+ok      branch  30  depth 15  29.5 s  at 258 ms cut the power of 3, off 294 ms | at 658 ms kill postgres on 3, down 42 ms | at 613 ms kill postgres on 1, down 257 ms
+ok      branch  32  depth 15  28.7 s  at 23 ms cut the power of 1, off 294 ms | at 428 ms cut the power of 3, off 191 ms | run on for 1500 ms
+ok      branch  31  depth 24  29.2 s  run on for 1500 ms | run on for 1500 ms | at 702 ms cut the power of 2, off 144 ms
+ok      branch  34  depth 24  28.3 s  at 742 ms kill postgres on 1, down 230 ms | at 379 ms cut the power of 2, off 210 ms | run on for 1500 ms
+ok      branch  33  depth 15  36.3 s  at 568 ms cut the power of 3, off 30 ms | at 600 ms kill postgres on 2, down 358 ms | at 733 ms cut the power of 3, off 181 ms
+ok      branch  36  depth 18  21.0 s  run on for 1500 ms | at 144 ms kill postgres on 1, down 335 ms | at 600 ms kill postgres on 1, down 196 ms
+ok      branch  35  depth 18  38.0 s  at 48 ms cut the power of 1, off 288 ms | at 661 ms cut the power of 3, off 174 ms | at 680 ms kill postgres on 1, down 311 ms
+ok      branch  37  depth 12  31.3 s  at 1 ms kill postgres on 3, down 487 ms | at 384 ms cut the power of 2, off 106 ms | at 383 ms kill postgres on 1, down 481 ms
+ok      branch  38  depth  9  30.3 s  at 367 ms cut the power of 3, off 244 ms | at 380 ms cut the power of 3, off 92 ms | at 192 ms cut the power of 3, off 230 ms
+ok      branch  40  depth 27  23.2 s  at 614 ms kill postgres on 3, down 240 ms | at 89 ms cut the power of 2, off 255 ms | at 504 ms kill postgres on 2, down 206 ms
+ok      branch  39  depth 27  42.6 s  run on for 1500 ms | at 385 ms cut the power of 2, off 159 ms | at 118 ms cut the power of 3, off 173 ms
+ok      branch  41  depth  6  31.4 s  at 109 ms cut the power of 3, off 77 ms | at 260 ms cut the power of 1, off 127 ms | at 745 ms kill postgres on 1, down 264 ms
+ok      branch  42  depth 30  33.2 s  at 728 ms kill postgres on 3, down 140 ms | at 712 ms cut the power of 3, off 43 ms | at 669 ms kill postgres on 1, down 387 ms
+ok      branch  43  depth 21  38.8 s  at 646 ms kill postgres on 2, down 288 ms | at 603 ms kill postgres on 2, down 148 ms | at 153 ms cut the power of 3, off 269 ms
+ok      branch  44  depth 30  43.2 s  at 356 ms cut the power of 3, off 112 ms | at 333 ms cut the power of 3, off 152 ms | at 521 ms kill postgres on 3, down 362 ms
+ok      branch  45  depth 24  30.2 s  at 433 ms kill postgres on 3, down 359 ms | at 114 ms kill postgres on 1, down 658 ms | at 493 ms cut the power of 2, off 129 ms
+ok      branch  47  depth 27  19.6 s  at 89 ms kill postgres on 2, down 186 ms | at 326 ms kill postgres on 1, down 97 ms | run on for 1500 ms
+ok      branch  46  depth 30  44.2 s  at 571 ms cut the power of 2, off 164 ms | at 538 ms kill postgres on 1, down 215 ms | at 320 ms kill postgres on 2, down 125 ms
+ok      branch  48  depth  6  22.5 s  at 581 ms kill postgres on 1, down 356 ms | at 42 ms cut the power of 1, off 330 ms | run on for 1500 ms
+ok      branch  49  depth 33  36.7 s  at 472 ms kill postgres on 1, down 266 ms | at 172 ms cut the power of 2, off 89 ms | at 574 ms kill postgres on 3, down 461 ms
+ok      branch  50  depth 30  36.1 s  run on for 1500 ms | at 266 ms kill postgres on 2, down 62 ms | at 422 ms cut the power of 1, off 43 ms
+ok      branch  51  depth 33  42.3 s  at 54 ms cut the power of 3, off 219 ms | at 193 ms cut the power of 3, off 103 ms | at 229 ms kill postgres on 3, down 603 ms
+ok      branch  52  depth 36  50.2 s  at 155 ms cut the power of 2, off 312 ms | run on for 1500 ms | at 620 ms cut the power of 2, off 65 ms
+ok      branch  53  depth 33  28.5 s  run on for 1500 ms | run on for 1500 ms | at 634 ms cut the power of 1, off 167 ms
+ok      branch  54  depth  9  21.7 s  run on for 1500 ms | at 153 ms cut the power of 1, off 81 ms | at 394 ms kill postgres on 2, down 151 ms
+ok      branch  55  depth 36  23.0 s  run on for 1500 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  56  depth 36  45.3 s  at 269 ms kill postgres on 2, down 562 ms | at 464 ms kill postgres on 2, down 79 ms | at 6 ms kill postgres on 3, down 179 ms
+ok      branch  57  depth 39  46.8 s  at 132 ms cut the power of 3, off 238 ms | run on for 1500 ms | at 258 ms kill postgres on 3, down 457 ms
+ok      branch  59  depth 39  34.4 s  at 637 ms cut the power of 2, off 177 ms | at 146 ms kill postgres on 1, down 298 ms | at 389 ms kill postgres on 3, down 200 ms
+ok      branch  58  depth 39  50.9 s  at 287 ms kill postgres on 3, down 459 ms | at 479 ms kill postgres on 2, down 182 ms | run on for 1500 ms
+ok      branch  60  depth 42  22.9 s  at 614 ms kill postgres on 2, down 324 ms | at 540 ms kill postgres on 2, down 188 ms | at 52 ms cut the power of 1, off 299 ms
+60 branches, 0 findings, 975 s
+the journal is in runs/postgres-14.0-1797962860

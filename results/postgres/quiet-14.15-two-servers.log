@@ -1,0 +1,24 @@
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+LATE: replica 2 received +0, applied -1196336; replica 3 received +0, applied -1196336; With a small write now and then: still stuck after 61 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/32FF360. The last that replica 2 had said: 2026-12-22 16:11:51.549 UTC [318] LOG:  started streaming WAL from primary at 0/1F00000 on timeline 1
+LATE: replica 2 received +0, applied -319760; replica 3 received +0, applied -319760; With a small write now and then: still stuck after 60 s. After 2 MB more: they followed after 1 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/34E7C48. The last that replica 2 had said: 2026-12-22 16:11:51.325 UTC [317] LOG:  started streaming WAL from primary at 0/2200000 on timeline 1
+LATE: replica 2 received +0, applied -1376552; replica 3 received +0, applied -1376552; With a small write now and then: still stuck after 61 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/3CB21F0. The last that replica 2 had said: 2026-12-22 16:11:51.849 UTC [320] LOG:  started streaming WAL from primary at 0/2900000 on timeline 1
+LATE: replica 2 received +0, applied -212040; replica 3 received +0, applied -212040; With a small write now and then: still stuck after 60 s. After 2 MB more: they followed after 1 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/36A5928. The last that replica 2 had said: 2026-12-22 16:11:51.350 UTC [318] LOG:  started streaming WAL from primary at 0/2600000 on timeline 1
+LATE: replica 2 received +0, applied -542040; replica 3 received +0, applied -542040; With a small write now and then: still stuck after 61 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/32148F8. The last that replica 2 had said: 2026-12-22 16:11:51.629 UTC [317] LOG:  started streaming WAL from primary at 0/2100000 on timeline 1
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+fine: the replicas follow
+LATE: replica 2 received +0, applied -774456; replica 3 received +0, applied -774456; With a small write now and then: still stuck after 61 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/3716940. The last that replica 2 had said: 2026-12-22 16:12:47.305 UTC [313] LOG:  started streaming WAL from primary at 0/2B00000 on timeline 1
+LATE: replica 2 received +0, applied -66392; replica 3 received +0, applied -66392; With a small write now and then: still stuck after 60 s. After 2 MB more: they followed after 1 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/36A50D8. The last that replica 2 had said: 2026-12-22 16:13:26.876 UTC [317] LOG:  started streaming WAL from primary at 0/2900000 on timeline 1
+LATE: replica 2 received +0, applied -890976; replica 3 received +0, applied -890976; With a small write now and then: still stuck after 61 s. After 2 MB more: they followed after 1 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/30EA948. The last that replica 2 had said: 2026-12-22 16:13:37.287 UTC [315] LOG:  started streaming WAL from primary at 0/2600000 on timeline 1
+LATE: replica 2 received +0, applied -1119752; replica 3 received +0, applied -1119752; With a small write now and then: still stuck after 61 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/37928C0. The last that replica 2 had said: 2026-12-22 16:13:37.502 UTC [315] LOG:  started streaming WAL from primary at 0/2A00000 on timeline 1
+LATE: replica 2 received +0, applied -1782896; replica 3 received +0, applied -1782896; With a small write now and then: still stuck after 60 s. After 2 MB more: they followed after 0 s. Half records in the replicas' logs: 0 and 0. Both started anew: every replica has the log up to 0/3B55680. The last that replica 2 had said: 2026-12-22 16:13:46.561 UTC [318] LOG:  started streaming WAL from primary at 0/2C00000 on timeline 1

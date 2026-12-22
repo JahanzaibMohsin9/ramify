@@ -1,0 +1,80 @@
+#!/bin/bash
+# Cuts the primary's power under load, ends the load, and asks whether the replicas get a write made after that. If not,
+# it looks on for some time; then has the primary write 2 MB more, past the end of the segment it was in, and looks on
+# again; and then starts the replicas anew.
+#   targets/postgres/quiet SCENARIO [TIMES] [SECONDS] [AT ONCE]
+set -uo pipefail
+cd "$(dirname "$0")/../.." || exit
+export ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
+export scenario=$1 times=${2:-12} seconds=${3:-30} width=${4:-4}
+name=$(sed -n 's/^name = "\(.*\)"/\1/p' "$scenario" | head -1)
+# An exploration leaves the point it started from.
+"$ramify" explore "$scenario" --branches 1 --steps 1 --faults kill --runs "$(mktemp -d)" >/dev/null
+point=$("$ramify" ls | awk -v name="$name-root-" '$1 == "point" && index($NF, name) == 1 && !found { print $2; found = 1 }')
+export point
+on() { "$ramify" exec --seconds 100 "$cluster" "$@" 2>&1; }
+follows() { on 1 -- /opt/pgcheck follows 10.200.0.1 10.200.0.2 10.200.0.3 "$1" | head -1; }
+quiet() {
+    # shellcheck disable=SC2016
+    on "$1" -- /bin/bash -c 'for p in /proc/[0-9]*; do
+        [ "$(cat "$p/comm" 2>/dev/null)" = pgcheck ] && kill -9 "${p#/proc/}"; done; true'
+}
+torn() { on "$1" -- sh -c 'grep -c "invalid contrecord length" /var/log/ramify/postgres.log; true'; }
+state() { # how far behind the primary's log each replica is, in bytes received and in bytes applied
+    local end
+    end=$(lsn 1 'pg_current_wal_lsn()')
+    for each in 2 3; do
+        printf ' replica %s received %+d, applied %+d;' $each \
+            $(($(lsn $each 'pg_last_wal_receive_lsn()') - end)) $(($(lsn $each 'pg_last_wal_replay_lsn()') - end))
+    done
+}
+lsn() {
+    # shellcheck disable=SC2016
+    on "$1" -- /bin/bash -c 'PATH=$(echo /usr/lib/postgresql/*/bin):$PATH; exec psql -h /tmp -U postgres -Atqc "$0"' \
+        "select ${2}::pg_lsn - '0/0'::pg_lsn" | tail -1
+}
+watch() { # writes a little every few seconds, until the replicas have it or the time is up
+    local began=$SECONDS
+    while [ $((SECONDS - began)) -lt "$seconds" ]; do
+        if [[ "$(follows 10)" == "every replica"* ]]; then waited="they followed after $((SECONDS - began)) s"; return; fi
+        sleep 5
+    done
+    waited="still stuck after $((SECONDS - began)) s"
+}
+once() {
+    cluster=$("$ramify" fork "$point" --name quiet) || return
+    sleep "2.$RANDOM"
+    # The clients end while the primary is away. Only its own comes back with it, and is ended next.
+    "$ramify" strike "$scenario" "$cluster" \
+        '{"lasts":0,"at":0,"fault":{"kind":"power_cut","member":1,"down":1500}}' >/dev/null 2>&1 &
+    sleep 1
+    quiet 2 & quiet 3 &
+    wait
+    quiet 1
+    if [[ "$(follows 10)" == "every replica"* ]]; then
+        echo "fine: the replicas follow"
+    else
+        began=$(state)
+        said=$(on 2 -- tail -n 1 /var/log/ramify/postgres.log)
+        watch
+        first=$waited
+        # Past the end of the segment that the primary was in, twice over.
+        # shellcheck disable=SC2016
+        on 1 -- /bin/bash -c 'PATH=$(echo /usr/lib/postgresql/*/bin):$PATH; psql -h 10.200.0.1 -U postgres -Atc "
+            set synchronous_commit = local; select pg_logical_emit_message(true, '"'more'"', repeat('"'m'"', 1000000))
+            from generate_series(1, 2)"' >/dev/null
+        watch
+        for each in 2 3; do
+            "$ramify" strike "$scenario" "$cluster" \
+                "{\"lasts\":0,\"at\":0,\"fault\":{\"kind\":\"power_cut\",\"member\":$each,\"down\":100}}" >/dev/null 2>&1
+        done
+        quiet 2
+        quiet 3
+        echo "LATE:$began With a small write now and then: $first. After 2 MB more: $waited." \
+            "Half records in the replicas' logs: $(torn 2) and $(torn 3). Both started anew: $(follows 25)." \
+            "The last that replica 2 had said: $said"
+    fi
+    "$ramify" rm "$cluster" >/dev/null
+}
+export -f once watch follows on quiet torn state lsn
+seq "$times" | xargs -P "$width" -I{} bash -c once

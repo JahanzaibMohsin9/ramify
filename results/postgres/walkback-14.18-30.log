@@ -1,0 +1,9 @@
+walking back from: replicas follow (member 1): the primary has written up to 0/1A005A30, but 10.200.0.2 has stood still at 0/19E7CC10 for 1m0s, with the log up to 0/1A005A68 there and its receiver streaming and 10.200.0.3 has stood still at 0/19E7CC10 for 1m0s, with the log up to 0/1A005A68 there and its receiver streaming
+  8ebc800dc30e0610  ....................  0 of 12 broken (0 to 24%)  after: the last point known to be well
+  7c06aea439ecf060  ....................  0 of 12 broken (0 to 24%)  after: at 258 ms cut the power of 3, off 294 ms
+  53ee3f421c53ea35  ....................  0 of 12 broken (0 to 24%)  after: at 658 ms kill postgres on 3, down 42 ms
+  b3039f54981a6b93  #################### 12 of 12 broken (76 to 100%)  after: at 613 ms kill postgres on 1, down 257 ms
+it turned with: at 613 ms kill postgres on 1, down 257 ms
+  taken again:       #####...............  3 of 12 broken (9 to 53%)  from 53ee3f421c53ea35
+open the cluster just before: ramify fork 53ee3f421c53ea35
+open the cluster just after:  ramify fork b3039f54981a6b93
