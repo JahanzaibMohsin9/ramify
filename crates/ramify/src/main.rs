@@ -5,9 +5,10 @@ use anyhow::{Result, anyhow, bail};
 use clap::{Parser, Subcommand};
 use futures_util::future::join_all;
 use ramify::cluster::{self, Cluster, GroupPoint, How, Spec, hex, remove_universe};
+use ramify::faults::Step;
 use ramify::journal::Journal;
 use ramify::scenario::{ROOT, Scenario};
-use ramify::{explore, faults, report, selftest, walkback};
+use ramify::{blame, explore, faults, report, selftest, walkback};
 use virtax::{Bytes, Client};
 
 /// Fork a whole running cluster of Virtax machines, connections and all.
@@ -48,9 +49,15 @@ enum Do {
     Exec {
         cluster: String,
         member: u32,
+        /// How long it may take
+        #[arg(long, default_value_t = 60)]
+        seconds: u64,
         #[arg(last = true, required = true)]
         argv: Vec<String>,
     },
+    /// Break something in a cluster by hand, as an exploration does. Takes one step as a run's journal has it, such as
+    /// '{"lasts":1500,"at":0,"fault":{"kind":"kill","program":"etcd","member":3,"down":81}}'
+    Strike { scenario: PathBuf, cluster: String, step: String },
     /// Capture a whole cluster at one instant
     Point {
         cluster: String,
@@ -112,6 +119,22 @@ enum Do {
         #[arg(long, default_value_t = 0)]
         zoom: u32,
     },
+    /// Which fault did it? Takes a finding's future again many times, each with a random half of its faults
+    Blame {
+        scenario: PathBuf,
+        /// The run's directory
+        run: PathBuf,
+        /// How many futures to compare the faults with; half as many again try those that matter alone
+        #[arg(long, default_value_t = 64)]
+        futures: u32,
+        #[arg(long, default_value_t = 4)]
+        width: usize,
+        /// The point on the finding's path to start from [default: the first]
+        #[arg(long)]
+        from: Option<String>,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+    },
     /// Write a run as a page to look at
     Report { run: PathBuf },
     /// List clusters and group points
@@ -121,7 +144,8 @@ enum Do {
         #[arg(required = true)]
         ids: Vec<String>,
     },
-    /// Remove every fork and every group point, but for the points that scenarios start from
+    /// Remove every fork and every group point, but for the points that scenarios start from. Whatever else uses this
+    /// Virtax cluster through Ramify at the moment is cut off
     Clean {
         /// Those too, the clusters that were not forked, and the images that were fetched
         #[arg(long)]
@@ -130,6 +154,14 @@ enum Do {
     /// Freeze a cluster and leave: its agents must let it go by themselves. For testing them
     #[command(hide = true)]
     Freeze { cluster: String },
+    /// Move the wall clock of one member. For testing that it stays moved
+    #[command(hide = true)]
+    ShiftClock {
+        cluster: String,
+        member: u32,
+        #[arg(allow_hyphen_values = true)]
+        by_ms: i64,
+    },
     /// Remove what captures that were cut short left behind
     Prune,
     /// Show that group points are consistent here
@@ -139,8 +171,10 @@ enum Do {
         #[arg(long, default_value_t = 5)]
         rounds: u32,
         /// Capture without the protocol instead, which must fail: "apart" does it member by member, "plain" with
-        /// Virtax alone, all at the same moment
-        #[arg(long, value_parser = ["apart", "plain"])]
+        /// Virtax alone, all at the same moment. Two more are other ways to do it right, to compare with: "paused"
+        /// pauses every machine, asks for every capture and resumes them; "paused-ready" resumes them only once every
+        /// point is ready
+        #[arg(long, value_parser = ["apart", "plain", "paused", "paused-ready"])]
         control: Option<String>,
     },
 }
@@ -181,11 +215,11 @@ async fn main() -> Result<()> {
             let member = cluster.member(member).ok_or_else(|| anyhow!("no member {member}"))?;
             member.run(&name, &argv).await?;
         }
-        Do::Exec { cluster: of, member, argv } => {
+        Do::Exec { cluster: of, member, seconds, argv } => {
             use std::io::Write;
             let cluster = find_cluster(&client, &of).await?;
             let member = cluster.member(member).ok_or_else(|| anyhow!("no member {member}"))?;
-            let answer = member.exec(&argv, Duration::from_secs(60)).await?;
+            let answer = member.exec(&argv, Duration::from_secs(seconds)).await?;
             std::io::stdout().write_all(&answer.stdout)?;
             std::io::stderr().write_all(&answer.stderr)?;
             if answer.code != 0 {
@@ -195,6 +229,7 @@ async fn main() -> Result<()> {
         Do::Point { cluster: of, name } => {
             let (point, timing) = find_cluster(&client, &of).await?.capture(&name, How::Together).await?;
             point.kept().await?;
+            GroupPoint::find(&client, point.id).await?.verify().await?;
             eprintln!("the cluster stood still for {} ms", timing.held.as_millis());
             println!("{}", hex(point.id));
         }
@@ -215,6 +250,10 @@ async fn main() -> Result<()> {
         Do::Walkback { scenario, run, tries, width, settle_ms, zoom } => {
             let options = walkback::Options { tries, width, settle_ms, zoom };
             walkback::walk(&client, Scenario::read(&scenario)?, &run, options).await?;
+        }
+        Do::Blame { scenario, run, futures, width, from, seed } => {
+            let options = blame::Options { futures, width, from, seed };
+            blame::blame(&client, Scenario::read(&scenario)?, &run, options).await?;
         }
         Do::Report { .. } => {}
         Do::Ls => {
@@ -259,11 +298,22 @@ async fn main() -> Result<()> {
                 member.freeze(Duration::from_secs(10)).await?;
             }
         }
+        Do::Strike { scenario, cluster, step } => {
+            let step: Step = serde_json::from_str(&step)?;
+            step.run(&Scenario::read(&scenario)?, &find_cluster(&client, &cluster).await?).await?;
+        }
+        Do::ShiftClock { cluster: of, member, by_ms } => {
+            let cluster = find_cluster(&client, &of).await?;
+            let member = cluster.member(member).ok_or_else(|| anyhow!("no member {member}"))?;
+            member.shift_clock(by_ms).await?;
+        }
         Do::Prune => println!("{} removed", GroupPoint::prune(&client).await?),
         Do::Selftest { members, rounds, control } => {
             let how = match control.as_deref() {
                 None => How::Together,
                 Some("apart") => How::Apart,
+                Some("paused") => How::Paused,
+                Some("paused-ready") => How::PausedReady,
                 Some(_) => How::Plain,
             };
             selftest::run(&client, &selftest::Options { members, rounds, how }).await?;

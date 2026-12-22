@@ -1,0 +1,19 @@
+[package]
+name = "ctlcheck"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A load for Virtax's control nodes, and whether they kept their promises"
+
+[dependencies]
+anyhow.workspace = true
+fastrand = "2"
+tokio.workspace = true
+tokio-stream.workspace = true
+tonic = { workspace = true, features = ["channel"] }
+virtax = "0.1.17"
+virtax-client = "0.1.17"
+virtax-machine = "0.1.17"
+
+[lints]
+workspace = true

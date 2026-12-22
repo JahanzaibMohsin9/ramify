@@ -15,7 +15,7 @@ use fastrand::Rng;
 use tokio::task::JoinSet;
 use virtax::Client;
 
-use crate::cluster::{Cluster, GroupPoint, How, pool_free};
+use crate::cluster::{Cluster, GroupPoint, How, POOL_KEPT_FREE, pool_free};
 use crate::faults::{EndedByItself, Step};
 use crate::journal::{Event, Id, Journal, Outcome};
 use crate::judge::{self, Verdict};
@@ -28,8 +28,6 @@ const DEEPEST: u32 = 48;
 /// The points of so many findings are kept, to walk back from. A bug that shows often would fill the pool with them.
 const WALKABLE: u32 = 3;
 
-/// No branch starts while less of the storage pool than this is free.
-const POOL_KEPT_FREE: f64 = 0.3;
 const PATIENT: Duration = Duration::from_secs(60);
 
 /// Where branches start.

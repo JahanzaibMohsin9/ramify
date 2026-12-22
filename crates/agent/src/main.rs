@@ -26,6 +26,8 @@ struct Hold {
     since: Instant,
     watch: snapshot::Watch,
     taken: Option<Duration>,
+    /// How often the machine had been started from a point when it was frozen.
+    sequence: u64,
 }
 
 struct Inner {
@@ -35,6 +37,8 @@ struct Inner {
     epoch: u64,
     /// The last freeze that ran out before it was released.
     ran_out: Option<u64>,
+    /// How far the wall clock was moved from the host's, in milliseconds.
+    clock_off: i64,
 }
 
 #[derive(Clone)]
@@ -64,12 +68,38 @@ impl Inner {
     }
 
     /// Lets the machine go: the gate first, so that the app never runs without its network.
-    fn let_go(&mut self) -> anyhow::Result<()> {
+    ///
+    /// Virtax sets a machine's clock to the host's whenever it resumes or restores it, so a clock that was moved has
+    /// to be moved again, here and in every fork. The app stands still until then, and never sees the right time.
+    fn let_go(&mut self, mut hold: Option<Hold>) -> anyhow::Result<()> {
+        if let Some(hold) = &mut hold
+            && self.clock_off != 0
+            && (snapshot::sequence() != hold.sequence || hold.taken.is_some() || hold.watch.resumed()?)
+        {
+            move_clock(self.clock_off)?;
+        }
         if let Some(overlay) = &self.overlay {
             overlay.open();
         }
         self.app.thaw()
     }
+}
+
+/// Moves the wall clock, relative to where it stands.
+fn move_clock(by_ms: i64) -> anyhow::Result<()> {
+    // SAFETY: both calls get a timespec of their own.
+    let answer = unsafe {
+        let mut now: libc::timespec = std::mem::zeroed();
+        libc::clock_gettime(libc::CLOCK_REALTIME, &mut now);
+        let to = i128::from(now.tv_sec) * 1_000_000_000 + i128::from(now.tv_nsec) + i128::from(by_ms) * 1_000_000;
+        now.tv_sec = to.div_euclid(1_000_000_000) as _;
+        now.tv_nsec = to.rem_euclid(1_000_000_000) as libc::c_long;
+        libc::clock_settime(libc::CLOCK_REALTIME, &now)
+    };
+    if answer != 0 {
+        return Err(std::io::Error::last_os_error()).context("setting the clock");
+    }
+    Ok(())
 }
 
 impl Service {
@@ -93,9 +123,9 @@ impl Service {
             let mut inner = service.inner();
             if inner.hold.as_ref().is_some_and(|hold| hold.epoch == epoch) {
                 eprintln!("nobody released freeze {epoch} within {most:?}: letting the machine go");
-                inner.hold = None;
+                let hold = inner.hold.take();
                 inner.ran_out = Some(epoch);
-                if let Err(error) = inner.let_go() {
+                if let Err(error) = inner.let_go(hold) {
                     eprintln!("the machine could not be let go: {error:#}");
                 }
             }
@@ -143,15 +173,15 @@ impl Agent for Service {
             }
             let since = Instant::now();
             let overlay = Arc::clone(inner.overlay()?);
-            let watch = snapshot::Watch::from_now()?;
+            let (watch, sequence) = (snapshot::Watch::from_now()?, snapshot::sequence());
             if let Err(error) = inner.app.freeze() {
-                inner.let_go().context("undoing a freeze that failed")?;
+                inner.let_go(None).context("undoing a freeze that failed")?;
                 return Err(error);
             }
             overlay.close();
             inner.epoch += 1;
             let epoch = inner.epoch;
-            inner.hold = Some(Hold { epoch, since, watch, taken: None });
+            inner.hold = Some(Hold { epoch, since, watch, taken: None, sequence });
             Ok((epoch, since.elapsed()))
         });
         let (epoch, took) = frozen.await.map_err(|error| failed(error.into()))?.map_err(failed)?;
@@ -197,8 +227,9 @@ impl Agent for Service {
             inner.hold = Some(hold);
             return Err(Status::failed_precondition(format!("freeze {holds} holds the machine, not {epoch}")));
         }
-        inner.let_go().map_err(failed)?;
-        Ok(Response::new(Released { held_throughout: true, held_us: hold.since.elapsed().as_micros() as u64 }))
+        let since = hold.since;
+        inner.let_go(Some(hold)).map_err(failed)?;
+        Ok(Response::new(Released { held_throughout: true, held_us: since.elapsed().as_micros() as u64 }))
     }
 
     async fn set_links(&self, request: Request<SetLinksRequest>) -> Answer<Done> {
@@ -218,25 +249,21 @@ impl Agent for Service {
     }
 
     async fn shift_clock(&self, request: Request<ShiftClockRequest>) -> Answer<Done> {
-        let by = i128::from(request.into_inner().by_ms) * 1_000_000;
-        // SAFETY: both calls get a timespec of their own.
-        let answer = unsafe {
-            let mut now: libc::timespec = std::mem::zeroed();
-            libc::clock_gettime(libc::CLOCK_REALTIME, &mut now);
-            let to = i128::from(now.tv_sec) * 1_000_000_000 + i128::from(now.tv_nsec) + by;
-            now.tv_sec = to.div_euclid(1_000_000_000) as _;
-            now.tv_nsec = to.rem_euclid(1_000_000_000) as libc::c_long;
-            libc::clock_settime(libc::CLOCK_REALTIME, &now)
-        };
-        match answer {
-            0 => Ok(Response::new(Done {})),
-            _ => Err(failed(anyhow::Error::from(std::io::Error::last_os_error()).context("setting the clock"))),
-        }
+        let by = request.into_inner().by_ms;
+        let mut inner = self.inner();
+        move_clock(by).map_err(failed)?;
+        inner.clock_off += by;
+        Ok(Response::new(Done {}))
     }
 
     async fn run(&self, request: Request<RunRequest>) -> Answer<Done> {
         let request = request.into_inner();
-        self.inner().app.run(&request.name, &request.argv, request.env).map_err(failed)?;
+        let mut inner = self.inner();
+        // It would freeze before it has started, with whoever starts it waiting for it, and nobody left to let it go.
+        if inner.hold.is_some() {
+            return Err(Status::failed_precondition("the machine is held: nothing can be started in it now"));
+        }
+        inner.app.run(&request.name, &request.argv, request.env).map_err(failed)?;
         Ok(Response::new(Done {}))
     }
 
@@ -319,7 +346,7 @@ async fn main() -> anyhow::Result<()> {
         Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
         _ => {}
     }
-    let inner = Inner { app: App::new()?, overlay: None, hold: None, epoch: 0, ran_out: None };
+    let inner = Inner { app: App::new()?, overlay: None, hold: None, epoch: 0, ran_out: None, clock_off: 0 };
     let service = Service(Arc::new(Mutex::new(inner)));
     let listener = UnixListener::bind(&socket)?;
     println!("the agent serves on {socket}");

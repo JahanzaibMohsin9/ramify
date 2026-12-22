@@ -94,12 +94,26 @@ pub enum Event {
         tries: u32,
         broken: u32,
         unsure: u32,
+        /// Whether the share of broken futures rose by more than chance could explain.
+        #[serde(default = "yes")]
+        sure: bool,
+    },
+    /// How often the whole future of the finding ends broken when it is taken again in this way.
+    Blamed {
+        way: String,
+        tries: u32,
+        broken: u32,
+        unsure: u32,
     },
     Ended {
         branches: u32,
         findings: u32,
         took_ms: u64,
     },
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Debug, Serialize, Deserialize)]

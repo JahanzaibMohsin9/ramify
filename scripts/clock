@@ -1,0 +1,30 @@
+#!/bin/bash
+# Moves one member's clock an hour back, and checks that it stays there through a capture and in a fork. Virtax sets a
+# machine's clock to the host's in both, so without Ramify's agent the fault would undo itself.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
+failed=0
+off() { echo $(($("$ramify" exec "$1" "$2" -- date +%s) - $(date +%s))); }
+check() { # check WHAT CLUSTER MEMBER SECONDS: that member's clock is so far from the host's
+    local now
+    now=$(off "$2" "$3")
+    if [ $((now - $4)) -ge -2 ] && [ $((now - $4)) -le 2 ]; then echo "ok    $1: $now s"; else echo "FAIL  $1: $now s, not $4"; failed=1; fi
+}
+cluster=$("$ramify" up mirror.gcr.io/library/alpine:3.22 --members 2 --name clock -- sleep infinity) || exit 1
+check "at first" "$cluster" 1 0
+"$ramify" shift-clock "$cluster" 1 -3600000
+check "moved" "$cluster" 1 -3600
+point=$("$ramify" point "$cluster" 2>/dev/null)
+check "after a capture" "$cluster" 1 -3600
+"$ramify" point "$cluster" --name second >/dev/null 2>&1
+check "after a second capture" "$cluster" 1 -3600
+fork=$("$ramify" fork "$point")
+check "in a fork" "$fork" 1 -3600
+check "the other member, in the fork" "$fork" 2 0
+nested=$("$ramify" point "$fork" 2>/dev/null)
+again=$("$ramify" fork "$nested")
+check "in a fork of the fork" "$again" 1 -3600
+second=$("$ramify" ls | awk '$1 == "point" && $NF == "second" { print $2 }')
+"$ramify" rm "$again" "$fork" "$cluster" "$point" "$nested" "$second"
+exit $failed

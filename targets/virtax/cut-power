@@ -1,0 +1,35 @@
+#!/bin/bash
+# Cuts the power of one follower, once, under load, in many forks of one cluster of control nodes, and counts how often it
+# has not followed its leader again after so many seconds, although it is back and answers:
+#   targets/virtax/cut-power SCENARIO [TIMES] [WIDTH] [SECONDS] [busy]
+# When the leader still has something to send again, it finds out by itself, but as TCP waits twice as long after each
+# try, that can take a while. Hence the long wait.
+# With "busy" the follower's process stands still for the last half second, as when its disk is slow, so that the leader
+# is sure to be waiting for an answer when the power goes.
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+export ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
+export scenario=$1 times=${2:-24} width=${3:-6} seconds=${4:-240} busy=${5:-}
+name=$(sed -n 's/^name = "\(.*\)"/\1/p' "$scenario" | head -1)
+root() { "$ramify" ls | awk -v name="$name-root-" '$1 == "point" && index($NF, name) == 1 { print $2; exit }'; }
+# An exploration leaves the point it started from.
+"$ramify" explore "$scenario" --branches 1 --steps 1 --faults kill --runs "$(mktemp -d)" >/dev/null
+point=$(root) all=10.200.0.1,10.200.0.2,10.200.0.3
+export point all
+once() {
+    cluster=$("$ramify" fork "$point" --name cut) || return
+    sleep 2
+    leader=$("$ramify" exec "$cluster" 1 -- /opt/ctlcheck leader 10.200.0.1)
+    member=$((leader % 3 + 1))
+    # shellcheck disable=SC2016
+    [ -z "$busy" ] || { "$ramify" exec "$cluster" "$member" -- sh -c 'for p in /proc/[0-9]*; do
+        case "$(tr "\0" " " <$p/cmdline 2>/dev/null)" in /opt/virtax-control*) kill -STOP "${p#/proc/}" ;; esac; done'; sleep 0.5; }
+    "$ramify" strike "$scenario" "$cluster" \
+        "{\"lasts\":0,\"at\":0,\"fault\":{\"kind\":\"power_cut\",\"member\":$member,\"down\":$((RANDOM % 200))}}"
+    echo "leader $leader, power cut of $member: $("$ramify" exec "$cluster" "$leader" --seconds $((seconds + 60)) -- /opt/ctlcheck follows "$all" "$seconds" 2>&1 | head -1)"
+    "$ramify" rm "$cluster" >/dev/null
+}
+export -f once
+seq "$times" | xargs -P "$width" -I{} bash -c once | tee /dev/stderr | awk '
+    /has not come/ { lost++ } /every node came/ { well++ }
+    END { printf "%d of %d did not follow again\n", lost, lost + well }'

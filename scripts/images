@@ -15,7 +15,8 @@ done
 # The same programs give the same bytes, and the tag names them: a changed agent is always a changed service.
 tar -C "$work" --owner=0 --group=0 --mtime=@0 --sort=name -cf "$work/layer.tar" bin
 tag=$(sha256sum "$work/layer.tar" | cut -c1-12)
-crane append --insecure -f "$work/layer.tar" -t "$registry/ramify/agent:$tag" >/dev/null 2>&1
+crane append --insecure -f "$work/layer.tar" -t "$registry/ramify/agent:$tag" >"$work/crane" 2>&1 ||
+    { cat "$work/crane" >&2; exit 1; }
 cat <<TOML
 [[cluster.guest_services]]
 name = "ramify"

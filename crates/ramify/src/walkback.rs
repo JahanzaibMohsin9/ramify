@@ -2,8 +2,8 @@
 //!
 //! What a check sees at the end may have gone wrong long before, with nothing to show for it. So every group point on
 //! the path is forked many times and left to run on with no further fault. The share of those futures that end broken
-//! says how doomed the cluster already was there. The step before the share rises is the one that did it, and it is
-//! taken again from the point before it, to measure how often it does so.
+//! says how doomed the cluster already was there. The step before the share rises is the one that did it, if it rises by
+//! more than chance explains, and it is taken again from the point before it, to measure how often it does so.
 
 use std::path::Path;
 use std::sync::Arc;
@@ -14,7 +14,8 @@ use tokio::task::JoinSet;
 use virtax::Client;
 
 use crate::cluster::{GroupPoint, hex};
-use crate::faults::Step;
+use crate::faults;
+use crate::faults::{EndedByItself, Fault, Step};
 use crate::journal::{Event, Id, Journal};
 use crate::judge;
 use crate::scenario::Scenario;
@@ -62,24 +63,48 @@ impl Tally {
         let whole = 1.0 + z * z / n;
         (((middle - spread) / whole).max(0.0), ((middle + spread) / whole).min(1.0))
     }
+
+    /// Whether chance is a poor excuse for this share being the higher one: the intervals have nothing in common.
+    #[must_use]
+    pub fn surely_above(&self, other: &Self) -> bool {
+        self.interval().0 > other.interval().1
+    }
 }
 
-/// Forks each point `tries` times, takes the step in each fork, and judges it. The tries of all points are mixed, so
-/// that a busy or a quiet moment of the host falls on all alike.
-async fn trials(scenario: &Arc<Scenario>, of: &[(GroupPoint, Step)], options: Options) -> Result<Vec<Tally>> {
-    let room = Arc::new(Semaphore::new(options.width.max(1)));
+/// A future to try: a point, a fault that held when it was taken and is undone first, and what comes then.
+#[derive(Clone, Debug)]
+pub struct Future {
+    pub from: GroupPoint,
+    pub undo: Option<Fault>,
+    pub steps: Vec<Step>,
+}
+
+/// Takes each future `tries` times, each time in a new fork, and judges it. The tries of all are mixed, so that a busy
+/// or a quiet moment of the host falls on all alike.
+pub async fn trials(scenario: &Arc<Scenario>, of: &[Future], tries: u32, width: usize) -> Result<Vec<Tally>> {
+    let room = Arc::new(Semaphore::new(width.max(1)));
     let mut running = JoinSet::new();
-    for number in 0..options.tries {
-        for (at, (point, step)) in of.iter().enumerate() {
-            let (room, scenario, point, step) = (Arc::clone(&room), Arc::clone(scenario), point.clone(), step.clone());
+    for number in 0..tries {
+        for (at, future) in of.iter().enumerate() {
+            let (room, scenario, future) = (Arc::clone(&room), Arc::clone(scenario), future.clone());
             running.spawn(async move {
                 let _turn = room.acquire().await?;
-                let fork = point.fork(&format!("{}-try-{at}-{number}", scenario.name)).await?;
+                future.from.room().await?;
+                let fork = future.from.fork(&format!("{}-try-{at}-{number}", scenario.name)).await?;
                 let judged = async {
                     fork.release().await?;
+                    if let Some(fault) = &future.undo {
+                        fault.undo(&scenario, &fork).await?;
+                    }
                     // A point taken while a program was down.
                     judge::start_missing(&scenario, &fork, &[]).await?;
-                    step.run(&scenario, &fork).await?;
+                    for step in &future.steps {
+                        match step.run(&scenario, &fork).await {
+                            // The judge finds it.
+                            Err(error) if error.downcast_ref::<EndedByItself>().is_some() => break,
+                            ran => ran?,
+                        }
+                    }
                     judge::judge(&scenario, &fork).await
                 };
                 let judged = judged.await;
@@ -101,7 +126,8 @@ async fn trials(scenario: &Arc<Scenario>, of: &[(GroupPoint, Step)], options: Op
     failed.map(|()| tallies)
 }
 
-/// The step after which a failure became likelier than after any other: the index of the point it leads to.
+/// The step after which the share of failures rose most: the index of the point it leads to. Whether it rose by more
+/// than chance explains is another question: see [`Tally::surely_above`].
 fn turning(tallies: &[Tally]) -> Option<usize> {
     let rise = |at: &usize| tallies[*at].share() - tallies[at - 1].share();
     let most = (1..tallies.len()).max_by(|a, b| rise(a).total_cmp(&rise(b)))?;
@@ -126,10 +152,10 @@ pub async fn walk(client: &Client, scenario: Scenario, run: &Path, options: Opti
     let mut points = Vec::new();
     for id in &path {
         let point = GroupPoint::find(client, id.0).await.context("a point of the finding is gone")?;
-        points.push((point, Step::quiet(options.settle_ms)));
+        points.push(Future { from: point, undo: None, steps: vec![Step::quiet(options.settle_ms)] });
     }
     let scenario = Arc::new(scenario);
-    let tallies = trials(&scenario, &points, options).await?;
+    let tallies = trials(&scenario, &points, options.tries, options.width).await?;
     for (id, tally) in path.iter().zip(&tallies) {
         let step = step_to(*id).filter(|_| *id != path[0]);
         let step = step.map_or("the last point known to be well".to_owned(), |step| step.to_string());
@@ -142,8 +168,16 @@ pub async fn walk(client: &Client, scenario: Scenario, run: &Path, options: Opti
         return Ok(());
     };
     let step = step_to(path[turn]).context("the journal has no step to that point")?;
-    println!("it turned with: {step}");
-    let again = trials(&scenario, &[(points[turn - 1].0.clone(), step.clone())], options).await?[0];
+    let sure = tallies[turn].surely_above(&tallies[turn - 1]);
+    if sure {
+        println!("it turned with: {step}");
+    } else {
+        println!("the share rose most with: {step}");
+        println!("  but {} tries do not tell that from chance: give more with --tries", options.tries);
+    }
+    let before = &points[turn - 1].from;
+    let again = Future { from: before.clone(), undo: None, steps: vec![step.clone()] };
+    let again = trials(&scenario, &[again], options.tries, options.width).await?[0];
     println!("  taken again:       {}  from {}", bar(&again), hex(path[turn - 1].0));
     journal.write(Event::Again {
         from: path[turn - 1],
@@ -152,9 +186,10 @@ pub async fn walk(client: &Client, scenario: Scenario, run: &Path, options: Opti
         tries: options.tries,
         broken: again.broken,
         unsure: again.unsure,
+        sure,
     })?;
     if options.zoom > 0 {
-        zoom(&scenario, &points[turn - 1].0, &step, options, &journal).await?;
+        zoom(&scenario, before, &step, options, &journal).await?;
     }
     crate::report::write(run)?;
     println!("open the cluster just before: ramify fork {}", hex(path[turn - 1].0));
@@ -216,8 +251,13 @@ async fn zoom(
         return Ok(());
     };
     println!("  it broke in one of {next} tries");
-    let points: Vec<_> = near.iter().map(|(_, point)| (point.clone(), Step::quiet(options.settle_ms))).collect();
-    let tallies = trials(scenario, &points, options).await?;
+    let quiet = vec![Step::quiet(options.settle_ms)];
+    let future = |(when, point): &(&'static str, GroupPoint)| {
+        let undo = step.fault.clone().filter(|_| *when == faults::HOLDS);
+        Future { from: point.clone(), undo, steps: quiet.clone() }
+    };
+    let points: Vec<Future> = near.iter().map(future).collect();
+    let tallies = trials(scenario, &points, options.tries, options.width).await?;
     for ((when, point), tally) in near.iter().zip(&tallies) {
         println!("  {}  {}  {when}", hex(point.id), bar(tally));
         let Tally { broken, unsure, .. } = *tally;
@@ -227,7 +267,7 @@ async fn zoom(
     Ok(())
 }
 
-fn bar(tally: &Tally) -> String {
+pub fn bar(tally: &Tally) -> String {
     let (low, high) = tally.interval();
     let full = (tally.share() * 20.0).round() as usize;
     let unsure = if tally.unsure > 0 { format!(", {} unsure", tally.unsure) } else { String::new() };
@@ -264,5 +304,12 @@ mod tests {
         assert_eq!(turning(&[tally(0, 9), tally(1, 8), tally(9, 0), tally(9, 0)]), Some(2));
         assert_eq!(turning(&[tally(0, 9), tally(0, 9)]), None);
         assert_eq!(turning(&[tally(3, 0)]), None);
+    }
+
+    #[test]
+    fn a_small_rise_is_not_taken_for_a_turn() {
+        assert!(!tally(1, 11).surely_above(&tally(0, 12)));
+        assert!(!tally(4, 8).surely_above(&tally(0, 12)));
+        assert!(tally(12, 0).surely_above(&tally(0, 12)));
     }
 }

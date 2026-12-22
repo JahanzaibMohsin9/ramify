@@ -1,0 +1,13 @@
+diff --git a/cluster/src/raft/network.rs b/cluster/src/raft/network.rs
+index bed0c36d..e12c55c3 100644
+--- a/cluster/src/raft/network.rs
++++ b/cluster/src/raft/network.rs
+@@ -67,7 +67,7 @@ impl RaftNetworkFactory<Types> for Network {
+ 
+     async fn new_client(&mut self, _target: u64, node: &BasicNode) -> Peer {
+         Peer {
+-            replica: virtax_program::tcp_channel(&node.addr, ports::REPLICA)
++            replica: virtax_program::pinged_tcp_channel(&node.addr, ports::REPLICA, std::time::Duration::from_secs(5))
+                 .map(|channel| {
+                     ReplicaClient::with_interceptor(channel, self.proof.carry())
+                         .max_decoding_message_size(LARGEST_MESSAGE)

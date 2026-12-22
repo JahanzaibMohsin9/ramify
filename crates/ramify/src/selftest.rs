@@ -3,14 +3,14 @@
 //! Every member streams records to every other over TCP connections that are never made again. The running cluster is
 //! captured and forked, and in the fork every one of the same connections must carry on, with not one record lost,
 //! repeated or changed. The controls capture the same cluster without Ramify's protocol, and must fail: a test that
-//! cannot fail shows nothing.
+//! cannot fail shows nothing. Virtax's own pause is another way to do it right, and is there to compare with.
 
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 use virtax::{Bytes, Client};
 
-use crate::cluster::{Cluster, How, Spec, each};
+use crate::cluster::{Cluster, How, Spec, each, room};
 use crate::member::Member;
 
 /// The streaming app comes with the agent, so that the test needs no image of its own.
@@ -79,20 +79,23 @@ pub async fn run(client: &Client, options: &Options) -> Result<()> {
     let started = Instant::now();
     let cluster = Cluster::create(client, &spec).await?;
     println!("{} members in {:.1?}", options.members, started.elapsed());
-    let done = rounds(&cluster, options).await;
+    let done = rounds(client, &cluster, options).await;
     let removed = cluster.remove().await;
     let failed = done?;
     removed?;
     match (options.how, failed) {
         (How::Together, 0) => println!("PASS: every stream carried on in all {} forks", options.rounds),
         (How::Together, failed) => bail!("{failed} of {} forks broke", options.rounds),
+        (How::Paused | How::PausedReady, failed) => {
+            println!("PAUSED: {failed} of {} forks broke", options.rounds);
+        }
         (_, 0) => bail!("the control passed: this test shows nothing"),
         (_, failed) => println!("CONTROL: {failed} of {} forks broke, as they should", options.rounds),
     }
     Ok(())
 }
 
-async fn rounds(cluster: &Cluster, options: &Options) -> Result<u32> {
+async fn rounds(client: &Client, cluster: &Cluster, options: &Options) -> Result<u32> {
     let members = options.members.to_string();
     let start = |member: &'_ Member| {
         let argv = [MESH, "run", &member.index.to_string(), &members].map(str::to_owned);
@@ -114,12 +117,13 @@ async fn rounds(cluster: &Cluster, options: &Options) -> Result<u32> {
     }
     let mut failed = 0;
     for round in 1..=options.rounds {
+        room(client).await?;
         let (point, timing) = cluster.capture(&format!("selftest-{round}"), options.how).await?;
         let forked = Instant::now();
         let fork = point.fork(&format!("selftest-fork-{round}")).await?;
         let checked = async {
-            // With plain captures nothing was frozen, so nothing is held.
-            if options.how != How::Plain {
+            // With Virtax alone the agents froze nothing, so nothing is held.
+            if matches!(options.how, How::Together | How::Apart) {
                 fork.release().await?;
             }
             let took = forked.elapsed();

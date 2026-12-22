@@ -1,0 +1,13 @@
+diff --git a/cluster/src/raft/machine.rs b/cluster/src/raft/machine.rs
+index 057a4a4..78c69a5 100644
+--- a/cluster/src/raft/machine.rs
++++ b/cluster/src/raft/machine.rs
+@@ -587,7 +587,7 @@ impl Machine {
+                 .as_ref()
+                 .is_none_or(|applied| applied.index < committed.index)
+         {
+-            let from = kept.applied.as_ref().map_or(0, |applied| applied.index + 1);
++            let from = kept.applied.as_ref().map_or(0, |applied| applied.index + 2);
+             for entry in log.try_get_log_entries(from..=committed.index).await? {
+                 if let Some(why) = unappliable(applies, &kept.state, &entry) {
+                     held = Some(why);

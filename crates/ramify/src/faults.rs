@@ -29,7 +29,7 @@ pub enum Fault {
     Deafen { member: u32, lasts: u64 },
     /// Everything that reaches a member is late, out of order, and in part lost.
     Degrade { member: u32, delay: u32, jitter: u32, loss: u32, lasts: u64 },
-    /// A member's wall clock jumps, and stays there.
+    /// A member's wall clock jumps, and stays there: in every fork too, but not past a power cut.
     Clock { member: u32, by: i64 },
 }
 
@@ -40,6 +40,9 @@ pub struct Step {
     pub at: u64,
     pub fault: Option<Fault>,
 }
+
+/// When a point is taken with the fault still in force.
+pub const HOLDS: &str = "while the fault holds";
 
 pub const KINDS: [&str; 7] = ["kill", "power", "stall", "isolate", "deafen", "degrade", "clock"];
 
@@ -137,7 +140,7 @@ impl Step {
             fault.strike(scenario, cluster).await?;
             // A machine without power has nothing to capture.
             if !matches!(fault, Fault::PowerCut { .. } | Fault::Clock { .. }) {
-                capture(cluster, name, "while the fault holds", points).await?;
+                capture(cluster, name, HOLDS, points).await?;
             }
             pass(fault.lasts()).await;
             fault.undo(scenario, cluster).await?;
@@ -216,7 +219,7 @@ impl Fault {
         Ok(())
     }
 
-    async fn undo(&self, scenario: &Scenario, cluster: &Cluster) -> Result<()> {
+    pub(crate) async fn undo(&self, scenario: &Scenario, cluster: &Cluster) -> Result<()> {
         match self {
             Self::Kill { member, .. } => judge::start_missing(scenario, cluster, &[*member]).await?,
             Self::PowerCut { member: index, .. } => {

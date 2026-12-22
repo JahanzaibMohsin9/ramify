@@ -33,7 +33,10 @@ impl App {
         }
         let group = tree.join("ramify-app");
         fs::create_dir_all(&group)?;
-        Ok(Self { group, programs: BTreeMap::new() })
+        let app = Self { group, programs: BTreeMap::new() };
+        // An agent that died while it held the app left it frozen, and nobody else knows of that freeze.
+        app.thaw()?;
+        Ok(app)
     }
 
     /// Stops every program of the app where it is. When it returns, none of them runs.

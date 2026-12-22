@@ -64,6 +64,12 @@
       that happens in it. Each of those was forked many times too.</p>
     <div class="scroll" id="near-chart"></div>
   </section>
+  <section id="blame" hidden>
+    <h2>Which fault did it?</h2>
+    <p class="soft">The future was taken again many times, each time with a random half of its faults, and with no group point on the
+      way. A fault matters when the futures with it break more often than those without it.</p>
+    <div class="scroll" id="blame-table"></div>
+  </section>
   <section>
     <h2>The futures</h2>
     <p class="soft">Each line is a future: it starts at a group point of an earlier one and runs to the right, one step at a time, with
@@ -213,10 +219,29 @@ function drawWalk() {
     return;
   }
   const told = again.tries - again.unsure;
-  words.textContent = `It turned when Ramify ${says(again.step)}. Taking the same step again from the point before broke ` +
+  const turned = again.sure === false
+    ? `The share rose most when Ramify ${says(again.step)}, but so few tries do not tell that from chance`
+    : `It turned when Ramify ${says(again.step)}`;
+  words.textContent = `${turned}. Taking the same step again from the point before broke ` +
     `${again.broken} of ${told}` + (again.broken < told ? ": whether it does depends on the exact moment." : ".");
   for (const [when, id] of [["before", again.from], ["after", again.to]]) {
     add(add(get("walk"), "div", { class: "soft" }, `Open the cluster just ${when}: `), "span", { class: "mono" }, `ramify fork ${id}`);
+  }
+}
+
+function drawBlame() {
+  // Blamed twice, the later answer counts.
+  const ways = new Map(all("blamed").map(one => [one.way, one]));
+  if (!ways.size) return;
+  get("blame").hidden = false;
+  const table = add(get("blame-table"), "table");
+  const head = add(table, "tr");
+  for (const name of ["Futures", "Broken", "95% interval"]) add(head, "th", {}, name);
+  for (const one of ways.values()) {
+    const row = add(table, "tr"), told = one.tries - one.unsure, [low, high] = interval(one.broken, told);
+    add(row, "td", {}, one.way);
+    add(row, "td", { class: "number" }, `${one.broken} of ${told}`);
+    add(row, "td", { class: "number" }, `${Math.round(low * 100)} to ${Math.round(high * 100)}%`);
   }
 }
 
@@ -294,6 +319,7 @@ function drawTable() {
   }
 }
 drawWalk();
+drawBlame();
 drawTree();
 drawTable();
 </script>

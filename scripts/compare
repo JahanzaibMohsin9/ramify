@@ -5,14 +5,14 @@
 #   root     always at the first group point
 #   scratch  at a cluster booted for it alone, with no group points: as without Ramify
 #
-# It removes every fork and group point there is on the Virtax cluster, to have room.
+# It runs `ramify clean`, which removes every fork and group point on the Virtax cluster, to have room.
 # They take turns, so that a busy or a quiet moment of the host falls on all alike.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
 scenario=$1 rounds=$2 branches=$3 width=${WIDTH:-5}
 into=runs/compare-$(date +%s)
-"$ramify" clean --all >/dev/null
+"$ramify" clean >/dev/null
 for round in $(seq "$rounds"); do
     for start in tree root scratch; do
         "$ramify" explore "$scenario" --start $start --branches "$branches" --width "$width" --faults kill \

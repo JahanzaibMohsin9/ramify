@@ -1,0 +1,23 @@
+#!/bin/bash
+# Builds the checker, and takes the control server of the Virtax that is installed here: targets/virtax/build
+# With SOURCE=/path/to/virtax, a checkout of the same release, it also builds one with a bug planted (planted.patch), to
+# show that the checks catch one, and one with the bug that they did find cured (fixed.patch). That takes protoc, and
+# about ten minutes each.
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p bin
+(cd ../.. && cargo build --release --target x86_64-unknown-linux-musl -p ctlcheck)
+cp ../../target/x86_64-unknown-linux-musl/release/ctlcheck bin/
+cp "$(command -v virtax-control)" bin/
+# It does not start without the usual certificates, which the image does not have.
+cp /etc/ssl/certs/ca-certificates.crt bin/
+if [ -n "${SOURCE:-}" ]; then
+    for which in planted fixed; do
+        patch=$PWD/$which.patch
+        git -C "$SOURCE" apply "$patch"
+        (cd "$SOURCE" && cargo build --release -p virtax-control) || { git -C "$SOURCE" apply -R "$patch"; exit 1; }
+        git -C "$SOURCE" apply -R "$patch"
+        cp "${CARGO_TARGET_DIR:-$SOURCE/target}/release/virtax-control" "bin/virtax-control-$which"
+    done
+fi
+ls -l bin

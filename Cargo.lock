@@ -264,6 +264,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "ctlcheck"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "fastrand",
+ "tokio",
+ "tokio-stream",
+ "tonic",
+ "virtax",
+ "virtax-client",
+ "virtax-machine",
+]
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"

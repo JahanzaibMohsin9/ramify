@@ -8,10 +8,12 @@ image=mirror.gcr.io/library/alpine:3.22
 check() { # check WHAT COMMAND...
     if "${@:2}"; then echo "ok    $1"; else echo "FAIL  $1"; failed=1; fi
 }
-held() { # held MEMBER: whether the member's app is frozen, read from inside
-    [ "$($ramify exec "$cluster" "$1" -- cat /run/ramify/cgroup/ramify-app/cgroup.freeze)" = 1 ]
+freezer() { # freezer MEMBER: 1 when the member's app is frozen, 0 when not, read from inside
+    timeout 10 $ramify exec "$cluster" "$1" -- cat /run/ramify/cgroup/ramify-app/cgroup.freeze
 }
-free() { for member in 1 2 3; do ! held $member || return 1; done; }
+held() { [ "$(freezer "$1")" = 1 ]; }
+runs() { [ "$(freezer "$1")" = 0 ]; }
+free() { for member in 1 2 3; do runs $member || return 1; done; }
 
 # The image is kept from the first cluster on.
 $ramify rm "$($ramify up $image --members 1 --name breaks-image -- sleep infinity)" || exit 1
@@ -45,10 +47,24 @@ check "and cannot be forked" bash -c "! $ramify fork $part >/dev/null 2>&1"
 $ramify prune >/dev/null
 check "and prune leaves nothing of it" test "$(scripts/leaks)" = "$whole"
 
+# Starting a program in a held machine is refused: it would freeze half started, and the agent with it.
+$ramify freeze "$cluster"
+check "nothing can be started in a held machine" bash -c "! timeout 10 $ramify run $cluster 1 late -- true >/dev/null 2>&1"
+check "and its agent still answers" timeout 10 $ramify exec "$cluster" 1 -- true
+sleep 11
+check "and it lets the machine go" free
+
 check "a capture works after all that" bash -c "$ramify point $cluster --name fine >/dev/null 2>&1"
 point=$($ramify ls | awk '$1 == "point" && $NF == "fine" { print $2 }')
 check "and so does a fork of it" bash -c "$ramify fork $point --name breaks-fork >/dev/null"
 fork=$($ramify ls | awk -v point="$point" '$1 == "cluster" && $NF == point { print $2 }')
+
+# The agent dies while it holds the app. The next one must let it go, though its machine has left the cluster:
+# it knows nothing of the overlay it was in.
+$ramify freeze "$cluster"
+$ramify exec "$cluster" 1 -- sh -c 'kill -9 $(pidof ramify-agent)' >/dev/null 2>&1
+sleep 5
+check "an agent that starts anew lets the app go" runs 1
 $ramify rm "$fork" "$point" "$cluster"
 check "and nothing at all is left at the end" test "$(scripts/leaks)" = "$before"
 exit $failed

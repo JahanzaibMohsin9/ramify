@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, Result, anyhow, bail};
 use futures_util::future::join_all;
 use ramify_wire::SERVICE;
-use ramify_wire::agent::{Flow, PeersRequest};
+use ramify_wire::agent::{Flow, PeersRequest, StatusAnswer};
 use virtax::{
     Arrival, Bytes, Client, DiskId, DiskState, Net, NetworkId, PointId, PointState, RemoveDisks, Size, UsesService,
 };
@@ -26,6 +26,9 @@ pub const MEMBERS: &str = "ramify.members";
 pub const IMAGE: &str = "ramify.image";
 /// How a group point was taken, when it is only a control.
 pub const HOW: &str = "ramify.how";
+/// On a member's point: the freeze it was asked for in. A snapshot that fails is taken again later by Virtax, when the
+/// machine may run, or be frozen for something else.
+pub const EPOCH: &str = "ramify.epoch";
 /// On a universe: the group point it was forked from. On a group point: the universe it was taken of.
 pub const PARENT: &str = "ramify.parent";
 
@@ -71,6 +74,8 @@ pub struct GroupPoint {
     pub how: How,
     /// Each member's index and point.
     pub points: Vec<(u32, PointId)>,
+    /// The freeze each member was captured in, where it is known.
+    epochs: BTreeMap<u32, u64>,
     client: Client,
 }
 
@@ -108,7 +113,7 @@ impl Cut {
 }
 
 /// How a capture went.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct Timing {
     /// From the first freeze asked for until the last member ran on.
     pub total: Duration,
@@ -123,6 +128,8 @@ pub struct Timing {
     /// Members whose snapshot was noticed only by its point being ready.
     pub slow: usize,
     pub cut: Cut,
+    /// The freeze each member was captured in.
+    epochs: BTreeMap<u32, u64>,
 }
 
 /// How the members of a cluster are captured. All but the first are controls, to show what it is for.
@@ -134,6 +141,10 @@ pub enum How {
     Apart,
     /// With Virtax alone: every capture asked for at the same moment, and nothing frozen.
     Plain,
+    /// With Virtax's own pause: pause all, ask for every capture, resume all once the captures are accepted.
+    Paused,
+    /// The same, but resumed only once every point is ready.
+    PausedReady,
 }
 
 #[derive(Clone, Debug)]
@@ -163,9 +174,12 @@ impl Cluster {
                     let disk = client.disk(image).copy().wait().await?;
                     let size = Size::new(spec.cpus, spec.memory);
                     let mut machine = client.machines().create_oci(&disk.id, size);
-                    if !spec.command.is_empty() {
-                        machine = machine.command(spec.command.clone());
-                    }
+                    // Without arguments of its own, a command is given those that the image has for another.
+                    machine = match spec.command.as_slice() {
+                        [] => machine,
+                        [program] => machine.command(["env"]).args([program]),
+                        [program, args @ ..] => machine.command([program]).args(args),
+                    };
                     let machine = machine
                         .name(format!("{}-{index}", spec.name))
                         .label(UNIVERSE, hex(universe))
@@ -210,19 +224,22 @@ impl Cluster {
             How::Together => self.capture_together(name, group).await,
             How::Apart => self.capture_apart(name, group).await,
             How::Plain => self.capture_plain(name, group).await,
+            How::Paused | How::PausedReady => self.capture_paused(name, group, how).await,
         };
-        let point = |points| GroupPoint {
+        let point = |points, epochs| GroupPoint {
             id: group,
             of: self.universe,
             name: name.to_owned(),
             how,
             points,
+            epochs,
             client: self.client.clone(),
         };
         match taken {
             Ok((points, mut timing)) => {
                 timing.total = started.elapsed();
-                Ok((point(points), timing))
+                let epochs = std::mem::take(&mut timing.epochs);
+                Ok((point(points, epochs), timing))
             }
             Err(error) => {
                 // A part of a group point is worth nothing, and would only be mistaken for one.
@@ -281,26 +298,59 @@ impl Cluster {
         Ok((points, timing))
     }
 
+    async fn capture_paused(&self, name: &str, group: u64, how: How) -> Result<(Vec<(u32, PointId)>, Timing)> {
+        let started = Instant::now();
+        let captured = async {
+            let paused = each(&self.members, |member| async {
+                self.client.machine(&member.id).pause().wait().await.map(drop).map_err(anyhow::Error::from)
+            });
+            all(paused.await)?;
+            let points = each(&self.members, |member| async move {
+                let point = self.point_of(name, group, member, how, None).await?;
+                if how == How::PausedReady {
+                    kept(&self.client, &point).await?;
+                }
+                Ok((member.index, point))
+            });
+            all(points.await)
+        };
+        let captured = captured.await;
+        let accepted = started.elapsed();
+        // Whatever happened, everyone runs again.
+        let resumed = each(&self.members, |member| async {
+            self.client.machine(&member.id).resume().wait().await.map(drop).map_err(anyhow::Error::from)
+        });
+        let resumed = all(resumed.await);
+        let (points, held) = (captured?, started.elapsed());
+        resumed?;
+        all(join_all(points.iter().map(|(_, point)| kept(&self.client, point))).await)?;
+        Ok((points, Timing { held, accepted, ..Timing::default() }))
+    }
+
     async fn capture_plain(&self, name: &str, group: u64) -> Result<(Vec<(u32, PointId)>, Timing)> {
         let points = each(&self.members, |member| async move {
-            let point = self.point_of(name, group, member, How::Plain).await?;
+            let point = self.point_of(name, group, member, How::Plain, None).await?;
             kept(&self.client, &point).await?;
             Ok((member.index, point))
         });
         Ok((all(points.await)?, Timing::default()))
     }
 
-    async fn point_of(&self, name: &str, group: u64, member: &Member, how: How) -> Result<PointId> {
+    async fn point_of(&self, name: &str, group: u64, member: &Member, how: How, epoch: Option<u64>) -> Result<PointId> {
         let capture = self.client.machine(&member.id).capture().name(format!("{name}-{}", member.index));
         let point = capture
             .label(GROUP, hex(group))
             .label(PARENT, hex(self.universe))
             .label(MEMBER, member.index.to_string())
             .label(MEMBERS, self.members.len().to_string());
+        let point = match epoch {
+            Some(epoch) => point.label(EPOCH, epoch.to_string()),
+            None => point,
+        };
         let point = match how {
             How::Together => point,
             How::Apart => point.label(HOW, "apart"),
-            How::Plain => point.label(HOW, "plain"),
+            How::Plain | How::Paused | How::PausedReady => point.label(HOW, "plain"),
         };
         let point = point.await.with_context(|| format!("capturing member {}", member.index))?;
         Ok(point.id)
@@ -309,7 +359,7 @@ impl Cluster {
     /// Captures one frozen member, and waits until its snapshot is taken: not until it is kept, which goes on behind.
     async fn capture_one(&self, name: &str, group: u64, member: &Member, epoch: u64, how: How) -> Result<Captured> {
         let asked = Instant::now();
-        let point = self.point_of(name, group, member, how).await?;
+        let point = self.point_of(name, group, member, how, Some(epoch)).await?;
         let accepted = asked.elapsed();
         let taken = member.await_taken(epoch, TAKEN_WITHIN).await?;
         if !taken.taken {
@@ -317,7 +367,7 @@ impl Cluster {
             kept(&self.client, &point).await?;
         }
         let after = taken.taken.then(|| Duration::from_micros(taken.after_us));
-        Ok(Captured { index: member.index, point, accepted, taken: after, flows: (taken.life, taken.flows) })
+        Ok(Captured { index: member.index, epoch, point, accepted, taken: after, flows: (taken.life, taken.flows) })
     }
 
     /// Cuts a member's power: what its programs had not flushed to disk is gone, as on a real machine.
@@ -373,6 +423,7 @@ impl Cluster {
 /// One member's part of a capture.
 struct Captured {
     index: u32,
+    epoch: u64,
     point: PointId,
     accepted: Duration,
     /// How long after the freeze the agent saw the snapshot taken, when it did.
@@ -387,6 +438,7 @@ fn put_together(captured: Vec<Captured>) -> (Vec<(u32, PointId)>, Timing) {
         accepted: captured.iter().map(|one| one.accepted).max().unwrap_or_default(),
         taken: captured.iter().filter_map(|one| one.taken).max().unwrap_or_default(),
         cut: Cut::of(&flows),
+        epochs: captured.iter().map(|one| (one.index, one.epoch)).collect(),
         slow: captured.iter().filter(|one| one.taken.is_none()).count(),
         ..Timing::default()
     };
@@ -434,7 +486,9 @@ impl GroupPoint {
             // Asked of the fork, still held: this is what the snapshots truly have, whatever was seen when they
             // were taken.
             if self.how == How::Together {
-                if let Some(loose) = found.iter().find(|member| !member.held) {
+                let epoch = |index| self.epochs.get(&index).copied();
+                let loose = |now: &&StatusAnswer| !now.held || epoch(now.index).is_some_and(|epoch| epoch != now.epoch);
+                if let Some(loose) = found.iter().find(loose) {
                     bail!(
                         "group point {} is not consistent: member {} ran on before it was taken",
                         hex(self.id),
@@ -453,10 +507,21 @@ impl GroupPoint {
         cleaned(&self.client, universe, made.await).await
     }
 
+    /// Waits until the pool has room for a fork: see [`room`].
+    pub async fn room(&self) -> Result<()> {
+        room(&self.client).await
+    }
+
     /// Waits until all of it is in the pool.
     pub async fn kept(&self) -> Result<()> {
         all(join_all(self.points.iter().map(|(_, point)| kept(&self.client, point))).await)?;
         Ok(())
+    }
+
+    /// Makes sure that it is what it should be, which only its snapshots themselves can say: starts a fork, whose
+    /// members are asked, and removes it.
+    pub async fn verify(&self) -> Result<()> {
+        self.fork(&format!("{}-verify", self.name)).await?.remove().await
     }
 
     pub async fn find(client: &Client, id: u64) -> Result<Self> {
@@ -497,8 +562,12 @@ impl GroupPoint {
                 Some("apart") => How::Apart,
                 Some(_) => How::Plain,
             };
-            let empty = Self { id, of, name, how, points: Vec::new(), client: client.clone() };
-            groups.entry(id).or_insert((empty, members)).0.points.push((index, point.id));
+            let epoch = labels.get(EPOCH).and_then(|epoch| epoch.parse().ok());
+            let (points, epochs) = (Vec::new(), BTreeMap::new());
+            let empty = Self { id, of, name, how, points, epochs, client: client.clone() };
+            let group = &mut groups.entry(id).or_insert((empty, members)).0;
+            group.points.push((index, point.id));
+            group.epochs.extend(epoch.map(|epoch| (index, epoch)));
         }
         for (group, _) in groups.values_mut() {
             group.points.sort_by_key(|(index, _)| *index);
@@ -515,6 +584,22 @@ impl GroupPoint {
         all(join_all(self.points.iter().map(|(_, point)| one(point))).await)?;
         Ok(())
     }
+}
+
+/// Nothing is forked while less of the storage pool than this is free. Virtax keeps the last of it for new disks, and
+/// then machines wait for room even to stop, which is what would give room back.
+pub const POOL_KEPT_FREE: f64 = 0.3;
+
+/// Waits until the pool has room for a fork. Room is given back some time after what held it is gone.
+pub async fn room(client: &Client) -> Result<()> {
+    let started = Instant::now();
+    while pool_free(client).await? < POOL_KEPT_FREE {
+        if started.elapsed() > Duration::from_secs(120) {
+            bail!("the storage pool is nearly full: remove group points that are no longer needed");
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    Ok(())
 }
 
 /// Waits until a point is in the pool.
