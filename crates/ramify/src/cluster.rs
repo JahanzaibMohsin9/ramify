@@ -1,0 +1,666 @@
+//! A cluster of machines as one thing: made, captured at one instant, forked, and removed.
+//!
+//! Nothing is kept on the side. What belongs together is said by labels on the machines, points and networks
+//! themselves, so any computer that reaches the Virtax cluster sees the same.
+
+use std::collections::BTreeMap;
+use std::future::Future;
+use std::hash::{BuildHasher, RandomState};
+use std::time::{Duration, Instant};
+
+use anyhow::{Context, Result, anyhow, bail};
+use futures_util::future::join_all;
+use ramify_wire::SERVICE;
+use ramify_wire::agent::{Flow, PeersRequest};
+use virtax::{
+    Arrival, Bytes, Client, DiskId, DiskState, Net, NetworkId, PointId, PointState, RemoveDisks, Size, UsesService,
+};
+
+use crate::member::Member;
+
+pub const UNIVERSE: &str = "ramify.universe";
+pub const GROUP: &str = "ramify.group";
+pub const MEMBER: &str = "ramify.member";
+pub const MEMBERS: &str = "ramify.members";
+/// On a disk: the image it holds.
+pub const IMAGE: &str = "ramify.image";
+/// How a group point was taken, when it is only a control.
+pub const HOW: &str = "ramify.how";
+/// On a universe: the group point it was forked from. On a group point: the universe it was taken of.
+pub const PARENT: &str = "ramify.parent";
+
+/// How long a cluster may stand still for a capture. Past it the agents let their machines go by themselves, and the
+/// capture is thrown away.
+const HOLD_AT_MOST: Duration = Duration::from_secs(20);
+const TAKEN_WITHIN: Duration = Duration::from_secs(8);
+
+#[must_use]
+pub fn fresh_id() -> u64 {
+    RandomState::new().hash_one(std::process::id())
+}
+
+/// Does one thing with each member at once, and waits for every one of them, whatever became of the others.
+pub async fn each<'a, T, F>(members: &'a [Member], what: impl Fn(&'a Member) -> F) -> Vec<Result<T>>
+where
+    F: Future<Output = Result<T>>,
+{
+    join_all(members.iter().map(what)).await
+}
+
+fn all<T>(answers: Vec<Result<T>>) -> Result<Vec<T>> {
+    answers.into_iter().collect()
+}
+
+/// A running cluster: the first one, or a fork.
+#[derive(Clone, Debug)]
+pub struct Cluster {
+    pub universe: u64,
+    pub parent: Option<u64>,
+    pub network: NetworkId,
+    pub members: Vec<Member>,
+    client: Client,
+}
+
+/// A whole cluster at one instant: a Virtax point of each member.
+#[derive(Clone, Debug)]
+pub struct GroupPoint {
+    pub id: u64,
+    /// The universe it was taken of.
+    pub of: u64,
+    pub name: String,
+    pub how: How,
+    /// Each member's index and point.
+    pub points: Vec<(u32, PointId)>,
+    client: Client,
+}
+
+/// What was under way between members at the instant of a capture, by their own counts of packets.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Cut {
+    /// Sent and not taken in: on the wire, or lost. Any network may lose a packet, so these do no harm.
+    pub on_the_wire: u64,
+    /// Taken in by one member though, by the other's snapshot, never sent. One is enough to make a capture worthless.
+    pub impossible: u64,
+    /// Certainly delivered more than once by the network below. That does no harm either.
+    pub repeated: u64,
+}
+
+impl Cut {
+    /// Reckoned from each member's life and counts.
+    fn of(flows: &BTreeMap<u32, (u64, Vec<Flow>)>) -> Self {
+        let mut cut = Self::default();
+        for (receiver, (_, theirs)) in flows {
+            for flow in theirs {
+                let sender = flows.get(&flow.peer);
+                if sender.is_some_and(|(life, _)| *life != flow.life) {
+                    // From before the sender lost its power, and its counts with it.
+                    continue;
+                }
+                let sender = sender.and_then(|(_, back)| back.iter().find(|back| back.peer == *receiver));
+                let sent = sender.map_or(0, |back| back.sent);
+                cut.on_the_wire += sent.saturating_sub(flow.arrived);
+                cut.impossible += flow.latest.saturating_sub(sent);
+                cut.repeated += flow.arrived.saturating_sub(flow.latest);
+            }
+        }
+        cut
+    }
+}
+
+/// How a capture went.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Timing {
+    /// From the first freeze asked for until the last member ran on.
+    pub total: Duration,
+    /// The longest any member's app stood still.
+    pub held: Duration,
+    /// The longest a member took to freeze.
+    pub froze: Duration,
+    /// The longest Virtax took to accept a capture.
+    pub accepted: Duration,
+    /// The longest from a member's freeze until its snapshot was taken.
+    pub taken: Duration,
+    /// Members whose snapshot was noticed only by its point being ready.
+    pub slow: usize,
+    pub cut: Cut,
+}
+
+/// How the members of a cluster are captured. All but the first are controls, to show what it is for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum How {
+    /// At one instant: none is captured before all are frozen, and none is let go before all are captured.
+    Together,
+    /// Each frozen, captured and let go just as carefully, but one after another.
+    Apart,
+    /// With Virtax alone: every capture asked for at the same moment, and nothing frozen.
+    Plain,
+}
+
+#[derive(Clone, Debug)]
+pub struct Spec {
+    pub image: String,
+    /// What runs in place of the image's own command; empty for that.
+    pub command: Vec<String>,
+    pub members: u32,
+    pub cpus: u32,
+    pub memory: Bytes,
+    pub name: String,
+}
+
+impl Cluster {
+    /// Makes a cluster of equal machines, joined by the overlay.
+    pub async fn create(client: &Client, spec: &Spec) -> Result<Self> {
+        if !(1..=254).contains(&spec.members) {
+            bail!("a cluster has 1 to 254 members");
+        }
+        let universe = fresh_id();
+        let made = async {
+            let image = image_disk(client, &spec.image).await?;
+            let network = network(client, universe, &spec.name).await?;
+            let machines = join_all((1..=spec.members).map(|index| {
+                let (image, network) = (&image, &network);
+                async move {
+                    let disk = client.disk(image).copy().wait().await?;
+                    let size = Size::new(spec.cpus, spec.memory);
+                    let mut machine = client.machines().create_oci(&disk.id, size);
+                    if !spec.command.is_empty() {
+                        machine = machine.command(spec.command.clone());
+                    }
+                    let machine = machine
+                        .name(format!("{}-{index}", spec.name))
+                        .label(UNIVERSE, hex(universe))
+                        .label(MEMBER, index.to_string())
+                        .service(UsesService::new(SERVICE))
+                        .net(Net::new("main", network));
+                    running(client, index, machine.wait().await?)
+                }
+            }));
+            let members = all(machines.await)?;
+            let cluster = Self { universe, parent: None, network, members, client: client.clone() };
+            all(each(&cluster.members, Member::agent_ready).await)?;
+            all(each(&cluster.members, Member::setup).await)?;
+            cluster.introduce().await?;
+            Ok(cluster)
+        };
+        cleaned(client, universe, made.await).await
+    }
+
+    /// Tells every member where the others are.
+    pub(crate) async fn introduce(&self) -> Result<()> {
+        let addresses = each(&self.members, |member| async {
+            let machine = self.client.machine(&member.id).get().await?;
+            let address = machine.shape.nets().find_map(|net| net.address.clone());
+            let address = address.ok_or_else(|| anyhow!("machine {} has no address", member.id))?;
+            Ok(ramify_wire::agent::Member { index: member.index, address })
+        });
+        let members = all(addresses.await)?;
+        let request = PeersRequest { members, universe: self.universe };
+        all(each(&self.members, |member| member.peers(request.clone())).await)?;
+        Ok(())
+    }
+
+    /// Captures the whole cluster at one instant, and lets it run on.
+    ///
+    /// The order is what makes it consistent. Every member is frozen before any is captured, and none is let go before
+    /// all are captured. So no member's snapshot can hold something that another member has yet to send.
+    pub async fn capture(&self, name: &str, how: How) -> Result<(GroupPoint, Timing)> {
+        let group = fresh_id();
+        let started = Instant::now();
+        let taken = match how {
+            How::Together => self.capture_together(name, group).await,
+            How::Apart => self.capture_apart(name, group).await,
+            How::Plain => self.capture_plain(name, group).await,
+        };
+        let point = |points| GroupPoint {
+            id: group,
+            of: self.universe,
+            name: name.to_owned(),
+            how,
+            points,
+            client: self.client.clone(),
+        };
+        match taken {
+            Ok((points, mut timing)) => {
+                timing.total = started.elapsed();
+                Ok((point(points), timing))
+            }
+            Err(error) => {
+                // A part of a group point is worth nothing, and would only be mistaken for one.
+                let left = GroupPoint::find(&self.client, group).await;
+                if let Ok(left) = left
+                    && let Err(also) = left.remove().await
+                {
+                    return Err(error.context(format!("and part of it is left behind: {also:#}")));
+                }
+                Err(error.context("the cluster was not captured"))
+            }
+        }
+    }
+
+    async fn capture_together(&self, name: &str, group: u64) -> Result<(Vec<(u32, PointId)>, Timing)> {
+        let frozen = each(&self.members, |member| member.freeze(HOLD_AT_MOST)).await;
+        let epochs: Vec<Option<u64>> = frozen.iter().map(|one| one.as_ref().ok().map(|frozen| frozen.epoch)).collect();
+        let captured = async {
+            let froze = all(frozen)?.iter().map(|frozen| frozen.froze_in_us).max().unwrap_or(0);
+            let held: Vec<(&Member, u64)> = self.members.iter().zip(epochs.iter().copied().flatten()).collect();
+            // Every one is waited for, even when one fails: a capture still under way must not meet a running app.
+            let points = join_all(
+                held.iter().map(|&(member, epoch)| self.capture_one(name, group, member, epoch, How::Together)),
+            );
+            let points = all(points.await)?;
+            let (points, mut timing) = put_together(points);
+            timing.froze = Duration::from_micros(froze);
+            Ok((points, timing))
+        };
+        let captured: Result<_> = captured.await;
+        // Whatever happened, everyone who was frozen is let go.
+        let released = join_all(self.members.iter().zip(&epochs).filter_map(|(member, epoch)| {
+            let epoch = (*epoch)?;
+            Some(member.release(epoch))
+        }));
+        let released = all(released.await);
+        let (points, mut timing) = captured?;
+        timing.held = longest_hold(&released?)?;
+        if timing.cut.impossible > 0 {
+            bail!("{} packets were taken in that were never sent", timing.cut.impossible);
+        }
+        Ok((points, timing))
+    }
+
+    async fn capture_apart(&self, name: &str, group: u64) -> Result<(Vec<(u32, PointId)>, Timing)> {
+        let mut done = Vec::new();
+        for member in &self.members {
+            let frozen = member.freeze(HOLD_AT_MOST).await?;
+            let captured = self.capture_one(name, group, member, frozen.epoch, How::Apart).await;
+            let released = member.release(frozen.epoch).await;
+            done.push((captured?, released?));
+        }
+        let (points, released): (Vec<_>, Vec<_>) = done.into_iter().unzip();
+        let (points, mut timing) = put_together(points);
+        timing.held = longest_hold(&released)?;
+        Ok((points, timing))
+    }
+
+    async fn capture_plain(&self, name: &str, group: u64) -> Result<(Vec<(u32, PointId)>, Timing)> {
+        let points = each(&self.members, |member| async move {
+            let point = self.point_of(name, group, member, How::Plain).await?;
+            kept(&self.client, &point).await?;
+            Ok((member.index, point))
+        });
+        Ok((all(points.await)?, Timing::default()))
+    }
+
+    async fn point_of(&self, name: &str, group: u64, member: &Member, how: How) -> Result<PointId> {
+        let capture = self.client.machine(&member.id).capture().name(format!("{name}-{}", member.index));
+        let point = capture
+            .label(GROUP, hex(group))
+            .label(PARENT, hex(self.universe))
+            .label(MEMBER, member.index.to_string())
+            .label(MEMBERS, self.members.len().to_string());
+        let point = match how {
+            How::Together => point,
+            How::Apart => point.label(HOW, "apart"),
+            How::Plain => point.label(HOW, "plain"),
+        };
+        let point = point.await.with_context(|| format!("capturing member {}", member.index))?;
+        Ok(point.id)
+    }
+
+    /// Captures one frozen member, and waits until its snapshot is taken: not until it is kept, which goes on behind.
+    async fn capture_one(&self, name: &str, group: u64, member: &Member, epoch: u64, how: How) -> Result<Captured> {
+        let asked = Instant::now();
+        let point = self.point_of(name, group, member, how).await?;
+        let accepted = asked.elapsed();
+        let taken = member.await_taken(epoch, TAKEN_WITHIN).await?;
+        if !taken.taken {
+            // Not seen from inside. A point that is ready was certainly taken.
+            kept(&self.client, &point).await?;
+        }
+        let after = taken.taken.then(|| Duration::from_micros(taken.after_us));
+        Ok(Captured { index: member.index, point, accepted, taken: after, flows: (taken.life, taken.flows) })
+    }
+
+    /// Cuts a member's power: what its programs had not flushed to disk is gone, as on a real machine.
+    pub async fn power_off(&self, member: &Member) -> Result<()> {
+        self.client.machine(&member.id).stop().force().wait().await?;
+        Ok(())
+    }
+
+    /// Gives a member its power back. Its programs are to be started again after.
+    pub async fn power_on(&self, member: &Member) -> Result<()> {
+        self.client.machine(&member.id).start().wait().await?;
+        member.agent_ready().await?;
+        member.setup().await?;
+        self.introduce().await
+    }
+
+    /// Lets every member of a fork run.
+    pub async fn release(&self) -> Result<()> {
+        all(each(&self.members, |member| member.release(0)).await)?;
+        Ok(())
+    }
+
+    pub async fn remove(&self) -> Result<()> {
+        remove_universe(&self.client, self.universe).await
+    }
+
+    #[must_use]
+    pub fn member(&self, index: u32) -> Option<&Member> {
+        self.members.iter().find(|member| member.index == index)
+    }
+
+    /// Every cluster there is.
+    pub async fn list(client: &Client) -> Result<Vec<Self>> {
+        let mut members: BTreeMap<u64, Vec<Member>> = BTreeMap::new();
+        for machine in client.machines().list().await? {
+            let (universe, index) = (label(&machine.labels, UNIVERSE), machine.labels.get(MEMBER));
+            if let (Some(universe), Some(Ok(index))) = (universe, index.map(|index| index.parse())) {
+                members.entry(universe).or_default().push(Member::new(client, index, machine.id));
+            }
+        }
+        let mut clusters = Vec::new();
+        for network in client.networks().list().await? {
+            let Some(universe) = label(&network.labels, UNIVERSE) else { continue };
+            let mut members = members.remove(&universe).unwrap_or_default();
+            members.sort_by_key(|member| member.index);
+            let parent = label(&network.labels, PARENT);
+            clusters.push(Self { universe, parent, network: network.id, members, client: client.clone() });
+        }
+        Ok(clusters)
+    }
+}
+
+/// One member's part of a capture.
+struct Captured {
+    index: u32,
+    point: PointId,
+    accepted: Duration,
+    /// How long after the freeze the agent saw the snapshot taken, when it did.
+    taken: Option<Duration>,
+    /// The agent's life, and its counts.
+    flows: (u64, Vec<Flow>),
+}
+
+fn put_together(captured: Vec<Captured>) -> (Vec<(u32, PointId)>, Timing) {
+    let flows = captured.iter().map(|one| (one.index, one.flows.clone())).collect();
+    let timing = Timing {
+        accepted: captured.iter().map(|one| one.accepted).max().unwrap_or_default(),
+        taken: captured.iter().filter_map(|one| one.taken).max().unwrap_or_default(),
+        cut: Cut::of(&flows),
+        slow: captured.iter().filter(|one| one.taken.is_none()).count(),
+        ..Timing::default()
+    };
+    (captured.into_iter().map(|one| (one.index, one.point)).collect(), timing)
+}
+
+fn longest_hold(released: &[ramify_wire::agent::Released]) -> Result<Duration> {
+    if released.iter().any(|one| !one.held_throughout) {
+        bail!("a member's hold ran out before all were captured");
+    }
+    Ok(Duration::from_micros(released.iter().map(|one| one.held_us).max().unwrap_or(0)))
+}
+
+impl GroupPoint {
+    /// Starts a whole cluster from this point. It stands still, its network closed, until [`Cluster::release`]: what
+    /// is to be different in this future is arranged before then.
+    pub async fn fork(&self, name: &str) -> Result<Cluster> {
+        let universe = fresh_id();
+        let made = async {
+            let network = network_of(&self.client, universe, name, Some(self.id)).await?;
+            let machines = join_all(self.points.iter().map(|(index, point)| {
+                let network = &network;
+                async move {
+                    let disk = self.client.point(point).boot_disk().await?;
+                    let machine = self.client.machines().create_from_point(point, &disk.id);
+                    let machine = machine
+                        .name(format!("{name}-{index}"))
+                        .label(UNIVERSE, hex(universe))
+                        .label(MEMBER, index.to_string())
+                        .net(Net::new("main", network));
+                    match machine.wait().await {
+                        Ok(arrival) => running(&self.client, *index, arrival),
+                        Err(error) => {
+                            // No machine has the disk, so removing the universe would not find it.
+                            let _ = self.client.disk(&disk.id).remove().await;
+                            Err(error.into())
+                        }
+                    }
+                }
+            }));
+            let members = all(machines.await)?;
+            let parent = Some(self.id);
+            let cluster = Cluster { universe, parent, network, members, client: self.client.clone() };
+            let found = all(each(&cluster.members, Member::agent_ready).await)?;
+            // Asked of the fork, still held: this is what the snapshots truly have, whatever was seen when they
+            // were taken.
+            if self.how == How::Together {
+                if let Some(loose) = found.iter().find(|member| !member.held) {
+                    bail!(
+                        "group point {} is not consistent: member {} ran on before it was taken",
+                        hex(self.id),
+                        loose.index
+                    );
+                }
+                let flows = found.into_iter().map(|member| (member.index, (member.life, member.flows))).collect();
+                let cut = Cut::of(&flows);
+                if cut.impossible > 0 {
+                    bail!("group point {} is not consistent: {} packets never sent", hex(self.id), cut.impossible);
+                }
+            }
+            cluster.introduce().await?;
+            Ok(cluster)
+        };
+        cleaned(&self.client, universe, made.await).await
+    }
+
+    /// Waits until all of it is in the pool.
+    pub async fn kept(&self) -> Result<()> {
+        all(join_all(self.points.iter().map(|(_, point)| kept(&self.client, point))).await)?;
+        Ok(())
+    }
+
+    pub async fn find(client: &Client, id: u64) -> Result<Self> {
+        let found = Self::gather(client, client.points().list().label(GROUP, hex(id)).await?);
+        found.into_iter().next().map(|(point, _)| point).ok_or_else(|| anyhow!("no group point {}", hex(id)))
+    }
+
+    /// Every whole group point there is.
+    pub async fn list(client: &Client) -> Result<Vec<Self>> {
+        let whole = |(point, members): (Self, usize)| (point.points.len() == members).then_some(point);
+        Ok(Self::gather(client, client.points().list().await?).into_iter().filter_map(whole).collect())
+    }
+
+    /// Removes the parts of group points whose capture was cut short, and says how many there were.
+    pub async fn prune(client: &Client) -> Result<usize> {
+        let found = Self::gather(client, client.points().list().await?).into_iter();
+        let parts: Vec<Self> =
+            found.filter(|(point, members)| point.points.len() != *members).map(|(part, _)| part).collect();
+        for part in &parts {
+            part.remove().await?;
+        }
+        Ok(parts.len())
+    }
+
+    /// Points put together by their labels, each with how many members it should have.
+    fn gather(client: &Client, points: Vec<virtax::Point>) -> Vec<(Self, usize)> {
+        let mut groups: BTreeMap<u64, (Self, usize)> = BTreeMap::new();
+        for point in points {
+            let labels = &point.labels;
+            let index = labels.get(MEMBER).and_then(|index| index.parse::<u32>().ok());
+            let (Some(id), Some(of), Some(index)) = (label(labels, GROUP), label(labels, PARENT), index) else {
+                continue;
+            };
+            let members = labels.get(MEMBERS).and_then(|members| members.parse().ok()).unwrap_or(0);
+            let name = point.name.rsplit_once('-').map_or(point.name.as_str(), |(name, _)| name).to_owned();
+            let how = match labels.get(HOW).map(String::as_str) {
+                None => How::Together,
+                Some("apart") => How::Apart,
+                Some(_) => How::Plain,
+            };
+            let empty = Self { id, of, name, how, points: Vec::new(), client: client.clone() };
+            groups.entry(id).or_insert((empty, members)).0.points.push((index, point.id));
+        }
+        for (group, _) in groups.values_mut() {
+            group.points.sort_by_key(|(index, _)| *index);
+        }
+        groups.into_values().collect()
+    }
+
+    pub async fn remove(&self) -> Result<()> {
+        let one = |point| async move {
+            // One still being kept cannot be removed yet; one that failed can.
+            let _ = self.client.point(point).ready().await;
+            self.client.point(point).remove().await.map(drop).map_err(anyhow::Error::from)
+        };
+        all(join_all(self.points.iter().map(|(_, point)| one(point))).await)?;
+        Ok(())
+    }
+}
+
+/// Waits until a point is in the pool.
+async fn kept(client: &Client, point: &PointId) -> Result<()> {
+    match client.point(point).ready().await?.state {
+        PointState::Failed { why } => bail!("point {point} could not be kept: {why}"),
+        _ => Ok(()),
+    }
+}
+
+fn running(client: &Client, index: u32, arrival: Arrival) -> Result<Member> {
+    match arrival {
+        Arrival::Arrived(machine) => Ok(Member::new(client, index, machine.id)),
+        other => bail!("member {index} did not start: {:?}", other.machine().waiting),
+    }
+}
+
+async fn network(client: &Client, universe: u64, name: &str) -> Result<NetworkId> {
+    network_of(client, universe, name, None).await
+}
+
+async fn network_of(client: &Client, universe: u64, name: &str, parent: Option<u64>) -> Result<NetworkId> {
+    let mut network = client.networks().create().name(name).label(UNIVERSE, hex(universe));
+    if let Some(parent) = parent {
+        network = network.label(PARENT, hex(parent));
+    }
+    Ok(network.await.context("a network")?.id)
+}
+
+/// Gives back what was made, or removes what was made of it before it failed.
+async fn cleaned<T>(client: &Client, universe: u64, made: Result<T>) -> Result<T> {
+    let Err(error) = made else { return made };
+    match remove_universe(client, universe).await {
+        Ok(()) => Err(error),
+        Err(also) => Err(error.context(format!("and universe {} is left behind: {also:#}", hex(universe)))),
+    }
+}
+
+/// Removes everything of a universe: its machines with their disks, then its network.
+pub async fn remove_universe(client: &Client, universe: u64) -> Result<()> {
+    let of = hex(universe);
+    let machines = client.machines().list().label(UNIVERSE, &of).await?;
+    let removed = join_all(machines.iter().map(|machine| async {
+        client.machine(&machine.id).stop().force().wait().await?;
+        client.machine(&machine.id).remove().disks(RemoveDisks::All).await?;
+        anyhow::Ok(())
+    }));
+    all(removed.await)?;
+    for disk in client.disks().list().label(UNIVERSE, &of).await? {
+        client.disk(&disk.id).remove().await?;
+    }
+    for network in client.networks().list().label(UNIVERSE, &of).await? {
+        client.network(&network.id).remove().await?;
+    }
+    Ok(())
+}
+
+/// The disk of an image, which clusters get copies of: the one there is, or a new one. It is kept, as registries only
+/// give out so many images an hour.
+async fn image_disk(client: &Client, image: &str) -> Result<DiskId> {
+    // One at a time, so that clusters made at once share one.
+    static FETCHING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _alone = FETCHING.lock().await;
+    for disk in client.disks().list().label(IMAGE, image).await? {
+        if matches!(disk.state, DiskState::Ready) {
+            return Ok(disk.id);
+        }
+    }
+    let disk = client.disks().from_image(image).name("ramify-image").label(IMAGE, image).wait().await;
+    Ok(disk.with_context(|| format!("fetching {image}"))?.id)
+}
+
+/// Forgets the images that were fetched: the next cluster gets them anew.
+pub async fn forget_images(client: &Client) -> Result<()> {
+    for disk in client.disks().list().await?.into_iter().filter(|disk| disk.labels.contains_key(IMAGE)) {
+        client.disk(&disk.id).remove().await?;
+    }
+    Ok(())
+}
+
+/// The share of the storage pool that is free, of what Virtax lets disks that exist already grow into: it keeps a part
+/// for what is new, which in a small pool is most of it. When this runs out machines stand still, and cannot even be
+/// stopped, until something is removed.
+pub async fn pool_free(client: &Client) -> Result<f64> {
+    let pool = client.pool().await?;
+    let (size, used) =
+        pool.volumes.iter().fold((0, 0), |(size, used), volume| (size + volume.size.get(), used + volume.used.get()));
+    let usable = size.saturating_sub(pool.reserve.get());
+    let free = usable.saturating_sub(used);
+    Ok(if usable == 0 { 0.0 } else { free as f64 / usable as f64 })
+}
+
+#[must_use]
+pub fn hex(id: u64) -> String {
+    format!("{id:016x}")
+}
+
+fn label(labels: &BTreeMap<String, String>, key: &str) -> Option<u64> {
+    u64::from_str_radix(labels.get(key)?, 16).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every member is in its life 7.
+    fn flows(of: &[(u32, u32, u64, u64)]) -> BTreeMap<u32, (u64, Vec<Flow>)> {
+        let mut flows: BTreeMap<u32, (u64, Vec<Flow>)> = BTreeMap::new();
+        for &(member, peer, sent, arrived) in of {
+            flows.entry(member).or_insert((7, Vec::new())).1.push(Flow {
+                peer,
+                sent,
+                arrived,
+                latest: arrived,
+                life: 7,
+            });
+        }
+        flows
+    }
+
+    #[test]
+    fn a_packet_on_the_wire_is_fine_and_one_never_sent_is_not() {
+        let cut = Cut::of(&flows(&[(1, 2, 10, 7), (2, 1, 7, 8)]));
+        assert_eq!(cut, Cut { on_the_wire: 2, ..Cut::default() });
+        let cut = Cut::of(&flows(&[(1, 2, 10, 9), (2, 1, 7, 10)]));
+        assert_eq!(cut, Cut { impossible: 2, ..Cut::default() });
+    }
+
+    #[test]
+    fn a_packet_the_network_repeats_is_not_one_never_sent() {
+        let mut flows = flows(&[(1, 2, 10, 0), (2, 1, 0, 0)]);
+        flows.insert(2, (7, vec![Flow { peer: 1, sent: 0, arrived: 13, latest: 10, life: 7 }]));
+        assert_eq!(Cut::of(&flows), Cut { repeated: 3, ..Cut::default() });
+    }
+
+    #[test]
+    fn what_came_before_a_member_lost_its_power_is_not_held_against_it() {
+        let mut flows = flows(&[(1, 2, 10, 500), (2, 1, 3, 10)]);
+        assert_eq!(Cut::of(&flows).impossible, 497);
+        flows.entry(2).and_modify(|(life, _)| *life = 8);
+        assert_eq!(Cut::of(&flows).impossible, 0);
+    }
+
+    #[test]
+    fn a_packet_from_a_member_that_says_nothing_of_it_was_never_sent() {
+        assert_eq!(Cut::of(&flows(&[(1, 2, 0, 1)])).impossible, 1);
+        assert_eq!(Cut::of(&BTreeMap::new()), Cut::default());
+    }
+}

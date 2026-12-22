@@ -1,0 +1,15 @@
+// The two calls Virtax's init makes to every guest service, as its
+// documentation describes them ("Write a guest service").
+syntax = "proto3";
+package virtax.init;
+
+service Guest {
+  rpc Configure(ConfigureRequest) returns (ConfigureAnswer);
+  rpc Hook(HookRequest) returns (HookAnswer);
+}
+enum Why { WHY_STARTED = 0; WHY_CONFIG_CHANGED = 1; }
+message ConfigureRequest { string config = 1; string machine = 2; Why why = 3; }
+message ConfigureAnswer { bool configured = 1; }
+enum Hook { HOOK_BEFORE_CAPTURE = 0; HOOK_AFTER_START_FROM_POINT = 1; HOOK_AFTER_WAKE = 2; }
+message HookRequest { Hook moment = 1; }
+message HookAnswer { bool done = 1; }

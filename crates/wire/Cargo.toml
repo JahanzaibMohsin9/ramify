@@ -1,0 +1,17 @@
+[package]
+name = "ramify-wire"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+prost.workspace = true
+tonic.workspace = true
+tonic-prost.workspace = true
+
+[build-dependencies]
+protox = "0.9"
+tonic-prost-build = "0.14"
+
+[lints]
+workspace = true

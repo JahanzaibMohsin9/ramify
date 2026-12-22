@@ -1,0 +1,8 @@
+plain: every connection carried on in 18 of 24 forks
+    round  5: 12/30 streams carried on in the fork, 2 members saw damage
+    round  6:  0/30 streams carried on in the fork, 5 members saw damage
+    round  3: 25/30 streams carried on in the fork, 1 members saw damage
+    round  4: 12/30 streams carried on in the fork, 3 members saw damage
+    round  6: 24/30 streams carried on in the fork, 1 members saw damage
+    round  2: 18/30 streams carried on in the fork, 2 members saw damage
+ramify: every connection carried on in 24 of 24 forks

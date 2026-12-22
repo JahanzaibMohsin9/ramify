@@ -1,0 +1,23 @@
+#!/bin/bash
+# Compares ways to start each branch, with the same faults, checks and width: scripts/compare SCENARIO ROUNDS BRANCHES
+#
+#   tree     at the end of any earlier branch that is well (what Ramify does)
+#   root     always at the first group point
+#   scratch  at a cluster booted for it alone, with no group points: as without Ramify
+#
+# It removes every fork and group point there is on the Virtax cluster, to have room.
+# They take turns, so that a busy or a quiet moment of the host falls on all alike.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
+scenario=$1 rounds=$2 branches=$3 width=${WIDTH:-5}
+into=runs/compare-$(date +%s)
+"$ramify" clean --all >/dev/null
+for round in $(seq "$rounds"); do
+    for start in tree root scratch; do
+        "$ramify" explore "$scenario" --start $start --branches "$branches" --width "$width" --faults kill \
+            --seed "$((1000 + round))" --findings 0 --runs "$into/$start" >>"$into.log"
+        "$ramify" clean >/dev/null
+    done
+    scripts/compared "$into"
+done

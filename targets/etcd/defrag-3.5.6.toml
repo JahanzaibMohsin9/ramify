@@ -1,0 +1,45 @@
+# etcd 3.5.6, three members, under steady writes while each is defragmented now and then.
+# The release with the fix of what defrag-3.5.5.toml finds. The same faults must find nothing.
+name = "etcd-defrag-3.5.6"
+image = "mirror.gcr.io/library/alpine:3.22"
+members = 3
+cpus = 1
+memory_mib = 256
+warm_up_ms = 1000
+# Each member's writes have come through.
+ready = ["/opt/etcdcheck", "kept", "{each:{ip}:2379}", "/acknowledged"]
+
+[files]
+"/opt/etcd" = "bin/etcd-v3.5.6"
+"/opt/etcdcheck" = "bin/etcdcheck"
+
+[[programs]]
+name = "etcd"
+argv = [
+    "/opt/etcd", "--name", "m{index}", "--data-dir", "/data",
+    "--listen-peer-urls", "http://{ip}:2380", "--initial-advertise-peer-urls", "http://{ip}:2380",
+    "--listen-client-urls", "http://{ip}:2379", "--advertise-client-urls", "http://{ip}:2379",
+    "--initial-cluster", "{each:m{index}=http://{ip}:2380}", "--initial-cluster-state", "new",
+    "--heartbeat-interval", "200", "--election-timeout", "2000",
+    "--snapshot-count", "100000", "--log-level", "error",
+]
+
+# The work the cluster does meanwhile. It is ended before the checks, and never a target.
+[[programs]]
+name = "load"
+load = true
+argv = ["/opt/etcdcheck", "load", "{each:{ip}:2379}", "20", "m{index}", "/acknowledged"]
+
+[[programs]]
+name = "defrag"
+load = true
+argv = ["/opt/etcdcheck", "defrag", "{ip}:2379", "300ms"]
+
+[[checks]]
+name = "members agree"
+on = 1
+argv = ["/opt/etcdcheck", "same", "{each:{ip}:2379}"]
+
+[[checks]]
+name = "acknowledged writes are kept"
+argv = ["/opt/etcdcheck", "kept", "{each:{ip}:2379}", "/acknowledged"]

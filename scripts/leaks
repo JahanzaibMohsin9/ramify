@@ -1,0 +1,6 @@
+#!/bin/bash
+# Prints every machine, disk, point and network Virtax has, one a line, to compare before and after a run.
+set -euo pipefail
+for kind in machine disk point network; do
+    vx "$kind" list | awk -v kind="$kind" 'NR > 1 { print kind, $1 }'
+done | sort

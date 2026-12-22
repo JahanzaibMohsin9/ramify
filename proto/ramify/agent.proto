@@ -1,0 +1,108 @@
+// What the coordinator asks of the agent inside each machine of a cluster.
+syntax = "proto3";
+package ramify;
+
+service Agent {
+  // Joins this machine to the overlay as member `index`. Asking again with the same index changes nothing.
+  rpc Setup(SetupRequest) returns (Done);
+  // Says where the other members really are now, and which universe they form.
+  rpc Peers(PeersRequest) returns (Done);
+
+  // Freezes the app and then closes the gate: when it answers, no overlay packet enters or leaves this machine.
+  rpc Freeze(FreezeRequest) returns (Frozen);
+  // Waits until a snapshot of this machine has been taken since the freeze.
+  rpc AwaitTaken(AwaitTakenRequest) returns (Taken);
+  // Opens the gate and lets the app run on.
+  rpc Release(ReleaseRequest) returns (Released);
+
+  // Replaces every rule on packets arriving from other members. No rules: a clean network.
+  rpc SetLinks(SetLinksRequest) returns (Done);
+  // Moves this machine's wall clock, relative to where it stands.
+  rpc ShiftClock(ShiftClockRequest) returns (Done);
+
+  // Starts a program of the app. It is frozen and captured with everything else.
+  rpc Run(RunRequest) returns (Done);
+  // Signals a program and waits until it has ended, when asked to.
+  rpc Kill(KillRequest) returns (Killed);
+  // Runs a command to its end, outside the app, and answers what it wrote.
+  rpc Exec(ExecRequest) returns (ExecAnswer);
+  rpc Status(StatusRequest) returns (StatusAnswer);
+}
+
+message Done {}
+
+message SetupRequest { uint32 index = 1; }
+message Member { uint32 index = 1; string address = 2; }
+message PeersRequest { repeated Member members = 1; uint64 universe = 2; }
+
+message FreezeRequest {
+  // How long the machine may stay held if nobody releases it. A fork is never let go by this.
+  uint32 hold_at_most_ms = 1;
+}
+message Frozen { uint64 epoch = 1; uint64 froze_in_us = 2; }
+
+message AwaitTakenRequest { uint64 epoch = 1; uint32 timeout_ms = 2; }
+message Taken {
+  // False when no snapshot was seen in time.
+  bool taken = 1;
+  uint64 after_us = 2;
+  // What this member had sent to and taken in from each other, as its snapshot has it.
+  repeated Flow flows = 3;
+  // Which life of this member's agent it is: a power cut ends one, and its counts with it. A fork goes on with it.
+  uint64 life = 4;
+}
+message Flow {
+  uint32 peer = 1;
+  uint64 sent = 2;
+  uint64 arrived = 3;
+  // The highest number of any packet that arrived. The sender numbers them from 1.
+  uint64 latest = 5;
+  // The life of the peer's agent the arrivals are from.
+  uint64 life = 4;
+}
+
+message ReleaseRequest {
+  // The freeze this ends, or 0 for whichever holds the machine (a fork's).
+  uint64 epoch = 1;
+}
+message Released {
+  // True when the machine was held all along. False means the hold ran out, and what was captured is not consistent.
+  bool held_throughout = 1;
+  uint64 held_us = 2;
+}
+
+message Link {
+  uint32 from = 1;
+  bool cut = 2;
+  uint32 delay_ms = 3;
+  uint32 jitter_ms = 4;
+  // In thousandths.
+  uint32 loss = 5;
+  uint32 duplicate = 6;
+}
+message SetLinksRequest { repeated Link links = 1; }
+message ShiftClockRequest { sint64 by_ms = 1; }
+
+message RunRequest { string name = 1; repeated string argv = 2; map<string, string> env = 3; }
+message KillRequest { string name = 1; int32 signal = 2; bool wait = 3; uint32 after_ms = 4; }
+message Killed { bool was_running = 1; }
+message ExecRequest { repeated string argv = 1; uint32 timeout_ms = 2; }
+message ExecAnswer { int32 code = 1; bytes stdout = 2; bytes stderr = 3; bool timed_out = 4; }
+
+message StatusRequest {}
+message Program { string name = 1; bool running = 2; int32 pid = 3; optional int32 code = 4; }
+message StatusAnswer {
+  uint32 index = 1;
+  bool held = 2;
+  uint64 epoch = 3;
+  uint64 universe = 4;
+  repeated Program programs = 5;
+  uint64 sent = 6;
+  uint64 delivered = 7;
+  uint64 dropped = 8;
+  uint64 waiting = 9;
+  // How often this machine has been started from a point, as Virtax's guest module counts it.
+  uint64 sequence = 10;
+  repeated Flow flows = 11;
+  uint64 life = 12;
+}

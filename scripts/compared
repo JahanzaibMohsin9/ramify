@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Sums up what scripts/compare measured: scripts/compared runs/compare-TIME"""
+import json, math, pathlib, sys
+
+def poisson(count):
+    """The 95% confidence interval of a count of rare events (exact, by bisection)."""
+    def below(mean, most):
+        term = total = math.exp(-mean)
+        for k in range(1, most + 1):
+            term *= mean / k
+            total += term
+        return total
+    def solve(wanted, most):
+        low, high = 0.0, 10.0 * count + 20
+        for _ in range(100):
+            middle = (low + high) / 2
+            low, high = (middle, high) if below(middle, most) > wanted else (low, middle)
+        return low
+    return (solve(0.975, count - 1) if count else 0.0), solve(0.025, count)
+
+print(f"{'start':8} {'branches':>8} {'minutes':>8} {'per minute':>10} {'found':>6} {'not judged':>10}   found per hour (95%)")
+for start in ("tree", "root", "scratch"):
+    branches = found = lost = took = 0
+    for run in pathlib.Path(sys.argv[1], start).glob("*/events.jsonl"):
+        events = [json.loads(line) for line in run.open()]
+        # A run that did not end has no time to go by.
+        ended = [event for event in events if event["event"] == "ended"]
+        if not ended:
+            continue
+        took += ended[0]["took_ms"] / 3_600_000
+        outcomes = [event["outcome"] for event in events if event["event"] == "branch"]
+        branches += len(outcomes)
+        found += outcomes.count("broken")
+        lost += outcomes.count("unsure") + outcomes.count("failed")
+    if took:
+        low, high = poisson(found)
+        print(f"{start:8} {branches:8} {took * 60:8.1f} {branches / took / 60:10.1f} {found:6} {lost:10}"
+              f"   {found / took:.0f} ({low / took:.0f} to {high / took:.0f})")

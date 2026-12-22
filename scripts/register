@@ -1,0 +1,11 @@
+#!/bin/bash
+# Puts the agent's table, read from standard input, in a cluster.toml in place of an older one:
+#   scripts/images REGISTRY | scripts/register cluster.toml && virtax-install up cluster.toml
+set -euo pipefail
+file=${1:?give the path of cluster.toml}
+table=$(cat)
+[[ $table == *'name = "ramify"'* ]] || { echo "register: no table to register" >&2; exit 1; }
+cp "$file" "$file.before-ramify"
+# Drops the table between our two marks, then adds the new one.
+sed -i '/^# ramify: begin$/,/^# ramify: end$/d' "$file"
+printf '# ramify: begin\n%s\n# ramify: end\n' "$table" >>"$file"

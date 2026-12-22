@@ -1,0 +1,12 @@
+ok    a capture with a member that cannot answer fails
+ok    and no member stays held
+ok    and no point is left
+ok    members stay held when the coordinator is gone
+ok    and let themselves go when the hold runs out
+ok    and can be frozen again
+ok    a group point with a member missing is not listed
+ok    and cannot be forked
+ok    and prune leaves nothing of it
+ok    a capture works after all that
+ok    and so does a fork of it
+ok    and nothing at all is left at the end

@@ -1,0 +1,23 @@
+#!/bin/bash
+# Builds Ramify and gives a Virtax cluster its agent, in one go:
+#   scripts/setup path/to/cluster.toml REGISTRY
+# REGISTRY is an image registry that the Virtax hosts reach without a password, such as 10.0.0.5:5000. For a cluster of
+# one server, this starts one on it:  crane registry serve --address 10.0.0.5:5000 --disk ~/registry &
+#
+# Virtax changes a cluster's guest services only while no machine runs, so stop yours first.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+file=$(realpath "${1:?give the path of cluster.toml}") registry=${2:?give a registry, such as 10.0.0.5:5000}
+for needed in cargo crane vx; do
+    command -v "$needed" >/dev/null || { echo "setup: $needed is not installed" >&2; exit 1; }
+done
+installer=$(command -v virtax-install || echo "$(dirname "$file")/virtax-install")
+[ -x "$installer" ] || { echo "setup: virtax-install is neither in PATH nor beside $file" >&2; exit 1; }
+
+target=x86_64-unknown-linux-musl
+if command -v rustup >/dev/null; then rustup target add "$target" >/dev/null 2>&1; fi
+cargo build --release --target "$target"
+scripts/images "$registry" | scripts/register "$file"
+(cd "$(dirname "$file")" && "$installer" up "$(basename "$file")")
+echo
+echo "Ramify is target/$target/release/ramify. Try it: target/$target/release/ramify selftest"

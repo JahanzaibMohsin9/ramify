@@ -1,0 +1,34 @@
+#!/bin/bash
+# Runs everything the README claims, but for the comparison (scripts/compare), and writes the logs to a directory:
+#   scripts/reproduce [DIRECTORY]        about 25 minutes on 16 cores
+# It removes every fork and group point there is on the Virtax cluster, to have room, its own findings too.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+export RAMIFY=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
+into=${1:-results}
+mkdir -p "$into"
+log() { # log NAME COMMAND...
+    echo "== $1"
+    "${@:2}" >"$into/$1.log" 2>&1 || echo "   it ended with $?"
+}
+explore() { # explore SCENARIO OPTIONS...: with its journal and its report
+    local name runs
+    name=$(basename "$1" .toml) runs=$(mktemp -d)
+    log "explore-$name" "$RAMIFY" explore "$@" --width 5 --runs "$runs"
+    run=$(ls -d "$runs"/*/)
+    if grep -q '"event":"finding"' "$run/events.jsonl"; then
+        log "walkback-$name" "$RAMIFY" walkback "$1" "$run" --tries 12 --width 5 --zoom 60
+    fi
+    cp "$run/events.jsonl" "$into/$name.jsonl"
+    cp "$run/report.html" "$into/$name.html"
+    "$RAMIFY" clean >/dev/null
+}
+"$RAMIFY" clean
+log selftest "$RAMIFY" selftest --rounds 10
+log selftest-apart "$RAMIFY" selftest --rounds 5 --control apart
+log break-captures scripts/break-captures
+log under-load scripts/under-load
+explore targets/etcd/defrag-3.5.5.toml --branches 60 --faults kill --seed 7
+explore targets/etcd/defrag-3.5.6.toml --branches 80 --faults kill --seed 7 --findings 0
+explore targets/etcd/3.5.1.toml --branches 80 --seed 11 --findings 0
+explore targets/etcd/3.5.3.toml --branches 80 --seed 11 --findings 0

@@ -1,0 +1,25 @@
+#!/bin/bash
+# Captures several clusters at once, with Virtax's captures alone and then with Ramify's protocol, and counts the forks
+# in which every connection carried on: scripts/under-load [CLUSTERS] [MEMBERS] [ROUNDS]
+set -uo pipefail
+cd "$(dirname "$0")/.."
+ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
+clusters=${1:-4} members=${2:-6} rounds=${3:-6}
+logs=$(mktemp -d)
+streams=$((members * (members - 1)))
+for how in plain ramify; do
+    control=()
+    [ $how = plain ] && control=(--control plain)
+    for cluster in $(seq "$clusters"); do
+        "$ramify" selftest --members "$members" --rounds "$rounds" "${control[@]}" >"$logs/$how-$cluster" 2>&1 &
+    done
+    wait
+    good=$(cat "$logs/$how-"* | grep -c "$streams/$streams streams carried on in the fork, 0 members")
+    all=$(cat "$logs/$how-"* | grep -c '^round')
+    echo "$how: every connection carried on in $good of $all forks"
+    grep -h '^round' "$logs/$how-"* | grep -v "$streams/$streams streams carried on in the fork, 0 members" | cut -d, -f1,2 |
+        sed 's/^/    /'
+    # A run that ended early has fewer rounds, and says why.
+    [ "$all" = $((clusters * rounds)) ] || tail -qn1 "$logs/$how-"*
+done
+rm -r "$logs"

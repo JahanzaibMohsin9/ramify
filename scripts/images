@@ -1,0 +1,25 @@
+#!/bin/bash
+# Pushes the agent, with the self-test's app beside it, as an image to a registry the Virtax hosts reach:
+#   scripts/images REGISTRY
+# Prints the agent's table for cluster.toml.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+registry=${1:?give the registry, such as 10.0.0.5:5000}
+built=target/x86_64-unknown-linux-musl/release
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+for program in ramify-agent ramify-mesh; do
+    install -D -m 755 "$built/$program" "$work/bin/$program"
+done
+# The same programs give the same bytes, and the tag names them: a changed agent is always a changed service.
+tar -C "$work" --owner=0 --group=0 --mtime=@0 --sort=name -cf "$work/layer.tar" bin
+tag=$(sha256sum "$work/layer.tar" | cut -c1-12)
+crane append --insecure -f "$work/layer.tar" -t "$registry/ramify/agent:$tag" >/dev/null 2>&1
+cat <<TOML
+[[cluster.guest_services]]
+name = "ramify"
+image = "$registry/ramify/agent:$tag"
+command = ["/bin/ramify-agent"]
+hooks = []
+TOML

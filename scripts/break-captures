@@ -1,0 +1,54 @@
+#!/bin/bash
+# Breaks captures and forks on purpose, and checks that no machine stays held and nothing is left behind.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
+failed=0
+image=mirror.gcr.io/library/alpine:3.22
+check() { # check WHAT COMMAND...
+    if "${@:2}"; then echo "ok    $1"; else echo "FAIL  $1"; failed=1; fi
+}
+held() { # held MEMBER: whether the member's app is frozen, read from inside
+    [ "$($ramify exec "$cluster" "$1" -- cat /run/ramify/cgroup/ramify-app/cgroup.freeze)" = 1 ]
+}
+free() { for member in 1 2 3; do ! held $member || return 1; done; }
+
+# The image is kept from the first cluster on.
+$ramify rm "$($ramify up $image --members 1 --name breaks-image -- sleep infinity)" || exit 1
+before=$(scripts/leaks)
+cluster=$($ramify up $image --name breaks -- sleep infinity) || exit 1
+machine() { vx machine list | awk -v name="breaks-$1" '$2 == name { print $1 }'; }
+for member in 1 2 3; do $ramify run "$cluster" $member app -- sh -c 'while :; do date > /tick; sleep 0.1; done'; done
+
+# One member is gone: the others were frozen for nothing, and must run on.
+whole=$(scripts/leaks)
+vx machine pause "$(machine 2)" >/dev/null
+check "a capture with a member that cannot answer fails" bash -c "! timeout 40 $ramify point $cluster >/dev/null 2>&1"
+vx machine resume "$(machine 2)" >/dev/null
+sleep 0.5
+check "and no member stays held" free
+check "and no point is left" test "$(scripts/leaks)" = "$whole"
+
+# The coordinator is gone after the freeze: the agents let their machines go by themselves.
+$ramify freeze "$cluster"
+check "members stay held when the coordinator is gone" held 1
+sleep 11
+check "and let themselves go when the hold runs out" free
+check "and can be frozen again" $ramify freeze "$cluster"
+sleep 11
+
+# A part of a group point is never taken for a whole one.
+part=$($ramify point "$cluster" --name part 2>/dev/null)
+vx point remove "$(vx point list | awk '$2 == "part-2" { print $1 }')" >/dev/null
+check "a group point with a member missing is not listed" bash -c "! $ramify ls | grep -q $part"
+check "and cannot be forked" bash -c "! $ramify fork $part >/dev/null 2>&1"
+$ramify prune >/dev/null
+check "and prune leaves nothing of it" test "$(scripts/leaks)" = "$whole"
+
+check "a capture works after all that" bash -c "$ramify point $cluster --name fine >/dev/null 2>&1"
+point=$($ramify ls | awk '$1 == "point" && $NF == "fine" { print $2 }')
+check "and so does a fork of it" bash -c "$ramify fork $point --name breaks-fork >/dev/null"
+fork=$($ramify ls | awk -v point="$point" '$1 == "cluster" && $NF == point { print $2 }')
+$ramify rm "$fork" "$point" "$cluster"
+check "and nothing at all is left at the end" test "$(scripts/leaks)" = "$before"
+exit $failed
