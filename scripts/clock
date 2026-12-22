@@ -2,7 +2,7 @@
 # Moves one member's clock an hour back, and checks that it stays there through a capture and in a fork. Virtax sets a
 # machine's clock to the host's in both, so without Ramify's agent the fault would undo itself.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
 ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
 failed=0
 off() { echo $(($("$ramify" exec "$1" "$2" -- date +%s) - $(date +%s))); }

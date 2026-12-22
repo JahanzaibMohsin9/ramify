@@ -6,6 +6,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 registry=${1:?give the registry, such as 10.0.0.5:5000}
 built=target/x86_64-unknown-linux-musl/release
+[ -d "$built" ] || built=bin # as unpacked from a release
+# A registry with a port of its own is one like `crane registry serve`, which speaks no TLS.
+insecure=()
+if [[ $registry == *:* ]]; then insecure=(--insecure); fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
@@ -15,7 +19,7 @@ done
 # The same programs give the same bytes, and the tag names them: a changed agent is always a changed service.
 tar -C "$work" --owner=0 --group=0 --mtime=@0 --sort=name -cf "$work/layer.tar" bin
 tag=$(sha256sum "$work/layer.tar" | cut -c1-12)
-crane append --insecure -f "$work/layer.tar" -t "$registry/ramify/agent:$tag" >"$work/crane" 2>&1 ||
+crane append "${insecure[@]}" -f "$work/layer.tar" -t "$registry/ramify/agent:$tag" >"$work/crane" 2>&1 ||
     { cat "$work/crane" >&2; exit 1; }
 cat <<TOML
 [[cluster.guest_services]]

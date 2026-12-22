@@ -1,0 +1,73 @@
+#!/bin/bash
+# Shows that the checkers of targets/ can tell a broken promise from a kept one, against a real etcd and a real
+# PostgreSQL on this machine. A check that cannot fail finds nothing. It needs docker, and targets/*/build run before.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+cleanup() {
+    # shellcheck disable=SC2046 # one word for each
+    kill $(jobs -p) 2>/dev/null || true
+    docker rm -f ramify-pg-a ramify-pg-b >/dev/null 2>&1 || true
+    rm -rf "$work"
+}
+trap cleanup EXIT
+
+expect() { # expect CODE WHAT COMMAND...
+    local code=0 said
+    said=$("${@:3}" 2>&1) || code=$?
+    if [ "$code" != "$1" ]; then
+        echo "FAILED: $2: it ended with $code, not $1: $said"
+        exit 1
+    fi
+    echo "ok: $2: $said"
+}
+until_ok() { for _ in $(seq 60); do "$@" >/dev/null 2>&1 && return; sleep 0.5; done; echo "never came up: $*"; exit 1; }
+# Lets a load run for a while, and ends it as an exploration does.
+for_a_while() { "$@" & sleep 4; kill -9 $!; wait $! 2>/dev/null || true; }
+
+check=targets/etcd/bin/etcdcheck etcd=targets/etcd/bin/etcd-v3.7.5
+start_etcd() { # each a cluster of its own
+    "$etcd" --name alone --data-dir "$work/etcd$1" --log-level fatal \
+        --listen-client-urls "http://127.0.0.1:1${1}379" --advertise-client-urls "http://127.0.0.1:1${1}379" \
+        --listen-peer-urls "http://127.0.0.1:1${1}380" --initial-advertise-peer-urls http://127.0.0.1:11380 \
+        --initial-cluster alone=http://127.0.0.1:11380 &
+    until_ok put "$1" started
+}
+ask() { curl -fsS "http://127.0.0.1:1${1}379/v3/$2" -d "$3"; }
+put() { ask "$1" kv/put "{\"key\":\"$(printf %s "$2" | base64)\",\"value\":\"YQ==\"}" >/dev/null; }
+applied() { ask "$1" maintenance/status '{}' | grep -o '"raftAppliedIndex":"[0-9]*' | grep -o '[0-9]*$'; }
+start_etcd 1
+first=$!
+for_a_while "$check" load 127.0.0.1:11379 4 m1 "$work/etcd-note"
+expect 0 "etcd kept every write" "$check" kept 127.0.0.1:11379 "$work/etcd-note"
+# A second etcd with the same past. Then each is given a write that the other does not get, and the one behind is given
+# more, until both stand at the same place in their logs: that is where members of one cluster may not differ.
+kill -9 $first && wait $first 2>/dev/null || true
+cp -r "$work/etcd1" "$work/etcd2"
+start_etcd 1
+start_etcd 2
+put 1 only-here
+put 2 only-there
+while a=$(applied 1) b=$(applied 2) && [ "$a" != "$b" ]; do put $((a < b ? 1 : 2)) even; done
+expect 0 "an etcd agrees with itself" "$check" same 127.0.0.1:11379,127.0.0.1:11379
+expect 1 "two etcds differ at the same place" "$check" same 127.0.0.1:11379,127.0.0.1:12379
+# Everything from "kept/" up to "kept0".
+ask 1 kv/deleterange '{"key":"a2VwdC8=","range_end":"a2VwdDA="}' >/dev/null
+expect 1 "etcd lost writes" "$check" kept 127.0.0.1:11379 "$work/etcd-note"
+
+check=targets/postgres/bin/pgcheck image=$(sed -n 's/^image = "\(.*\)"/\1/p' targets/postgres/current.toml)
+declare -A at
+for one in a b; do
+    docker run -d --name "ramify-pg-$one" -e POSTGRES_HOST_AUTH_METHOD=trust "$image" >/dev/null
+    at[$one]=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "ramify-pg-$one")
+done
+sql() { docker exec ramify-pg-a psql -h 127.0.0.1 -U postgres -qAtc "$1"; }
+until_ok sql 'select 1'
+"$check" ready "${at[a]}" 0 >/dev/null || true # makes the table
+for_a_while "$check" load "${at[a]}" 4 m1 "$work/pg-note"
+expect 0 "PostgreSQL kept every write" "$check" kept "${at[a]}" "$work/pg-note"
+expect 1 "a server that is no replica does not follow" "$check" follows "${at[a]}" "${at[b]}" 3
+sql "delete from kept where count = 2"
+expect 1 "PostgreSQL lost writes" "$check" kept "${at[a]}" "$work/pg-note"
+expect 2 "with nothing noted it cannot tell" "$check" kept "${at[a]}" "$work/no-such-file"
+echo "every check can fail"

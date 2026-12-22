@@ -7,7 +7,7 @@
 # With "busy" the follower's process stands still for the last half second, as when its disk is slow, so that the leader
 # is sure to be waiting for an answer when the power goes.
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit
 export ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
 export scenario=$1 times=${2:-24} width=${3:-6} seconds=${4:-240} busy=${5:-}
 name=$(sed -n 's/^name = "\(.*\)"/\1/p' "$scenario" | head -1)

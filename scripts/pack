@@ -1,0 +1,18 @@
+#!/bin/bash
+# Packs what is built into one archive that needs no compiler: scripts/pack FILE.tar.gz
+# With agent.toml there (what scripts/images printed), whoever unpacks it needs no registry of their own either.
+set -euo pipefail
+into=$(realpath "${1:?give the archive\'s name}")
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/ramify/bin"
+for program in ramify ramify-agent ramify-mesh; do
+    install -m 755 "target/x86_64-unknown-linux-musl/release/$program" "$work/ramify/bin/"
+done
+cp -r README.md LICENSE docs scripts targets "$work/ramify/"
+# Virtax's own programs are not ours to give away, and its target is made from the installed ones anyway.
+rm -rf "$work/ramify/targets/virtax/bin" "$work/ramify/targets/virtax/check"
+if [ -e agent.toml ]; then cp agent.toml "$work/ramify/"; fi
+tar -C "$work" --owner=0 --group=0 -czf "$into" ramify
+ls -l "$into"

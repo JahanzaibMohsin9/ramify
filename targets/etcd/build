@@ -11,5 +11,8 @@ for version in v3.5.1 v3.5.3 v3.5.5 v3.5.6 v3.7.5; do
     chmod +x "bin/$version.new"
     mv "bin/$version.new" "bin/etcd-$version"
 done
-(cd check && CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o ../bin/etcdcheck .)
+# A release has the checker built, for those without Go.
+if [ ! -e bin/etcdcheck ] || command -v go >/dev/null; then
+    (cd check && CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o ../bin/etcdcheck .)
+fi
 ls -l bin

@@ -1,0 +1,48 @@
+name: release
+# A tag v1.2.3 publishes the agent's image and a release with everything built. Started by hand, it only builds the
+# archive and keeps it with the run.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # The published images' home, in lower case as registries want it.
+      REGISTRY: ghcr.io/jahanzaibmohsin9
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: targets/postgres/check/go.mod
+          cache: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
+      - run: rustup show
+      - run: cargo build --locked --release --target x86_64-unknown-linux-musl
+      - run: targets/etcd/build && targets/postgres/build
+      - name: Fetch crane
+        run: |
+          curl -fsSLo /tmp/crane.tgz https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz
+          echo "0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0  /tmp/crane.tgz" | sha256sum -c
+          sudo tar -xzf /tmp/crane.tgz -C /usr/local/bin crane
+      - name: Publish the agent's image
+        if: github.ref_type == 'tag'
+        run: |
+          echo "$GH_TOKEN" | crane auth login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          scripts/images "$REGISTRY" >agent.toml
+      - run: scripts/pack ramify-x86_64.tar.gz
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: ramify-x86_64
+          path: ramify-x86_64.tar.gz
+          retention-days: 7
+      - if: github.ref_type == 'tag'
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ramify-x86_64.tar.gz

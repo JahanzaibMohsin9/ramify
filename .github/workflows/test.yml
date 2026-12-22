@@ -1,0 +1,38 @@
+name: test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+# What needs no Virtax. Whether group points are consistent is shown on a Virtax cluster, by `ramify selftest`.
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
+      - run: rustup show # installs what rust-toolchain.toml names
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release --target x86_64-unknown-linux-musl
+      - run: target/x86_64-unknown-linux-musl/release/ramify --version
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: targets/postgres/check/go.mod
+          cache-dependency-path: targets/*/check/go.sum
+      - run: shellcheck --severity=warning $(grep -rlE '^#!/bin/bash' scripts targets --include='*' --exclude-dir=bin)
+      - run: for target in etcd postgres; do (cd targets/$target/check && test -z "$(gofmt -l .)" && go vet .); done
+      - run: targets/etcd/build
+      - run: targets/postgres/build
+      - run: scripts/checks-can-fail

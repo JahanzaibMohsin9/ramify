@@ -7,14 +7,14 @@
 #   paused-ready  the same, but resumed only once every point is ready
 #   ramify        Ramify's own way
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
 ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
 clusters=${1:-4} members=${2:-6} rounds=${3:-6}
 logs=$(mktemp -d)
 streams=$((members * (members - 1)))
 for how in ${4:-plain paused paused-ready ramify}; do
     control=()
-    [ $how = ramify ] || control=(--control $how)
+    [ "$how" = ramify ] || control=(--control "$how")
     for cluster in $(seq "$clusters"); do
         "$ramify" selftest --members "$members" --rounds "$rounds" "${control[@]}" >"$logs/$how-$cluster" 2>&1 &
     done

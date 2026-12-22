@@ -1,9 +1,9 @@
 #!/bin/bash
 # Runs everything the README claims, but for the comparison (scripts/compare), and writes the logs to a directory:
-#   scripts/reproduce [DIRECTORY]        about two hours on 16 cores
+#   scripts/reproduce [DIRECTORY]        about four hours on 16 cores
 # It removes every fork and group point there is on the Virtax cluster, to have room, its own findings too.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
 export RAMIFY=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
 into=${1:-results}
 mkdir -p "$into"
@@ -35,6 +35,18 @@ explore targets/etcd/defrag-3.5.6.toml --branches 80 --faults kill --seed 7 --fi
 explore targets/etcd/3.5.1.toml --branches 240 --seed 11 --findings 0
 explore targets/etcd/3.5.3.toml --branches 240 --seed 11 --findings 0
 explore targets/etcd/current.toml --branches 150 --seed 21 --findings 0
+# PostgreSQL, a primary and two replicas.
+top=$into into=$into/postgres
+mkdir -p "$into"
+for version in 14.0 14.15 14.18 14.19; do
+    explore targets/postgres/$version.toml --branches 60 --faults kill,power --seed 5 --findings 0
+done
+explore targets/postgres/current.toml --branches 60 --seed 9 --findings 0
+log quiet-14.0 targets/postgres/quiet targets/postgres/14.0.toml 48 120
+for version in 14.15 14.18 14.19 current; do
+    log quiet-$version targets/postgres/quiet targets/postgres/$version.toml 48 60
+done
+into=$top
 # Virtax's own control nodes. The planted bug and the cure need control servers built from source: see
 # targets/virtax/README.md.
 explore targets/virtax/control.toml --branches 60 --seed 31 --findings 0

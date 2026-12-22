@@ -1,23 +1,35 @@
 #!/bin/bash
-# Builds Ramify and gives a Virtax cluster its agent, in one go:
-#   scripts/setup path/to/cluster.toml REGISTRY
+# Gives a Virtax cluster Ramify's agent.
+#   scripts/setup path/to/cluster.toml             from a release, with its published image
+#   scripts/setup path/to/cluster.toml REGISTRY    builds Ramify if this is its source, and puts the image there
 # REGISTRY is an image registry that the Virtax hosts reach without a password, such as 10.0.0.5:5000. For a cluster of
 # one server, this starts one on it:  crane registry serve --address 10.0.0.5:5000 --disk ~/registry &
 #
 # Virtax changes a cluster's guest services only while no machine runs, so stop yours first.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-file=$(realpath "${1:?give the path of cluster.toml}") registry=${2:?give a registry, such as 10.0.0.5:5000}
-for needed in cargo crane vx; do
-    command -v "$needed" >/dev/null || { echo "setup: $needed is not installed" >&2; exit 1; }
-done
+file=$(realpath "${1:?give the path of cluster.toml}") registry=${2:-}
+need() { command -v "$1" >/dev/null || { echo "setup: $1 is not installed" >&2; exit 1; }; }
 installer=$(command -v virtax-install || echo "$(dirname "$file")/virtax-install")
 [ -x "$installer" ] || { echo "setup: virtax-install is neither in PATH nor beside $file" >&2; exit 1; }
 
-target=x86_64-unknown-linux-musl
-if command -v rustup >/dev/null; then rustup target add "$target" >/dev/null 2>&1; fi
-cargo build --release --target "$target"
-scripts/images "$registry" | scripts/register "$file"
+ramify=bin/ramify
+if [ -e Cargo.toml ]; then
+    need cargo
+    target=x86_64-unknown-linux-musl ramify=target/$target/release/ramify
+    if command -v rustup >/dev/null; then rustup target add "$target" >/dev/null 2>&1; fi
+    cargo build --release --target "$target"
+fi
+if [ -n "$registry" ]; then
+    need crane
+    table=$(scripts/images "$registry")
+elif [ -e agent.toml ]; then
+    table=$(cat agent.toml)
+else
+    echo "setup: give a registry, such as 10.0.0.5:5000: there is no published image for a build of your own" >&2
+    exit 1
+fi
+scripts/register "$file" <<<"$table"
 (cd "$(dirname "$file")" && "$installer" up "$(basename "$file")")
 echo
-echo "Ramify is target/$target/release/ramify. Try it: target/$target/release/ramify selftest"
+echo "Ramify is $ramify. Try it: $ramify selftest"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Breaks captures and forks on purpose, and checks that no machine stays held and nothing is left behind.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
 ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
 failed=0
 image=mirror.gcr.io/library/alpine:3.22
