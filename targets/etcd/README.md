@@ -9,6 +9,9 @@ Three etcd members under steady writes, and two promises: all members hold the s
 | [defrag-3.5.5.toml](defrag-3.5.5.toml) | has [14685](https://github.com/etcd-io/etcd/pull/14685): a member that dies around a defragmentation applies some writes twice. Each member is defragmented every 300 ms, far more often than anyone would | members differ, soon |
 | [defrag-3.5.6.toml](defrag-3.5.6.toml) | has the fix | nothing is found |
 | [current.toml](current.toml) | 3.7.5, the newest when this was written | nobody knows; nothing was found in 150 branches |
+| [drive.toml](drive.toml) | 3.7.5 on [the drive](../../docs/drives.md) that loses what was not flushed, defragmented every 3 s | nothing was found in 40 branches with power cuts |
+| [no-fsync.toml](no-fsync.toml) | the same, told not to flush (`--unsafe-no-fsync`) | broken in 17 of 40, and 16 could not be told |
+| [no-fsync-plain.toml](no-fsync-plain.toml) | the same, on the machine's own disk | broken in 24 of 40, and 10 could not be told. A plain power cut finds this too: what the kernel had not written yet is lost with its memory |
 
 ```bash
 targets/etcd/build          # fetches the releases and builds the checker; needs Go

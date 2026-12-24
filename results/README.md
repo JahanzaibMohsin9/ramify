@@ -17,6 +17,7 @@ All from one 16-core server on Google Cloud, but for `two-servers/` and the file
 | `virtax/cut-power-*` | the same with the load going on. The last line, written over the first, spoils it in places |
 | `virtax/heavy-load-10-minutes.log` | the one cluster in which the leader's restart did not help within a minute |
 | `0.1.20/` | on Virtax 0.1.20: the self-test and its control, on one server and across two, and etcd 3.5.5 found |
+| `why/` | the bug of Virtax 0.1.17's control nodes over two servers: found, walked back, and the messages it takes, in two runs, with their reports |
 | `drive/` | the drive that loses what was not flushed: the drive itself, a program that flushes too little on it and beside it, etcd with and without flushes, and what it costs; see [docs/drives.md](../docs/drives.md) |
 | `0.1.19/` | on Virtax 0.1.19: the self-test and its control, etcd 3.5.5 found and walked back, 3.5.6 with nothing found, and the published release v0.1.0 doing the same |
 | `two-servers/selftest*` | group points across two servers; `-moves` with a machine moved before each; `-apart` captured one after another, which must break; `-plain` asked for at the same moment without Ramify's protocol, which did not break on these idle servers |

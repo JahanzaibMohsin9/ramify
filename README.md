@@ -2,11 +2,12 @@
 
 **Fork a whole running cluster, break each copy differently, and find the moment it was doomed.**
 
-[Virtax](https://virtax.dev) forks one running machine in well under a second. Ramify does it for a *cluster*: every machine at one consistent instant, with the TCP connections between them still open. On top of that it has three tools:
+[Virtax](https://virtax.dev) forks one running machine in well under a second. Ramify does it for a *cluster*: every machine at one consistent instant, with the TCP connections between them still open. On top of that it has four tools:
 
 - **`ramify explore`** grows a tree of futures from one running cluster. Each future gets its own faults (kills, power cuts, partitions, bad networks, stalls, wrong clocks), and at its end the system is asked whether it kept its promises.
 - **`ramify walkback`** takes a broken future and forks every point on its path many times, with nothing more going wrong. The share of those futures that break shows *when* the failure became certain, which can be long before anything notices.
 - **`ramify blame`** takes the future again many times, each time with a random half of its faults, and shows *which* of them did it.
+- **`ramify why`** takes the guilty step again many times, each time with what one member sends to another held back for a moment, and shows *which messages* the failure takes.
 
 It runs on a stock Virtax install and changes nothing in Virtax. All of it was built during the Virtax holiday hackathon, by team Splitbrain.
 
@@ -41,6 +42,21 @@ And `ramify blame` takes that future again 64 times, each with a random half of 
    6 of 32 broken (9 to 35%)   without: at 320 ms isolate 2 for 477 ms
 what matters: at 184 ms cut the power of 3, off 83 ms
 ```
+
+Which messages does it take? In another run on 0.1.17, over two servers, it turned when member 2 lost its power. `ramify why` took that step again 224 times. In each it held back what one member sends to another, from 150 ms before the cut to 150 ms after it, and then let it go, so that nothing was lost:
+
+```
+  ####................  7 of 32 broken (11 to 39%)  nothing held back
+  #########........... 14 of 32 broken (28 to 61%)  held back: 1 to 2
+  ########............ 12 of 32 broken (23 to 55%)  held back: 1 to 3
+  #######............. 11 of 32 broken (20 to 52%)  held back: 2 to 1
+  ##..................  3 of 32 broken (3 to 24%)   held back: 2 to 3
+  #######............. 11 of 32 broken (20 to 52%)  held back: 3 to 1
+  ....................  0 of 32 broken (0 to 11%)   held back: 3 to 2   <- without it, less often
+it takes what went from 3 to 2 within 150 ms of it
+```
+
+Member 3 led at that moment. We had asked three forks of it before `why` had answered, and expected this line, because we knew the cause by then: it lies in what a leader has on its way to a follower whose power goes. In a first run, 2 to 1 was the one with none of 32 ([both](results/why)).
 
 The leader waits, with no time limit, for an answer on a connection that the other end no longer knows. In calm clusters it was still waiting when we stopped looking: after 10 minutes in 4 of 4 on release 0.1.17, and after 5 minutes in 4 of 4 on 0.1.18. On 0.1.19, which has the fix, the follower was up to date at every check for 5 minutes, in 4 of 4, while 0.1.17 beside it on the same server was stuck in 4 of 4 again. [targets/virtax](targets/virtax) has the cause, the evidence, and the mistakes of our own on the way there.
 
@@ -159,6 +175,8 @@ The agent serves the drive to the guest's kernel, which has its own ext4 on it, 
 
 ## See it prove itself
 
+[![prove](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml/badge.svg)](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml)
+
 You need no server to check what is said here. The workflow [prove](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml) starts from nothing on GitHub's own machine: it makes that a Virtax cluster, builds Ramify, captures and forks three machines under load, shows that the same test fails when they are captured one after another, finds a real bug of etcd 3.5.5, and walks back to when it was certain. That takes eight minutes. Its log is public, and a fork of this repository can run it too, under Actions.
 
 ## Run it
@@ -197,9 +215,10 @@ targets/etcd/build                 # fetches etcd and builds the checker; needs 
 ramify explore  targets/etcd/defrag-3.5.5.toml --faults kill    # stops at the first finding, mostly within a minute
 ramify walkback targets/etcd/defrag-3.5.5.toml runs/etcd-defrag-3.5.5-... --zoom 60
 ramify blame    targets/etcd/defrag-3.5.5.toml runs/etcd-defrag-3.5.5-...
+ramify why      targets/etcd/defrag-3.5.5.toml runs/etcd-defrag-3.5.5-...    # after the walk back
 ```
 
-Each run writes `report.html`, one file that needs nothing else, with the tree of futures, the walk-back and the blame.
+Each run writes `report.html`, one file that needs nothing else, with the tree of futures, the walk-back, the blame, and the messages it takes.
 
 By hand, for any cluster:
 
@@ -254,7 +273,10 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `targets/etcd` | the etcd scenarios, their load and their checker |
 | `targets/postgres` | the same for PostgreSQL, a primary and two replicas |
 | `targets/virtax` | the same for Virtax's own control nodes, and what was found there |
-| `docs` | [the tutorial](docs/tutorial.md), and [how to run it on two servers](docs/two-servers.md) |
+| `targets/rqlite` | a scenario for rqlite, with which we look for bugs that nobody knows of. It has found none so far |
+| `targets/drive` | programs that flush too little, or enough, to see what the drive finds |
+| `docs` | [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), and [the drive that loses what was not flushed](docs/drives.md) |
+| `.github/workflows` | the proof on GitHub's own machine, and a hunt on several of them at once |
 | `scripts` | setup, the comparison, and scripts that break captures, and what the checks look at, on purpose |
 | `results` | the logs behind every number here, and the [video's recordings](results/video) |
 
