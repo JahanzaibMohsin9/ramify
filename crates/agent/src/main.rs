@@ -328,7 +328,7 @@ impl Agent for Service {
             Err(_) => Ok(Response::new(ExecAnswer { code: -1, timed_out: true, ..ExecAnswer::default() })),
             Ok(Err(error)) => Err(failed(anyhow::Error::from(error).context(format!("running {program}")))),
             Ok(Ok(output)) => Ok(Response::new(ExecAnswer {
-                code: output.status.code().unwrap_or(-1),
+                code: app::code(output.status),
                 stdout: output.stdout,
                 stderr: output.stderr,
                 timed_out: false,

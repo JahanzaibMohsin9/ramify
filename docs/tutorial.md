@@ -96,9 +96,11 @@ $ ramify rm b695 c5ee
 
 `check` ends the work in the cluster and asks what an exploration asks at its end. Before that, look around: `ramify exec c5ee 2 -- ps` runs a command in a member, any that its image has.
 
-`report.html` in the run's directory shows all of this as one page: the tree of futures, the walk back, and the blame if you took it. `ramify clean` removes the forks and the points when you are done.
+`report.html` in the run's directory shows all of this as one page: the tree of futures, the walk back, and the blame and the messages if you asked for them. `ramify clean` removes the forks and the points when you are done.
 
 There is also `ramify blame`, which takes the future again 64 times with a random half of its faults. It works when a fault does harm often enough, as with [the bug we found in Virtax](../targets/virtax). For this one it had no answer, and said so.
+
+And there is `ramify why`, for after a walk back. It takes the step that did it again, each time with what one member sends to another held back around the fault, and says which messages the failure takes. If it breaks as often whatever is held back, then no single one of them matters, and it says that. [The bug in Virtax](../README.md#in-virtax-itself) shows what an answer looks like.
 
 ## 6. Your own system
 
@@ -156,7 +158,7 @@ What we learned the hard way:
 
 - **Most first findings are mistakes in the check.** A write whose answer never came may still take effect later. Open the broken cluster, and read, before you believe it.
 - **Make sure the check can fail.** `scripts/checks-can-fail` does that for ours: it takes rows away behind their back.
-- **The programs are started again after a kill or a power cut** by the same command, so a start has to cope with what the last run left behind.
+- **The programs are started again after a kill or a power cut** by the same command, so a start has to cope with what the last run left behind. A kill and a stall reach every process that the command started.
 - **The clock jumps ahead in a fork**, by as much as its group point is old. A system that times out by the wall clock will notice. PostgreSQL dropped both replicas, until we had it find dead connections through TCP.
 - **Late is not stuck.** Our first check gave a replica 25 s to catch up. Some that failed it were moving on well, with a lot to fetch. The second counted only replicas that stood still for 25 s, and even those went on later when the disk was busy. Now it is 60 s. So look on for longer than your check does before you call something stuck.
 - **Look at the servers too.** When the disks are at their limit, everything takes longer, and a check that waits too briefly will blame the wrong one.

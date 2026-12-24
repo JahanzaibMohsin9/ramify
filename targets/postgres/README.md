@@ -58,6 +58,8 @@ The walk back from the finding in 14.18 blames the kill of the primary, and noth
   b3039f54  #################### 12 of 12 broken (76 to 100%)  after: at 613 ms kill postgres on 1, down 257 ms
 ```
 
+In these searches a kill reached PostgreSQL's first process only, and the others end by themselves when they notice; a stall stopped that one alone. Since v0.1.1 both reach every process at once. `quiet` cuts the power, and is not touched by this.
+
 Taken again, that kill did it in 3 of 12. Finding nothing in 14.0 and 14.15 says how rare these bugs are in a search, not that they are gone: the table above has them. An earlier search of 14.15 did run into the loop.
 
 ## What it took to believe it

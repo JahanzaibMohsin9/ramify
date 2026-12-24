@@ -39,6 +39,23 @@ fn verdict(plain: &Tally, held: &Tally) -> Verdict {
     }
 }
 
+/// What the streams that matter come to. One is taken by the failure only when it never came without it; when it still
+/// came at times, there is another way to it.
+fn findings(less: &[(String, Tally)], around: u64) -> Vec<String> {
+    let (taken, helped): (Vec<_>, Vec<_>) = less.iter().partition(|(_, held)| held.broken == 0);
+    let names =
+        |ways: &[&(String, Tally)]| ways.iter().map(|(way, _)| format!("from {way}")).collect::<Vec<_>>().join(" and ");
+    let mut lines = Vec::new();
+    if !taken.is_empty() {
+        lines.push(format!("it takes what went {} within {around} ms of it", names(&taken)));
+    }
+    if !helped.is_empty() {
+        let also = if taken.is_empty() { "" } else { " also" };
+        lines.push(format!("it{also} comes less often, but still comes, without what went {}", names(&helped)));
+    }
+    lines
+}
+
 pub async fn why(client: &Client, scenario: Scenario, run: &Path, options: Options) -> Result<()> {
     let journal = Journal::open(run)?;
     let lines = Journal::read(run)?;
@@ -58,7 +75,7 @@ pub async fn why(client: &Client, scenario: Scenario, run: &Path, options: Optio
     let tallies = trials(&Arc::new(scenario), &futures, options.tries, options.width).await?;
 
     let plain = tallies[0];
-    let mut carried = Vec::new();
+    let mut less = Vec::new();
     for (hold, tally) in held.iter().zip(&tallies) {
         let (sender, receiver) = hold.map_or((0, 0), |hold| (hold.from, hold.to));
         let verdict = verdict(&plain, tally);
@@ -73,7 +90,7 @@ pub async fn why(client: &Client, scenario: Scenario, run: &Path, options: Optio
         };
         println!("  {}  {what}{mark}", bar(tally));
         if verdict == Verdict::Less {
-            carried.push(format!("{sender} to {receiver}"));
+            less.push((format!("{sender} to {receiver}"), *tally));
         }
         let Tally { broken, unsure, .. } = *tally;
         let (around_ms, tries, step) = (options.around, options.tries, step.clone());
@@ -81,8 +98,10 @@ pub async fn why(client: &Client, scenario: Scenario, run: &Path, options: Optio
     }
     if plain.broken == 0 {
         println!("it did not break again with nothing held back, so this says nothing: give more with --tries");
-    } else if !carried.is_empty() {
-        println!("it takes what went from {} within {} ms of it", carried.join(" and from "), options.around);
+    } else if !less.is_empty() {
+        for line in findings(&less, options.around) {
+            println!("{line}");
+        }
     } else if tallies.iter().all(|tally| tally.interval().0 > 0.5) {
         println!("it breaks whichever messages are held back: it was made within one member");
     } else {
@@ -100,6 +119,15 @@ mod tests {
     fn every_way_between_two_members_is_tried_once() {
         assert_eq!(ways(3).collect::<Vec<_>>(), [(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)]);
         assert_eq!(ways(1).count(), 0);
+    }
+
+    #[test]
+    fn a_failure_that_still_comes_does_not_take_those_messages() {
+        let way = |name: &str, broken| (name.to_owned(), Tally { broken, kept: 24 - broken, unsure: 0 });
+        assert_eq!(findings(&[way("3 to 2", 0)], 150), ["it takes what went from 3 to 2 within 150 ms of it"]);
+        let both = findings(&[way("1 to 2", 8), way("3 to 2", 0), way("2 to 3", 7)], 150);
+        assert_eq!(both[0], "it takes what went from 3 to 2 within 150 ms of it");
+        assert_eq!(both[1], "it also comes less often, but still comes, without what went from 1 to 2 and from 2 to 3");
     }
 
     #[test]

@@ -1,16 +1,22 @@
-//! The app's programs: started, signalled, and frozen together.
+//! The app's programs: started, signalled, and frozen together. Each has a cgroup of its own within the app's, so that a
+//! signal reaches all of it: a server behind a shell, or one of many processes, too.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File, OpenOptions};
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 
 const HOME: &str = "/run/ramify";
 const LOGS: &str = "/var/log/ramify";
+
+/// What a program ended with: its exit code, or 128 and the signal that ended it, as a shell has it.
+pub fn code(status: ExitStatus) -> i32 {
+    status.code().unwrap_or_else(|| 128 + status.signal().unwrap_or(0))
+}
 
 pub struct App {
     group: PathBuf,
@@ -63,7 +69,8 @@ impl App {
 
     /// The app's threads that wait in the kernel, which no freeze can interrupt, and what for.
     fn waiting(&self) -> Vec<String> {
-        let threads = fs::read_to_string(self.group.join("cgroup.procs")).unwrap_or_default();
+        let groups = self.programs.keys().map(|name| self.group_of(name));
+        let threads: String = groups.flat_map(|group| fs::read_to_string(group.join("cgroup.procs"))).collect();
         let of = |process: &str| fs::read_dir(format!("/proc/{process}/task")).into_iter().flatten().flatten();
         let mut found = Vec::new();
         for thread in threads.lines().flat_map(of) {
@@ -74,6 +81,11 @@ impl App {
             }
         }
         found
+    }
+
+    /// The mark before the name keeps it clear of the kernel's own files there.
+    fn group_of(&self, name: &str) -> PathBuf {
+        self.group.join(format!("app-{name}"))
     }
 
     pub fn run(&mut self, name: &str, argv: &[String], env: impl IntoIterator<Item = (String, String)>) -> Result<()> {
@@ -88,10 +100,12 @@ impl App {
         }
         let log: File =
             OpenOptions::new().create(true).append(true).open(Path::new(LOGS).join(format!("{name}.log")))?;
-        let procs = std::ffi::CString::new(self.group.join("cgroup.procs").as_os_str().as_encoded_bytes())?;
+        let group = self.group_of(name);
+        fs::create_dir_all(&group)?;
+        let procs = std::ffi::CString::new(group.join("cgroup.procs").as_os_str().as_encoded_bytes())?;
         let mut command = Command::new(program);
         command.args(args).envs(env).stdin(Stdio::null()).stdout(log.try_clone()?).stderr(log);
-        // SAFETY: only async-signal-safe calls run between fork and exec. The program joins the app's group itself,
+        // SAFETY: only async-signal-safe calls run between fork and exec. The program joins its group itself,
         // before it runs, so nothing of it is ever outside the freezer.
         unsafe {
             command.pre_exec(move || {
@@ -109,23 +123,46 @@ impl App {
         Ok(())
     }
 
-    /// Signals a program, and answers its pid when it was running.
+    /// Signals every process of a program, and answers the pid of its first when that was running.
     pub fn signal(&mut self, name: &str, signal: i32) -> Result<Option<i32>> {
+        let group = self.group_of(name);
         let Some(child) = self.programs.get_mut(name) else { bail!("no program is named {name}") };
         if child.try_wait()?.is_some() {
             return Ok(None);
         }
         let pid = child.id() as i32;
-        // SAFETY: the child has not been waited for, so its pid is still its own.
-        if unsafe { libc::kill(pid, signal) } != 0 {
-            return Err(std::io::Error::last_os_error()).with_context(|| format!("signalling {name}"));
+        if signal == libc::SIGKILL {
+            fs::write(group.join("cgroup.kill"), "1").with_context(|| format!("killing {name}"))?;
+            return Ok(Some(pid));
         }
-        Ok(Some(pid))
+        // One that was started while the others were signalled is found by looking again.
+        let mut reached = BTreeSet::new();
+        loop {
+            let processes = fs::read_to_string(group.join("cgroup.procs"))?;
+            let new: Vec<i32> =
+                processes.lines().flat_map(str::parse).filter(|process| reached.insert(*process)).collect();
+            if new.is_empty() {
+                return Ok(Some(pid));
+            }
+            for process in new {
+                // SAFETY: plain system call. One that has ended since it was listed is no loss.
+                if unsafe { libc::kill(process, signal) } != 0 {
+                    let error = std::io::Error::last_os_error();
+                    if error.raw_os_error() != Some(libc::ESRCH) {
+                        return Err(error).with_context(|| format!("signalling {name}"));
+                    }
+                }
+            }
+        }
     }
 
+    /// Whether nothing of a program runs any more.
     pub fn ended(&mut self, name: &str) -> Result<bool> {
+        let events = self.group_of(name).join("cgroup.events");
         Ok(match self.programs.get_mut(name) {
-            Some(child) => child.try_wait()?.is_some(),
+            Some(child) => {
+                child.try_wait()?.is_some() && fs::read_to_string(events)?.lines().any(|line| line == "populated 0")
+            }
             None => true,
         })
     }
@@ -134,9 +171,54 @@ impl App {
     pub fn programs(&mut self) -> Vec<(String, i32, Option<i32>)> {
         let of = |(name, child): (&String, &mut Child)| {
             let ended = child.try_wait().ok().flatten();
-            let code = ended.map(|status| status.code().unwrap_or_else(|| 128 + status.signal().unwrap_or(0)));
-            (name.clone(), child.id() as i32, code)
+            (name.clone(), child.id() as i32, ended.map(code))
         };
         self.programs.iter_mut().map(of).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn states(app: &App) -> Vec<String> {
+        let processes = fs::read_to_string(app.group_of("many").join("cgroup.procs")).unwrap();
+        let state = |process: &str| {
+            let stat = fs::read_to_string(format!("/proc/{process}/stat")).unwrap();
+            stat.rsplit(") ").next().unwrap()[..1].to_owned()
+        };
+        processes.lines().map(state).collect()
+    }
+
+    fn until(what: &str, mut holds: impl FnMut() -> bool) {
+        let started = Instant::now();
+        while !holds() {
+            assert!(started.elapsed() < Duration::from_secs(5), "{what}");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    #[ignore = "needs root, for a cgroup"]
+    fn a_signal_reaches_every_process_of_a_program() {
+        let mut app = App::new().unwrap();
+        let argv = ["/bin/sh", "-c", "sleep 60 & setsid sleep 60 & wait"].map(str::to_owned);
+        app.run("many", &argv, []).unwrap();
+        until("three processes run", || states(&app) == ["S", "S", "S"]);
+
+        app.signal("many", libc::SIGSTOP).unwrap().unwrap();
+        until("all three are stopped", || states(&app) == ["T", "T", "T"]);
+        app.freeze().unwrap();
+        app.thaw().unwrap();
+        app.signal("many", libc::SIGCONT).unwrap().unwrap();
+        until("all three run on", || states(&app) == ["S", "S", "S"]);
+
+        assert!(!app.ended("many").unwrap());
+        app.signal("many", libc::SIGKILL).unwrap().unwrap();
+        until("nothing of it is left", || app.ended("many").unwrap());
+        assert!(states(&app).is_empty());
+        app.run("many", &argv, []).unwrap();
+        app.signal("many", libc::SIGKILL).unwrap().unwrap();
+        until("nor of the next", || app.ended("many").unwrap());
     }
 }

@@ -1,0 +1,29 @@
+exploring virtax-old from 66e32e7ebc8a54f8 with seed 22
+ok      branch   2  depth  0  25.1 s  at 113 ms cut the power of 1, off 339 ms | run on for 1500 ms
+ok      branch   5  depth  0  34.5 s  at 512 ms cut the power of 2, off 136 ms | run on for 1500 ms
+ok      branch   4  depth  0  46.1 s  at 157 ms cut the power of 3, off 129 ms | at 70 ms cut the power of 2, off 63 ms
+ok      branch   3  depth  0  49.0 s  at 694 ms cut the power of 3, off 109 ms | at 535 ms cut the power of 3, off 113 ms
+ok      branch   1  depth  0  56.6 s  at 442 ms cut the power of 2, off 261 ms | at 51 ms cut the power of 1, off 293 ms
+ok      branch   7  depth  0  29.3 s  at 720 ms cut the power of 1, off 156 ms | run on for 1500 ms
+ok      branch   6  depth  0  38.3 s  at 431 ms cut the power of 1, off 120 ms | at 108 ms cut the power of 1, off 127 ms
+ok      branch  10  depth  0  14.5 s  at 291 ms cut the power of 1, off 194 ms | run on for 1500 ms
+ok      branch   9  depth  0  26.6 s  at 448 ms cut the power of 3, off 155 ms | at 379 ms cut the power of 2, off 176 ms
+ok      branch   8  depth  0  32.2 s  at 703 ms cut the power of 3, off 190 ms | at 448 ms cut the power of 2, off 183 ms
+ok      branch  12  depth  0  24.9 s  at 387 ms cut the power of 2, off 151 ms | run on for 1500 ms
+ok      branch  13  depth  0  26.8 s  run on for 1500 ms | at 470 ms cut the power of 3, off 234 ms
+ok      branch  11  depth  0  34.7 s  at 221 ms cut the power of 3, off 280 ms | at 219 ms cut the power of 1, off 234 ms
+ok      branch  14  depth  0  36.5 s  run on for 1500 ms | at 248 ms cut the power of 1, off 82 ms
+ok      branch  15  depth  0  35.6 s  at 107 ms cut the power of 3, off 139 ms | at 72 ms cut the power of 2, off 320 ms
+ok      branch  16  depth  0  35.4 s  at 662 ms cut the power of 3, off 139 ms | at 382 ms cut the power of 3, off 267 ms
+ok      branch  17  depth  0  28.9 s  at 429 ms cut the power of 2, off 266 ms | at 313 ms cut the power of 2, off 183 ms
+ok      branch  20  depth  0  25.0 s  at 286 ms cut the power of 3, off 149 ms | run on for 1500 ms
+ok      branch  19  depth  0  35.1 s  at 247 ms cut the power of 3, off 182 ms | at 692 ms cut the power of 2, off 197 ms
+BROKEN  branch  18  depth  0  54.8 s  at 552 ms cut the power of 1, off 69 ms | at 291 ms cut the power of 2, off 32 ms
+        nodes follow (member 1): 10.200.0.2 answers, but has not come to a change that was agreed 30 s ago
+ok      branch  22  depth  0  26.3 s  at 702 ms cut the power of 1, off 165 ms | at 330 ms cut the power of 3, off 215 ms
+ok      branch  23  depth  0  17.1 s  run on for 1500 ms | at 463 ms cut the power of 1, off 138 ms
+BROKEN  branch  21  depth  0  42.1 s  run on for 1500 ms | at 398 ms cut the power of 2, off 200 ms
+        nodes follow (member 1): 10.200.0.2 answers, but has not come to a change that was agreed 30 s ago
+ok      branch  24  depth  0  19.8 s  at 113 ms cut the power of 2, off 236 ms | at 453 ms cut the power of 2, off 76 ms
+24 branches, 2 findings, 194 s
+the journal is in runs/virtax-old-1798142212
