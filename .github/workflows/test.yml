@@ -20,6 +20,8 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
+      - run: cargo test --locked --package ramify-agent -- --ignored # as root
+        env: { CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: sudo }
       - run: cargo build --locked --release --target x86_64-unknown-linux-musl
       - run: target/x86_64-unknown-linux-musl/release/ramify --version
   checks:

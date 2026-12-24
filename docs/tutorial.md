@@ -158,7 +158,7 @@ What we learned the hard way:
 
 - **Most first findings are mistakes in the check.** A write whose answer never came may still take effect later. Open the broken cluster, and read, before you believe it.
 - **Make sure the check can fail.** `scripts/checks-can-fail` does that for ours: it takes rows away behind their back.
-- **The programs are started again after a kill or a power cut** by the same command, so a start has to cope with what the last run left behind.
+- **The programs are started again after a kill or a power cut** by the same command, so a start has to cope with what the last run left behind. A kill and a stall reach every process that the command started.
 - **The clock jumps ahead in a fork**, by as much as its group point is old. A system that times out by the wall clock will notice. PostgreSQL dropped both replicas, until we had it find dead connections through TCP.
 - **Late is not stuck.** Our first check gave a replica 25 s to catch up. Some that failed it were moving on well, with a lot to fetch. The second counted only replicas that stood still for 25 s, and even those went on later when the disk was busy. Now it is 60 s. So look on for longer than your check does before you call something stuck.
 - **Look at the servers too.** When the disks are at their limit, everything takes longer, and a check that waits too briefly will blame the wrong one.
