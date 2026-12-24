@@ -54,11 +54,26 @@ impl App {
         let started = Instant::now();
         while !fs::read_to_string(&events)?.lines().any(|line| line == until) {
             if started.elapsed() > Duration::from_secs(5) {
-                bail!("the app did not get to \"{until}\" within 5 s");
+                bail!("the app did not get to \"{until}\" within 5 s: {}", self.waiting().join(", "));
             }
             std::thread::sleep(Duration::from_micros(200));
         }
         Ok(())
+    }
+
+    /// The app's threads that wait in the kernel, which no freeze can interrupt, and what for.
+    fn waiting(&self) -> Vec<String> {
+        let threads = fs::read_to_string(self.group.join("cgroup.procs")).unwrap_or_default();
+        let of = |process: &str| fs::read_dir(format!("/proc/{process}/task")).into_iter().flatten().flatten();
+        let mut found = Vec::new();
+        for thread in threads.lines().flat_map(of) {
+            let read = |what: &str| fs::read_to_string(thread.path().join(what)).unwrap_or_default();
+            // The state follows the name, which is in brackets and may hold anything.
+            if read("stat").rsplit(") ").next().is_some_and(|rest| rest.starts_with('D')) {
+                found.push(format!("{} in {}", read("comm").trim(), read("wchan")));
+            }
+        }
+        found
     }
 
     pub fn run(&mut self, name: &str, argv: &[String], env: impl IntoIterator<Item = (String, String)>) -> Result<()> {

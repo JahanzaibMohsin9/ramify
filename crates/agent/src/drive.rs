@@ -304,6 +304,13 @@ impl Request<'_> {
 /// Answers the kernel's calls for a directory with one file in it, the drive (see linux/fuse.h). One at a time, so that a
 /// flush is over before anything after it begins.
 fn serve(fuse: &File, all: &Mutex<Cache>) -> Result<()> {
+    const PR_SET_IO_FLUSHER: i32 = 57;
+    // When memory is short, the kernel may make whoever asks for some wait until changed pages are written to a drive.
+    // This thread is the drive, and would wait for itself.
+    // SAFETY: the call takes plain numbers.
+    if unsafe { libc::prctl(PR_SET_IO_FLUSHER, 1, 0, 0, 0) } != 0 {
+        return Err(std::io::Error::last_os_error()).context("telling the kernel that this is a drive");
+    }
     let mut buffer = vec![0u8; MOST + 4096];
     loop {
         let length = match (&mut &*fuse).read(&mut buffer) {

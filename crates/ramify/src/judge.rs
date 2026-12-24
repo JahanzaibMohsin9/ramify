@@ -73,7 +73,7 @@ impl fmt::Display for Verdict {
 }
 
 /// Every program that should run and does not. Ramify starts again whatever it ends, so these ended by themselves:
-/// a promise broken that no check has to ask about.
+/// a promise broken that no check has to ask about. Of a load, which is not the system, it says so only with 1, as a check.
 pub async fn ended(scenario: &Scenario, cluster: &Cluster) -> Result<Verdict> {
     let ended = each(&cluster.members, |member| ended_on(scenario, member)).await;
     Ok(Verdict(ended.into_iter().collect::<Result<Vec<_>>>()?.concat()))
@@ -94,7 +94,7 @@ pub async fn ended_on(scenario: &Scenario, member: &Member) -> Result<Vec<Findin
         found.push(Finding {
             check: format!("{} runs", program.name),
             member: member.index,
-            says: Says::Broken,
+            says: if program.load && now.and_then(|now| now.code) != Some(1) { Says::Unsure } else { Says::Broken },
             words: format!("it ended by itself {how}: {log}"),
         });
     }

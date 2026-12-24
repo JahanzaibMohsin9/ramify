@@ -33,7 +33,7 @@ argv = ["/opt/etcdcheck", "load", "{each:{ip}:2379}", "20", "m{index}", "/acknow
 [[programs]]
 name = "defrag"
 load = true
-argv = ["/opt/etcdcheck", "defrag", "{ip}:2379", "300ms"]
+argv = ["/opt/etcdcheck", "defrag", "{ip}:2379", "3s"]
 
 [[checks]]
 name = "members agree"

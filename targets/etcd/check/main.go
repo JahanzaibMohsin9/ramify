@@ -35,11 +35,16 @@ func fail(code int, format string, args ...any) {
 }
 
 func connect(endpoints ...string) *clientv3.Client {
-	client, err := clientv3.New(clientv3.Config{Endpoints: endpoints, DialTimeout: 2 * time.Second})
-	if err != nil {
-		fail(2, "cannot connect to %v: %v", endpoints, err)
+	for started := time.Now(); ; {
+		client, err := clientv3.New(clientv3.Config{Endpoints: endpoints, DialTimeout: 2 * time.Second})
+		if err == nil {
+			return client
+		}
+		// It only gives up when the machine itself stood still for longer than the timeout.
+		if time.Since(started) > 2*patient {
+			fail(2, "cannot connect to %v: %v", endpoints, err)
+		}
 	}
-	return client
 }
 
 func within(limit time.Duration, do func(context.Context) error) error {
