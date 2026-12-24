@@ -151,11 +151,17 @@ Virtax sets the clock of a machine to the host's after a capture and in a fork, 
 
 If the coordinator dies halfway, each agent lets its machine go by itself. If one member cannot be captured, the group point is removed whole. All state is kept in Virtax labels, so there is no database to lose.
 
+## Power cuts that lose what was not flushed
+
+Cutting a virtual machine's power is kinder than cutting a server's: its memory is lost, but its disk keeps every write that the kernel had handed over, flushed or not, and in the order they came. A program that relies on that looks fine there, and loses data on a server. With `drive = "/data"` in a scenario, that directory lies on a drive that behaves as real ones do. Writes stay in its cache until a flush, and a power cut keeps nothing of the cache, its first part, or any of it.
+
+The agent serves the drive to the guest's kernel, which has its own ext4 on it, with its real journal. So what an app finds after a cut is what this kernel leaves on such a drive, and nothing is made up. The cache is part of the machine, so it is captured and forked too: one moment can lose its power in many ways. [How it works, and how we know that it loses nothing that was flushed](docs/drives.md).
+
 ## Run it
 
 New to all of this? [The tutorial](docs/tutorial.md) goes from an empty server to a real bug, opened at the instant it happened, and then to a test of your own system.
 
-You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; the numbers here were measured on 0.1.17, and it is tested on 0.1.19), with `vx` and `virtax-install`.
+You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; the numbers here were measured on 0.1.17, and it is tested on 0.1.20), with `vx` and `virtax-install`.
 
 **Without building anything**, from the [release](https://github.com/JahanzaibMohsin9/ramify/releases/latest). Virtax changes its guest services only while no machine runs, so stop yours first.
 
@@ -171,7 +177,7 @@ The checkers for etcd and PostgreSQL are in it, built. **From the source**, you 
 - [`crane`](https://github.com/google/go-containerregistry), and an image registry that the Virtax hosts reach without a password.
 
 ```bash
-crane registry serve --address 10.0.0.5:5000 --disk ~/registry &   # if you have no registry
+mkdir -p ~/registry && crane registry serve --address 10.0.0.5:5000 --disk ~/registry &   # if you have no registry
 scripts/setup path/to/cluster.toml 10.0.0.5:5000                    # builds, and registers the agent with Virtax
 ```
 
@@ -209,7 +215,7 @@ A scenario is one TOML file: what to run on each member, and commands that exit 
 
 - **It is not a replay.** Two forks of one point drift apart, as two real clusters would. That is why walk-back reports a share with a confidence interval, and never "the" cause.
 - A finding is only as good as the checks. They are commands you write, and ours were wrong more than once before they were right.
-- **On Virtax 0.1.11 to 0.1.19, a point's disk can now and then be older than its memory** ([boxd-sh/virtax#1987](https://github.com/boxd-sh/virtax/issues/1987), fixed for the release after). In a fork that then loses its power, that can look like a lost write. Every finding here is held against a version without the bug, under the same faults, or was seen in clusters that were never forked. Take a new one of your own as a suspicion until you have done the same.
+- **On Virtax 0.1.11 to 0.1.19, a point's disk can now and then be older than its memory** ([boxd-sh/virtax#1987](https://github.com/boxd-sh/virtax/issues/1987), fixed in 0.1.20). In a fork that then loses its power, that can look like a lost write. Every finding here is held against a version without the bug, under the same faults, or was seen in clusters that were never forked. Take a new one of your own as a suspicion until you have done the same.
 - It is for a test network. An agent takes any machine on the cluster's private Virtax network at its word, so do not run forks beside machines you do not trust.
 - The app stands still while it is captured (see the numbers above). Its clocks see that as a pause.
 
@@ -223,6 +229,7 @@ Forking one machine is Virtax's work. Others have captured groups of machines, a
 - [OpenThesis](https://github.com/openthesis/openthesis) is an open-source explorer that branches from snapshots of a machine.
 - [Multiverse](https://github.com/rhedwan/multiverse), another entry of this hackathon, forks whole running clusters on Virtax too, with their connections open. It also looks through snapshots for the first bad one, and for the smallest set of faults that makes a check fail.
 - [blackout](https://github.com/swiftbotlabs/blackout), another entry, freezes a running cluster at one instant and lives through every combination of power cuts from there. It numbers packets to check that the instant is one, as Ramify does, and it tests Virtax's control nodes too. It takes our bug in Virtax through both releases and sees the repair.
+- [LazyFS](https://github.com/dsrhaslab/lazyfs) (2024) loses what databases did not flush, by a file system of its own. Ramify's drive does it a layer below, under the kernel's ext4.
 - [Jepsen](https://jepsen.io) set the standard for testing the promises of distributed systems under faults.
 
 What is new here is doing this with ordinary virtual machines. As far as we know, nobody had done these before 22 December 2026, when Ramify did. blackout, begun two days later, now does the last two as well:

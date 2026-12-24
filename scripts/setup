@@ -3,7 +3,7 @@
 #   scripts/setup path/to/cluster.toml             from a release, with its published image
 #   scripts/setup path/to/cluster.toml REGISTRY    builds Ramify if this is its source, and puts the image there
 # REGISTRY is an image registry that the Virtax hosts reach without a password, such as 10.0.0.5:5000. For a cluster of
-# one server, this starts one on it:  crane registry serve --address 10.0.0.5:5000 --disk ~/registry &
+# one server, this starts one on it:  mkdir -p ~/registry; crane registry serve --address 10.0.0.5:5000 --disk ~/registry &
 #
 # Virtax changes a cluster's guest services only while no machine runs, so stop yours first.
 set -euo pipefail

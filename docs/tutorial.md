@@ -10,7 +10,7 @@ Follow [Install a cluster](https://docs.virtax.dev/setup/install), with the file
 
 ```toml
 [release]
-version = "0.1.19"
+version = "0.1.20"
 ```
 
 You are done when `vx node list` shows your worker as `alive`. Ramify finds the cluster as `vx` does, by `VIRTAX_API` and `VIRTAX_API_KEY`.
@@ -23,7 +23,7 @@ To build it yourself, the machine needs Rust, Go, a C compiler for musl (`musl-t
 
 ```bash
 git clone https://github.com/JahanzaibMohsin9/ramify && cd ramify
-crane registry serve --address 10.0.0.5:5000 --disk ~/registry &    # the address at which the server reaches it
+mkdir -p ~/registry && crane registry serve --address 10.0.0.5:5000 --disk ~/registry &    # the address at which the server reaches it
 scripts/setup path/to/cluster.toml 10.0.0.5:5000
 export PATH=$PWD/target/x86_64-unknown-linux-musl/release:$PATH
 ```

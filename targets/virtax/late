@@ -1,0 +1,38 @@
+#!/bin/bash
+# Is a follower that "nodes follow" found too late only late, or does it never come? Forks the last point of each such
+# future of a run, ends the load, breaks nothing more, and looks on:
+#   targets/virtax/late SCENARIO RUN [SECONDS] [WIDTH]
+set -uo pipefail
+cd "$(dirname "$0")/../.." || exit
+export ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify}
+export scenario=$1 run=$2 seconds=${3:-240} all=10.200.0.1,10.200.0.2,10.200.0.3
+once() { # once BRANCH POINT
+    local cluster began late=0 well=0 says=
+    cluster=$("$ramify" fork "$2" --name late) || return
+    for each in 1 2 3; do
+        "$ramify" exec "$cluster" $each -- sh -c 'pkill -f "ctlcheck [l]oad"; pkill -f "ctlcheck [c]ompact"; true'
+    done
+    began=$SECONDS
+    while [ $((SECONDS - began)) -lt "$seconds" ]; do
+        says=$("$ramify" exec "$cluster" 1 -- /opt/ctlcheck follows "$all" 5 2>&1 | head -1)
+        case "$says" in *"has not come"*) late=$((late + 1)) ;; *"every node came"*) well=$((well + 1)) ;; esac
+        sleep 10
+    done
+    echo "branch $1: behind at $late of $((late + well)) checks in $seconds s, at the end: $says"
+    mkdir -p "$run/late"
+    for each in 1 2 3; do
+        "$ramify" exec "$cluster" $each -- sh -c 'tail -n 60 /var/log/ramify/control.log; cat /proc/net/tcp' >"$run/late/$1-$each.log" 2>&1
+    done
+    "$ramify" rm "$cluster" >/dev/null
+}
+export -f once
+python3 -I - "$run/events.jsonl" <<'P' | xargs -P "${4:-4}" -L 1 bash -c 'once $0 $1'
+import json, sys
+last = {}
+for line in open(sys.argv[1]):
+    event = json.loads(line)
+    if event["event"] == "point":
+        last[event["branch"]] = event["id"]
+    if event["event"] == "branch" and event["outcome"] == "broken" and "has not come" in event.get("words", ""):
+        print(event["branch"], last[event["branch"]])
+P

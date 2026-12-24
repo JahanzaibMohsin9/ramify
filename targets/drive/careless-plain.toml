@@ -1,0 +1,14 @@
+# The same as careless.toml on the machine's own disk. A plain power cut cannot find it out, which is why there is a drive.
+name = "drive-careless-plain"
+image = "mirror.gcr.io/library/ubuntu:26.04"
+members = 1
+memory_mib = 384
+warm_up_ms = 1000
+
+[[programs]]
+name = "writer"
+argv = ["/virtax/services/ramify/bin/ramify-mesh", "drive", "/data", "careless"]
+
+[[checks]]
+name = "the file system is whole"
+argv = ["sh", "-c", "! dmesg | grep -i 'ext4-fs error'"]

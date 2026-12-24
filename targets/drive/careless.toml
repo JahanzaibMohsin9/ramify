@@ -1,4 +1,5 @@
-# The same as drive.toml, but the program promises without flushing: it has to be found out.
+# The control for drive.toml: the program promises as soon as the drive has answered, without a flush. It has to be found
+# out.
 name = "drive-careless"
 image = "mirror.gcr.io/library/ubuntu:26.04"
 members = 1

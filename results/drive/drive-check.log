@@ -1,0 +1,96 @@
+keep 0 in order false: all 58 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 68 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 62 flushed records are there; of the last 2048 unflushed ones, 29 are missing before the newest
+keep 0 in order false: all 76 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 79 flushed records are there; of the last 2048 unflushed ones, 1 are missing before the newest
+keep 1000 in order false: all 72 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 0 in order false: all 114 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 123 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 124 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 0 in order false: all 132 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 1000 in order false: all 140 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 150 flushed records are there; of the last 2048 unflushed ones, 2 are missing before the newest
+keep 500 in order false: all 157 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 163 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10516/262144 blocks
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10514/262144 blocks
+keep 0 in order false: all 177 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 1000 in order false: all 195 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 0 in order false: all 180 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10523/262144 blocks
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10525/262144 blocks
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10539/262144 blocks
+keep 500 in order false: all 228 flushed records are there; of the last 2048 unflushed ones, 11 are missing before the newest
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10581/262144 blocks
+keep 500 in order true: all 60 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 57 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 62 flushed records are there; of the last 2048 unflushed ones, 6 are missing before the newest
+keep 0 in order false: all 66 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 1000 in order false: all 81 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 1000 in order false: all 82 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 113 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 126 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 0 in order false: all 132 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 132 flushed records are there; of the last 2048 unflushed ones, 31 are missing before the newest
+keep 1000 in order false: all 144 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 1000 in order false: all 149 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 187 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10534/262144 blocks
+keep 0 in order false: all 178 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 165 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 192 flushed records are there; of the last 2048 unflushed ones, 31 are missing before the newest
+keep 1000 in order false: all 217 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 16/65536 files (6.3% non-contiguous), 10519/262144 blocks
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10568/262144 blocks
+e2fsck ended with 0: ramify: 16/65536 files (6.3% non-contiguous), 10527/262144 blocks
+e2fsck ended with 0: ramify: 16/65536 files (6.3% non-contiguous), 10540/262144 blocks
+keep 1000 in order false: all 212 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10556/262144 blocks
+keep 1000 in order false: all 68 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 0 in order false: all 63 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 65 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 67 flushed records are there; of the last 2048 unflushed ones, 17 are missing before the newest
+keep 500 in order false: all 75 flushed records are there; of the last 2048 unflushed ones, 4 are missing before the newest
+keep 0 in order false: all 80 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 1000 in order false: all 126 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 124 flushed records are there; of the last 2048 unflushed ones, 2 are missing before the newest
+keep 500 in order true: all 132 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 141 flushed records are there; of the last 2048 unflushed ones, 30 are missing before the newest
+keep 0 in order false: all 150 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 0 in order false: all 135 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 159 flushed records are there; of the last 2048 unflushed ones, 29 are missing before the newest
+keep 1000 in order false: all 166 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 16/65536 files (6.3% non-contiguous), 10505/262144 blocks
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10509/262144 blocks
+keep 500 in order true: all 190 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 16/65536 files (6.3% non-contiguous), 10535/262144 blocks
+keep 0 in order false: all 184 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 200 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 0 in order false: all 210 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10532/262144 blocks
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10544/262144 blocks
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10560/262144 blocks
+keep 1000 in order false: all 59 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 0 in order false: all 63 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 65 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 73 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 1000 in order false: all 72 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 75 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 0 in order false: all 132 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 1000 in order false: all 135 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 139 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 146 flushed records are there; of the last 2048 unflushed ones, 5 are missing before the newest
+keep 1000 in order false: all 144 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order true: all 146 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 0 in order false: all 177 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 16/65536 files (6.3% non-contiguous), 10524/262144 blocks
+keep 1000 in order false: all 174 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 500 in order false: all 191 flushed records are there; of the last 2048 unflushed ones, 8 are missing before the newest
+keep 500 in order true: all 185 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 16/65536 files (6.3% non-contiguous), 10524/262144 blocks
+e2fsck ended with 0: ramify: 16/65536 files (6.3% non-contiguous), 10540/262144 blocks
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10531/262144 blocks
+keep 500 in order true: all 221 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+keep 1000 in order false: all 218 flushed records are there; of the last 2048 unflushed ones, 0 are missing before the newest
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10572/262144 blocks
+e2fsck ended with 0: ramify: 15/65536 files (6.7% non-contiguous), 10575/262144 blocks

@@ -1,0 +1,341 @@
+exploring etcd-no-fsync-plain from b59ee4c3d42e59bd with seed 5
+BROKEN  branch   4  depth  0  19.1 s  at 395 ms cut the power of 2, off 29 ms | at 119 ms cut the power of 1, off 74 ms | at 56 ms cut the power of 3, off 68 ms
+        etcd runs (member 2): it ended by itself with 2: 0x1455e4fdae0, 0x125e)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x1455e48af00, 0x1455e4a5a00)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x1455e48af00, 0x1455e4a5a00)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x1455e48af00, 0x1455e4a5a00)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x1455e4d4e40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch   3  depth  0  19.2 s  at 422 ms cut the power of 2, off 137 ms | at 746 ms cut the power of 3, off 74 ms | at 340 ms cut the power of 1, off 172 ms
+        etcd runs (member 2): it ended by itself with 2: c2ba40, 0x1261)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x386a1abb8f00, 0x386a1af70000)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x386a1abb8f00, 0x386a1af70000)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x386a1abb8f00, 0x386a1af70000)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x386a1abfcea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch   2  depth  0  19.2 s  run on for 1500 ms | at 697 ms cut the power of 2, off 87 ms | at 641 ms cut the power of 3, off 84 ms
+        etcd runs (member 2): it ended by itself with 2: fe5a40, 0x14a6)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x15a832f78f00, 0x15a832dd21a0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x15a832f78f00, 0x15a832dd21a0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x15a832f78f00, 0x15a832dd21a0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x15a832fbae40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch   1  depth  0  19.2 s  at 620 ms cut the power of 2, off 24 ms | at 303 ms cut the power of 1, off 230 ms | at 529 ms cut the power of 2, off 234 ms
+        etcd runs (member 2): it ended by itself with 2: da9cc0, 0x12fb)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x1ff3e4d36f00, 0x1ff3e4d51380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x1ff3e4d36f00, 0x1ff3e4d51380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x1ff3e4d36f00, 0x1ff3e4d51380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x1ff3e4d80e40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch   8  depth  0  19.7 s  at 665 ms cut the power of 2, off 72 ms | at 721 ms cut the power of 1, off 188 ms | at 272 ms cut the power of 3, off 155 ms
+        etcd runs (member 2): it ended by itself with 2: 8cf860, 0x1345)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x25d08985af00, 0x25d089873860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x25d08985af00, 0x25d089873860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x25d08985af00, 0x25d089873860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x25d0898a2ea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch   7  depth  0  19.7 s  at 340 ms cut the power of 2, off 182 ms | at 731 ms cut the power of 3, off 114 ms | at 22 ms cut the power of 2, off 54 ms
+        etcd runs (member 2): it ended by itself with 2: b3b720, 0x123b)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x18c4d6ac8f00, 0x18c4d6ae3860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x18c4d6ac8f00, 0x18c4d6ae3860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x18c4d6ac8f00, 0x18c4d6ae3860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x18c4d6b12ea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch   5  depth  0  21.3 s  at 719 ms cut the power of 1, off 95 ms | at 646 ms cut the power of 1, off 164 ms | at 357 ms cut the power of 2, off 177 ms
+        etcd runs (member 1): it ended by itself with 2: 0x193f240b9a0, 0x12f0)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x193f2398f00, 0x193f255e000)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x193f2398f00, 0x193f255e000)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x193f2398f00, 0x193f255e000)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x193f23e2ea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch   9  depth  0  10.6 s  run on for 1500 ms | at 729 ms cut the power of 2, off 33 ms | run on for 1500 ms
+        etcd runs (member 2): it ended by itself with 2: 37d7c0, 0x1779)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x1a738830af00, 0x1a73883252b0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x1a738830af00, 0x1a73883252b0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x1a738830af00, 0x1a73883252b0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x1a7388354e40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch   6  depth  0  32.7 s  run on for 1500 ms | at 60 ms cut the power of 3, off 119 ms | at 660 ms cut the power of 3, off 141 ms
+        members agree (member 1): the members never settled: 10.200.0.3:2379: context deadline exceeded
+BROKEN  branch  11  depth  0  13.1 s  at 530 ms cut the power of 2, off 147 ms | at 586 ms cut the power of 3, off 69 ms | at 485 ms cut the power of 3, off 90 ms
+        etcd runs (member 2): it ended by itself with 2: be5900, 0x12fc)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x16c930b7af00, 0x16c930b8d6c0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x16c930b7af00, 0x16c930b8d6c0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x16c930b7af00, 0x16c930b8d6c0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x16c930bbcea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  12  depth  0  14.5 s  at 415 ms cut the power of 1, off 256 ms | at 551 ms cut the power of 3, off 27 ms | at 153 ms cut the power of 1, off 147 ms
+        etcd runs (member 1): it ended by itself with 2: 579a40, 0x14e9)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x214c82506f00, 0x214c8257ec30)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x214c82506f00, 0x214c8257ec30)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x214c82506f00, 0x214c8257ec30)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x214c8254ee40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  13  depth  0  17.0 s  at 659 ms cut the power of 2, off 164 ms | at 156 ms cut the power of 2, off 38 ms | run on for 1500 ms
+        etcd runs (member 2): it ended by itself with 2: 8339a0, 0x13f0)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x2862357c0f00, 0x2862357db380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x2862357c0f00, 0x2862357db380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x2862357c0f00, 0x2862357db380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x28623580ae40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  14  depth  0  16.2 s  at 732 ms cut the power of 1, off 152 ms | at 25 ms cut the power of 1, off 168 ms | run on for 1500 ms
+        etcd runs (member 1): it ended by itself with 2: e5bc20, 0x135c)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x15a461deef00, 0x15a461e01d40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x15a461deef00, 0x15a461e01d40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x15a461deef00, 0x15a461e01d40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x15a461e30e40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  10  depth  0  34.8 s  at 284 ms cut the power of 1, off 233 ms | at 316 ms cut the power of 3, off 255 ms | at 460 ms cut the power of 3, off 161 ms
+        members agree (member 1): the members never settled: 10.200.0.3:2379: context deadline exceeded
+BROKEN  branch  15  depth  0  24.3 s  at 480 ms cut the power of 1, off 107 ms | at 168 ms cut the power of 1, off 279 ms | at 579 ms cut the power of 3, off 36 ms
+        etcd runs (member 1): it ended by itself with 2: 3c9860, 0x1644)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x1bcbd9356f00, 0x1bcbd92f5ba0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x1bcbd9356f00, 0x1bcbd92f5ba0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x1bcbd9356f00, 0x1bcbd92f5ba0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x1bcbd93a0e40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  16  depth  0  18.9 s  run on for 1500 ms | at 222 ms cut the power of 1, off 261 ms | at 183 ms cut the power of 2, off 225 ms
+        etcd runs (member 1): it ended by itself with 2: 5e39a0, 0x1839)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x2a8fc9578f00, 0x2a8fc958b2b0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x2a8fc9578f00, 0x2a8fc958b2b0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x2a8fc9578f00, 0x2a8fc958b2b0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x2a8fc95bae40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  18  depth  0  20.3 s  run on for 1500 ms | at 177 ms cut the power of 2, off 167 ms | at 183 ms cut the power of 3, off 209 ms
+        etcd runs (member 2): it ended by itself with 2: ecdb80, 0x1642)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x308632e5af00, 0x308632cc8820)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x308632e5af00, 0x308632cc8820)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x308632e5af00, 0x308632cc8820)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x308632ea2ea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+ok      branch  19  depth  0  14.8 s  run on for 1500 ms | run on for 1500 ms | at 547 ms cut the power of 3, off 33 ms
+unsure  branch  17  depth  0  33.6 s  at 83 ms cut the power of 3, off 73 ms | run on for 1500 ms | at 196 ms cut the power of 1, off 65 ms
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded
+ok      branch  20  depth  0  15.0 s  at 514 ms cut the power of 2, off 108 ms | at 260 ms cut the power of 3, off 270 ms | run on for 1500 ms
+BROKEN  branch  21  depth  0  13.0 s  at 445 ms cut the power of 1, off 47 ms | at 223 ms cut the power of 2, off 32 ms | at 225 ms cut the power of 3, off 100 ms
+        etcd runs (member 1): it ended by itself with 2: c439a0, 0x12ef)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x1bf31cbd0f00, 0x1bf31d09c0d0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x1bf31cbd0f00, 0x1bf31d09c0d0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x1bf31cbd0f00, 0x1bf31d09c0d0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x1bf31cc1ae40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  23  depth  0  27.3 s  at 124 ms cut the power of 2, off 338 ms | at 347 ms cut the power of 2, off 210 ms | at 714 ms cut the power of 1, off 93 ms
+        etcd runs (member 2): it ended by itself with 2: 0xf2d8b00fae0, 0x1233)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0xf2d8af9cf00, 0xf2d8b3568f0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0xf2d8af9cf00, 0xf2d8b3568f0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0xf2d8af9cf00, 0xf2d8b3568f0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0xf2d8afe6ea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  24  depth  3  27.3 s  at 564 ms cut the power of 3, off 46 ms | at 317 ms cut the power of 3, off 267 ms | at 549 ms cut the power of 2, off 147 ms
+        etcd runs (member 3): it ended by itself with 2: dcf9a0, 0x2b21)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x13622ad5cf00, 0x13622ad77110)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x13622ad5cf00, 0x13622ad77110)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x13622ad5cf00, 0x13622ad77110)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x13622ada6e40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  22  depth  3  34.2 s  run on for 1500 ms | at 168 ms cut the power of 2, off 204 ms | at 487 ms cut the power of 2, off 195 ms
+        members agree (member 1): the members never settled: 10.200.0.2:2379: context deadline exceeded
+BROKEN  branch  25  depth  3  29.2 s  at 285 ms cut the power of 3, off 167 ms | at 640 ms cut the power of 3, off 214 ms | at 749 ms cut the power of 1, off 101 ms
+        etcd runs (member 3): it ended by itself with 2: ommitTo(0xcc50d7da40, 0x2b4a)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0xcc50d0cf00, 0xcc50d27110)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0xcc50d0cf00, 0xcc50d27110)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0xcc50d0cf00, 0xcc50d27110)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0xcc50d56ea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+ok      branch  27  depth  3  22.1 s  at 484 ms cut the power of 1, off 203 ms | at 631 ms cut the power of 2, off 79 ms | run on for 1500 ms
+ok      branch  29  depth  3  21.6 s  run on for 1500 ms | at 384 ms cut the power of 1, off 208 ms | run on for 1500 ms
+unsure  branch  26  depth  3  33.5 s  run on for 1500 ms | at 93 ms cut the power of 1, off 244 ms | at 221 ms cut the power of 3, off 229 ms
+        members agree (member 1): the members never settled: 10.200.0.3:2379: context deadline exceeded
+BROKEN  branch  30  depth  6  18.3 s  at 258 ms cut the power of 3, off 294 ms | at 658 ms cut the power of 3, off 21 ms | at 613 ms cut the power of 1, off 128 ms
+        etcd runs (member 3): it ended by itself with 2: c6f900, 0x2492)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x32178cb92f00, 0x32178cc17d40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x32178cb92f00, 0x32178cc17d40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x32178cb92f00, 0x32178cc17d40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x32178cc46ea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+ok      branch  31  depth  6  12.1 s  run on for 1500 ms | run on for 1500 ms | at 702 ms cut the power of 2, off 144 ms
+unsure  branch  28  depth  3  34.3 s  at 689 ms cut the power of 3, off 132 ms | at 204 ms cut the power of 1, off 94 ms | at 92 ms cut the power of 1, off 347 ms
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded
+ok      branch  32  depth  6  27.2 s  at 23 ms cut the power of 1, off 294 ms | at 428 ms cut the power of 3, off 191 ms | run on for 1500 ms
+BROKEN  branch  33  depth  6  20.4 s  at 568 ms cut the power of 3, off 30 ms | at 600 ms cut the power of 2, off 179 ms | at 733 ms cut the power of 3, off 181 ms
+        etcd runs (member 3): it ended by itself with 2: bcd860, 0x3bc3)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x289c31b58f00, 0x289c31b732b0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x289c31b58f00, 0x289c31b732b0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x289c31b58f00, 0x289c31b732b0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x289c31ba2ea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  34  depth  9  20.4 s  at 742 ms cut the power of 1, off 115 ms | at 379 ms cut the power of 2, off 210 ms | run on for 1500 ms
+        etcd runs (member 2): it ended by itself with 2: 9f3ae0, 0x45ad)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x2e3bd4980f00, 0x2e3bd499bd40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x2e3bd4980f00, 0x2e3bd499bd40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x2e3bd4980f00, 0x2e3bd499bd40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x2e3bd49cae40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  37  depth  6  17.5 s  at 1 ms cut the power of 3, off 243 ms | at 384 ms cut the power of 2, off 106 ms | at 383 ms cut the power of 1, off 240 ms
+        etcd runs (member 3): it ended by itself with 2: 427720, 0x2479)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x3ce1323b2f00, 0x3ce13242c000)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x3ce1323b2f00, 0x3ce13242c000)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x3ce1323b2f00, 0x3ce13242c000)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x3ce1323fce40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  35  depth  9  40.3 s  at 48 ms cut the power of 1, off 288 ms | at 661 ms cut the power of 3, off 174 ms | at 680 ms cut the power of 1, off 155 ms
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded
+unsure  branch  36  depth  0  29.2 s  run on for 1500 ms | at 144 ms cut the power of 1, off 167 ms | at 600 ms cut the power of 1, off 98 ms
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded
+BROKEN  branch  40  depth  0  16.8 s  at 614 ms cut the power of 3, off 120 ms | at 89 ms cut the power of 2, off 255 ms | at 504 ms cut the power of 2, off 103 ms
+        etcd runs (member 2): it ended by itself with 2: 877b80, 0x15ac)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x35b585804f00, 0x35b58587cdd0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x35b585804f00, 0x35b58587cdd0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x35b585804f00, 0x35b58587cdd0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x35b58584ce40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  38  depth  9  37.4 s  at 367 ms cut the power of 3, off 244 ms | at 380 ms cut the power of 3, off 92 ms | at 192 ms cut the power of 3, off 230 ms
+        members agree (member 1): the members never settled: 10.200.0.3:2379: context deadline exceeded
+unsure  branch  39  depth  9  29.2 s  run on for 1500 ms | at 385 ms cut the power of 2, off 159 ms | at 118 ms cut the power of 3, off 173 ms
+        members agree (member 1): the members never settled: 10.200.0.3:2379: context deadline exceeded
+40 branches, 24 findings, 248 s
+the journal is in runs/etcd-no-fsync-plain-1798136631

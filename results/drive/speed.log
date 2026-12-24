@@ -1,0 +1,6 @@
+/root: 500 flushed writes of 4 KiB: 0.27359 s, 7.5 MB/s; 200 MiB and one flush: 1.28702 s, 163 MB/s
+/data: 500 flushed writes of 4 KiB: 0.507924 s, 4.0 MB/s; 200 MiB and one flush: 1.08863 s, 193 MB/s
+/root: 500 flushed writes of 4 KiB: 0.163106 s, 13 MB/s; 200 MiB and one flush: 0.187631 s, 1.1 GB/s
+/data: 500 flushed writes of 4 KiB: 0.48236 s, 4.2 MB/s; 200 MiB and one flush: 0.642515 s, 327 MB/s
+/root: 500 flushed writes of 4 KiB: 0.218093 s, 9.4 MB/s; 200 MiB and one flush: 8.03181 s, 26 MB/s
+/data: 500 flushed writes of 4 KiB: 0.246621 s, 8.3 MB/s; 200 MiB and one flush: 0.752755 s, 279 MB/s

@@ -1,0 +1,43 @@
+exploring drive-careless-plain from 35a439fd8cc1824e with seed 3
+ok      branch   7  depth  0  21.4 s  at 93 ms cut the power of 1, off 229 ms | at 79 ms cut the power of 1, off 97 ms | run on for 1500 ms
+ok      branch   1  depth  0  21.4 s  at 504 ms cut the power of 1, off 216 ms | run on for 1500 ms | at 520 ms cut the power of 1, off 115 ms
+ok      branch   8  depth  0  21.5 s  at 408 ms cut the power of 1, off 220 ms | run on for 1500 ms | at 736 ms cut the power of 1, off 165 ms
+ok      branch   4  depth  0  21.5 s  run on for 1500 ms | run on for 1500 ms | at 194 ms cut the power of 1, off 240 ms
+ok      branch   6  depth  0  21.5 s  at 473 ms cut the power of 1, off 153 ms | at 109 ms cut the power of 1, off 44 ms | run on for 1500 ms
+ok      branch   5  depth  0  21.5 s  run on for 1500 ms | run on for 1500 ms | at 538 ms cut the power of 1, off 193 ms
+ok      branch   3  depth  0  21.5 s  run on for 1500 ms | at 468 ms cut the power of 1, off 118 ms | at 155 ms cut the power of 1, off 150 ms
+ok      branch   2  depth  0  32.8 s  at 256 ms cut the power of 1, off 241 ms | at 201 ms cut the power of 1, off 312 ms | at 433 ms cut the power of 1, off 202 ms
+ok      branch  11  depth  3  14.8 s  at 225 ms cut the power of 1, off 270 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  12  depth  3  26.7 s  at 447 ms cut the power of 1, off 99 ms | run on for 1500 ms | at 191 ms cut the power of 1, off 140 ms
+ok      branch  14  depth  3  37.2 s  at 482 ms cut the power of 1, off 25 ms | at 429 ms cut the power of 1, off 231 ms | at 179 ms cut the power of 1, off 229 ms
+ok      branch  15  depth  3  40.7 s  at 192 ms cut the power of 1, off 216 ms | at 579 ms cut the power of 1, off 23 ms | at 470 ms cut the power of 1, off 95 ms
+ok      branch  13  depth  3  40.7 s  at 121 ms cut the power of 1, off 188 ms | at 580 ms cut the power of 1, off 87 ms | at 504 ms cut the power of 1, off 115 ms
+ok      branch  10  depth  3  40.8 s  at 182 ms cut the power of 1, off 216 ms | at 226 ms cut the power of 1, off 289 ms | at 268 ms cut the power of 1, off 45 ms
+ok      branch   9  depth  3  40.8 s  at 21 ms cut the power of 1, off 213 ms | at 534 ms cut the power of 1, off 169 ms | at 525 ms cut the power of 1, off 203 ms
+ok      branch  16  depth  3  27.4 s  run on for 1500 ms | at 52 ms cut the power of 1, off 338 ms | at 655 ms cut the power of 1, off 177 ms
+ok      branch  17  depth  3  33.7 s  at 75 ms cut the power of 1, off 228 ms | at 334 ms cut the power of 1, off 212 ms | at 519 ms cut the power of 1, off 205 ms
+ok      branch  18  depth  3  22.7 s  at 403 ms cut the power of 1, off 174 ms | run on for 1500 ms | at 24 ms cut the power of 1, off 255 ms
+ok      branch  22  depth  6  21.1 s  at 744 ms cut the power of 1, off 26 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  21  depth  6  21.2 s  run on for 1500 ms | at 250 ms cut the power of 1, off 59 ms | run on for 1500 ms
+ok      branch  24  depth  3  37.1 s  at 407 ms cut the power of 1, off 139 ms | run on for 1500 ms | at 623 ms cut the power of 1, off 96 ms
+ok      branch  19  depth  3  39.3 s  at 74 ms cut the power of 1, off 202 ms | at 5 ms cut the power of 1, off 335 ms | at 108 ms cut the power of 1, off 147 ms
+ok      branch  20  depth  6  37.4 s  run on for 1500 ms | at 404 ms cut the power of 1, off 190 ms | at 278 ms cut the power of 1, off 275 ms
+ok      branch  25  depth  6  28.7 s  at 264 ms cut the power of 1, off 229 ms | run on for 1500 ms | at 435 ms cut the power of 1, off 263 ms
+ok      branch  23  depth  6  38.6 s  at 552 ms cut the power of 1, off 88 ms | at 613 ms cut the power of 1, off 219 ms | at 374 ms cut the power of 1, off 171 ms
+ok      branch  26  depth  6  38.2 s  at 629 ms cut the power of 1, off 110 ms | at 252 ms cut the power of 1, off 64 ms | at 593 ms cut the power of 1, off 88 ms
+ok      branch  28  depth  6  47.6 s  at 484 ms cut the power of 1, off 249 ms | at 114 ms cut the power of 1, off 132 ms | at 421 ms cut the power of 1, off 174 ms
+ok      branch  27  depth  6  47.9 s  at 587 ms cut the power of 1, off 26 ms | at 742 ms cut the power of 1, off 131 ms | at 284 ms cut the power of 1, off 60 ms
+ok      branch  32  depth  6  30.6 s  at 211 ms cut the power of 1, off 216 ms | at 418 ms cut the power of 1, off 146 ms | run on for 1500 ms
+ok      branch  31  depth  6  31.7 s  at 497 ms cut the power of 1, off 53 ms | run on for 1500 ms | at 293 ms cut the power of 1, off 137 ms
+ok      branch  30  depth  6  31.7 s  run on for 1500 ms | at 11 ms cut the power of 1, off 268 ms | at 208 ms cut the power of 1, off 199 ms
+ok      branch  29  depth  9  31.7 s  at 548 ms cut the power of 1, off 109 ms | at 172 ms cut the power of 1, off 47 ms | run on for 1500 ms
+ok      branch  33  depth  6  43.8 s  at 295 ms cut the power of 1, off 70 ms | at 693 ms cut the power of 1, off 146 ms | at 482 ms cut the power of 1, off 220 ms
+ok      branch  34  depth  6  45.2 s  at 546 ms cut the power of 1, off 185 ms | at 358 ms cut the power of 1, off 78 ms | at 560 ms cut the power of 1, off 113 ms
+ok      branch  39  depth  9  38.6 s  run on for 1500 ms | at 521 ms cut the power of 1, off 28 ms | at 326 ms cut the power of 1, off 170 ms
+ok      branch  37  depth  9  40.8 s  at 581 ms cut the power of 1, off 179 ms | run on for 1500 ms | at 613 ms cut the power of 1, off 117 ms
+ok      branch  40  depth  9  41.8 s  at 400 ms cut the power of 1, off 62 ms | at 347 ms cut the power of 1, off 241 ms | run on for 1500 ms
+ok      branch  35  depth  6  41.9 s  at 419 ms cut the power of 1, off 114 ms | at 449 ms cut the power of 1, off 255 ms | at 310 ms cut the power of 1, off 267 ms
+ok      branch  38  depth  9  41.8 s  at 407 ms cut the power of 1, off 72 ms | run on for 1500 ms | at 494 ms cut the power of 1, off 75 ms
+ok      branch  36  depth  6  41.9 s  at 721 ms cut the power of 1, off 134 ms | at 624 ms cut the power of 1, off 176 ms | at 655 ms cut the power of 1, off 175 ms
+40 branches, 0 findings, 177 s
+the journal is in runs/drive-careless-plain-1798138726

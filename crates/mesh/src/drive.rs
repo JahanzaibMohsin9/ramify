@@ -3,7 +3,9 @@
 //!
 //! `ramify-mesh drive PATH` looks at what the last life of this machine left at PATH, says so, and then goes on writing
 //! until it is killed or the power goes. It ends with 1 when a promise was broken. What was promised is noted on the
-//! machine's own disk, which loses nothing that was flushed. `careless` after PATH promises without flushing: the control.
+//! machine's own disk, which loses nothing that was flushed. `careless` after PATH writes past the
+//! kernel's memory, and promises as soon as the drive has answered, without a flush: the control. On a disk that keeps
+//! all it is given, that goes well.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{Error, Result};
@@ -12,7 +14,7 @@ use std::path::Path;
 use std::time::Duration;
 
 const BLOCK: usize = 4096;
-/// How many blocks the file has that is written round and round, and never flushed.
+/// How many blocks each file has. One is written round and round, and never flushed.
 const ROUND: u64 = 2048;
 const NOTED: &str = "/ramify-drive";
 const O_DIRECT: i32 = 0o40000;
@@ -80,6 +82,7 @@ fn look(at: &Path) -> Result<String> {
 }
 
 pub fn run(at: &Path, careless: bool) -> Result<()> {
+    fs::create_dir_all(at)?;
     match look(at) {
         Ok(says) => println!("{says}"),
         Err(error) => {
@@ -90,13 +93,16 @@ pub fn run(at: &Path, careless: bool) -> Result<()> {
     let open = |name: &str, flags: i32| {
         OpenOptions::new().read(true).write(true).create(true).truncate(false).custom_flags(flags).open(at.join(name))
     };
-    let (log, round) = (open("log", 0)?, open("round", O_DIRECT)?);
-    if round.metadata()?.len() == 0 {
-        let whole = open("round", 0)?;
-        whole.write_all_at(&vec![0; ROUND as usize * BLOCK], 0)?;
-        whole.sync_all()?;
-        File::open(at)?.sync_all()?;
+    // Files of their full size, so that a later write changes nothing but its block.
+    for name in ["log", "round"] {
+        let whole = open(name, 0)?;
+        if whole.metadata()?.len() == 0 {
+            whole.write_all_at(&vec![0; ROUND as usize * BLOCK], 0)?;
+            whole.sync_all()?;
+            File::open(at)?.sync_all()?;
+        }
     }
+    let (log, round) = (open("log", if careless { O_DIRECT } else { 0 })?, open("round", O_DIRECT)?);
     let reader = File::open(at.join("round"))?;
     let newest = (0..ROUND).map(|index| number(&reader, index, "round")).collect::<Result<Vec<_>>>()?;
     let mut next = newest.into_iter().max().unwrap_or(0) + 1;

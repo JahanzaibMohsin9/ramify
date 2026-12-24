@@ -1,0 +1,263 @@
+exploring etcd-no-fsync from 58bfcd04c15ca80f with seed 5
+BROKEN  branch   3  depth  0  19.1 s  at 709 ms cut the power of 1, off 130 ms, its drive keeping 28% of its cache, any of it | at 326 ms cut the power of 2, off 186 ms, its drive keeping only what was flushed | at 76 ms cut the power of 1, off 175 ms, its drive keeping only what was flushed
+        etcd runs (member 1): it ended by itself with 2: 9a7ae0, 0x147c)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x3b185d932f00, 0x3b185d94d860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x3b185d932f00, 0x3b185d94d860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x3b185d932f00, 0x3b185d94d860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x3b185d97cea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch   4  depth  0  19.1 s  at 60 ms cut the power of 3, off 119 ms, its drive keeping 75% of its cache, any of it | at 715 ms cut the power of 2, off 66 ms, its drive keeping 42% of its cache, any of it | at 412 ms cut the power of 2, off 255 ms, its drive keeping 32% of its cache, any of it
+        etcd runs (member 3): it ended by itself with 2: 1a19a0, 0x132b)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x2aa8b012cf00, 0x2aa8b0147380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x2aa8b012cf00, 0x2aa8b0147380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x2aa8b012cf00, 0x2aa8b0147380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x2aa8b0176e40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch   5  depth  0  10.7 s  at 704 ms cut the power of 1, off 178 ms, its drive keeping 76% of its cache, any of it | run on for 1500 ms | at 273 ms cut the power of 3, off 76 ms, its drive keeping only what was flushed
+        etcd runs (member 1): it ended by itself with 2: d4ba40, 0x152c)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x2fbe65cd6f00, 0x2fbe65d50d00)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x2fbe65cd6f00, 0x2fbe65d50d00)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x2fbe65cd6f00, 0x2fbe65d50d00)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x2fbe65d20ea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch   7  depth  0  10.7 s  at 230 ms cut the power of 1, off 101 ms, its drive keeping only what was flushed | at 485 ms cut the power of 3, off 90 ms, its drive keeping the first 48% of its cache | at 728 ms cut the power of 1, off 135 ms, its drive keeping the first 96% of its cache
+        etcd runs (member 1): it ended by itself with 2: bcda40, 0x1373)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x22f7beb5af00, 0x22f7beb756c0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x22f7beb5af00, 0x22f7beb756c0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x22f7beb5af00, 0x22f7beb756c0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x22f7beba4e40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch   1  depth  0  40.5 s  at 620 ms cut the power of 2, off 24 ms, its drive keeping the first 32% of its cache | at 484 ms cut the power of 1, off 160 ms, its drive keeping the first 53% of its cache | at 697 ms cut the power of 2, off 87 ms, its drive keeping 80% of its cache, any of it
+        members agree (member 1): the members never settled: 10.200.0.2:2379: context deadline exceeded
+unsure  branch   2  depth  0  41.1 s  at 246 ms cut the power of 2, off 159 ms, its drive keeping 96% of its cache, any of it | at 594 ms cut the power of 3, off 89 ms, its drive keeping 29% of its cache, any of it | at 729 ms cut the power of 3, off 110 ms, its drive keeping 89% of its cache, any of it
+        members agree (member 1): the members never settled: 10.200.0.3:2379: context deadline exceeded
+ok      branch   8  depth  0  11.8 s  run on for 1500 ms | at 91 ms cut the power of 2, off 138 ms, its drive keeping only what was flushed | run on for 1500 ms
+unsure  branch   6  depth  0  35.2 s  at 729 ms cut the power of 2, off 33 ms, its drive keeping only what was flushed | at 556 ms cut the power of 3, off 128 ms, its drive keeping 75% of its cache, any of it | at 256 ms cut the power of 2, off 202 ms, its drive keeping the first 20% of its cache
+        members agree (member 1): the members never settled: 10.200.0.2:2379: context deadline exceeded
+BROKEN  branch  10  depth  0  22.7 s  at 475 ms cut the power of 2, off 38 ms, its drive keeping 45% of its cache, any of it | at 695 ms cut the power of 1, off 116 ms, its drive keeping only what was flushed | at 488 ms cut the power of 3, off 131 ms, its drive keeping the first 84% of its cache
+        etcd runs (member 1): it ended by itself with 2: 0x8675dea7860, 0x1a10)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x8675de32f00, 0x8675dde1ad0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x8675de32f00, 0x8675dde1ad0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x8675de32f00, 0x8675dde1ad0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x8675de7ce40)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  11  depth  3  20.0 s  at 203 ms cut the power of 1, off 240 ms, its drive keeping the first 39% of its cache | at 177 ms cut the power of 2, off 167 ms, its drive keeping the first 87% of its cache | at 647 ms cut the power of 1, off 38 ms, its drive keeping the first 45% of its cache
+        etcd runs (member 1): it ended by itself with 2: c67540, 0x204a)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x2e4664bfaf00, 0x2e46656f55f0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x2e4664bfaf00, 0x2e46656f55f0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x2e4664bfaf00, 0x2e46656f55f0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x2e4664f42c00)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+BROKEN  branch  12  depth  0  18.2 s  at 595 ms cut the power of 3, off 162 ms, its drive keeping only what was flushed | at 142 ms cut the power of 3, off 87 ms, its drive keeping 15% of its cache, any of it | run on for 1500 ms
+        etcd runs (member 3): it ended by itself with 2: 1379a0, 0x14c8)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x3e06fa0c6f00, 0x3e06fa0e1380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x3e06fa0c6f00, 0x3e06fa0e1380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x3e06fa0c6f00, 0x3e06fa0e1380)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x3e06fa110ea0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch   9  depth  0  32.5 s  at 13 ms cut the power of 2, off 216 ms, its drive keeping only what was flushed | at 229 ms cut the power of 2, off 148 ms, its drive keeping only what was flushed | at 738 ms cut the power of 1, off 136 ms, its drive keeping the first 19% of its cache
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded
+BROKEN  branch  13  depth  3  15.2 s  at 223 ms cut the power of 2, off 32 ms, its drive keeping 91% of its cache, any of it | at 494 ms cut the power of 3, off 208 ms, its drive keeping 34% of its cache, any of it | at 487 ms cut the power of 2, off 195 ms, its drive keeping the first 64% of its cache
+        etcd runs (member 2): it ended by itself with 2: 87b860, 0x204c)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x2db2cc806f00, 0x2db2cc7b5d40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x2db2cc806f00, 0x2db2cc7b5d40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x2db2cc806f00, 0x2db2cc7b5d40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x2db2cc925560)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+ok      branch  14  depth  3  13.5 s  at 613 ms cut the power of 3, off 136 ms, its drive keeping only what was flushed | run on for 1500 ms | run on for 1500 ms
+BROKEN  branch  16  depth  3  19.1 s  at 750 ms cut the power of 1, off 181 ms, its drive keeping only what was flushed | at 422 ms cut the power of 3, off 267 ms, its drive keeping 36% of its cache, any of it | at 221 ms cut the power of 3, off 229 ms, its drive keeping 40% of its cache, any of it
+        etcd runs (member 1): it ended by itself with 2: 9b39a0, 0x20f3)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x3116bd93ef00, 0x3116bd8edc70)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x3116bd93ef00, 0x3116bd8edc70)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x3116bd93ef00, 0x3116bd8edc70)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x3116bdcbcc60)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+ok      branch  18  depth  6  23.9 s  at 128 ms cut the power of 2, off 72 ms, its drive keeping 43% of its cache, any of it | at 539 ms cut the power of 2, off 168 ms, its drive keeping 26% of its cache, any of it | run on for 1500 ms
+BROKEN  branch  19  depth  6  18.7 s  at 650 ms cut the power of 1, off 188 ms, its drive keeping 49% of its cache, any of it | at 609 ms cut the power of 1, off 139 ms, its drive keeping 62% of its cache, any of it | run on for 1500 ms
+        etcd runs (member 1): it ended by itself with 2: 3ad720, 0x2b46)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x29616933af00, 0x2961692e9c70)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x29616933af00, 0x2961692e9c70)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x29616933af00, 0x2961692e9c70)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x29616912cc00)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  15  depth  0  39.4 s  at 694 ms cut the power of 2, off 36 ms, its drive keeping only what was flushed | at 317 ms cut the power of 3, off 267 ms, its drive keeping only what was flushed | at 282 ms cut the power of 1, off 117 ms, its drive keeping 62% of its cache, any of it
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded
+unsure  branch  17  depth  3  34.8 s  run on for 1500 ms | at 105 ms cut the power of 2, off 298 ms, its drive keeping only what was flushed | at 689 ms cut the power of 3, off 132 ms, its drive keeping 5% of its cache, any of it
+        members agree (member 1): the members never settled: 10.200.0.3:2379: context deadline exceeded
+BROKEN  branch  21  depth  6  14.5 s  at 182 ms cut the power of 1, off 217 ms, its drive keeping 92% of its cache, any of it | at 542 ms cut the power of 3, off 156 ms, its drive keeping only what was flushed | at 687 ms cut the power of 3, off 53 ms, its drive keeping 56% of its cache, any of it
+        etcd runs (member 1): it ended by itself with 2: 2a3860, 0x29fb)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x3d6af4230f00, 0x3d6af4c15ba0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x3d6af4230f00, 0x3d6af4c15ba0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x3d6af4230f00, 0x3d6af4c15ba0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x3d6af4594c00)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  22  depth  9  35.6 s  run on for 1500 ms | run on for 1500 ms | at 380 ms cut the power of 3, off 279 ms, its drive keeping only what was flushed
+        members agree (member 1): the members never settled: 10.200.0.3:2379: context deadline exceeded
+BROKEN  branch  23  depth  3  31.7 s  at 207 ms cut the power of 3, off 265 ms, its drive keeping only what was flushed | at 459 ms cut the power of 1, off 77 ms, its drive keeping the first 55% of its cache | at 299 ms cut the power of 2, off 168 ms, its drive keeping 85% of its cache, any of it
+        etcd runs (member 1): it ended by itself with 2: 0dfae0, 0x2bfb)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x3ee3c006cf00, 0x3ee3bffffc70)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x3ee3c006cf00, 0x3ee3bffffc70)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x3ee3c006cf00, 0x3ee3bffffc70)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x3ee3c03a8c00)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  20  depth  9  46.4 s  at 725 ms cut the power of 2, off 24 ms, its drive keeping the first 71% of its cache | at 61 ms cut the power of 1, off 184 ms, its drive keeping 34% of its cache, any of it | at 151 ms cut the power of 2, off 276 ms, its drive keeping 67% of its cache, any of it
+        members agree (member 1): the members never settled: 10.200.0.2:2379: context deadline exceeded
+BROKEN  branch  25  depth  3  12.2 s  run on for 1500 ms | at 703 ms cut the power of 1, off 47 ms, its drive keeping 58% of its cache, any of it | at 38 ms cut the power of 2, off 97 ms, its drive keeping 75% of its cache, any of it
+        etcd runs (member 1): it ended by itself with 2: 0x61ccaeeb900, 0x275e)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x61ccae0af00, 0x61ccaef1520)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x61ccae0af00, 0x61ccaef1520)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x61ccae0af00, 0x61ccaef1520)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x61ccb1aec00)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  24  depth  6  35.3 s  at 45 ms cut the power of 3, off 76 ms, its drive keeping only what was flushed | at 192 ms cut the power of 3, off 230 ms, its drive keeping 5% of its cache, any of it | run on for 1500 ms
+        members agree (member 1): the members never settled: 10.200.0.3:2379: context deadline exceeded
+BROKEN  branch  27  depth  6  14.4 s  at 729 ms cut the power of 1, off 160 ms, its drive keeping 56% of its cache, any of it | at 307 ms cut the power of 3, off 242 ms, its drive keeping 27% of its cache, any of it | at 649 ms cut the power of 3, off 175 ms, its drive keeping the first 34% of its cache
+        etcd runs (member 1): it ended by itself with 2: 0xe9aa6b315e0, 0x2dc0)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0xe9aa6abef00, 0xe9aa6a6dd40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0xe9aa6abef00, 0xe9aa6a6dd40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0xe9aa6abef00, 0xe9aa6a6dd40)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0xe9aa6e12c00)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  26  depth  6  33.0 s  at 263 ms cut the power of 1, off 147 ms, its drive keeping the first 76% of its cache | at 522 ms cut the power of 1, off 47 ms, its drive keeping only what was flushed | at 500 ms cut the power of 1, off 89 ms, its drive keeping only what was flushed
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded
+unsure  branch  29  depth  6  31.1 s  run on for 1500 ms | run on for 1500 ms | at 669 ms cut the power of 1, off 143 ms, its drive keeping only what was flushed
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded
+BROKEN  branch  32  depth  6  10.9 s  at 483 ms cut the power of 3, off 145 ms, its drive keeping 52% of its cache, any of it | at 307 ms cut the power of 1, off 180 ms, its drive keeping the first 59% of its cache | at 675 ms cut the power of 2, off 173 ms, its drive keeping the first 15% of its cache
+        etcd runs (member 3): it ended by itself with 2: e49720, 0x2b42)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x3eb473dd6f00, 0x3eb473df1860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x3eb473dd6f00, 0x3eb473df1860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x3eb473dd6f00, 0x3eb473df1860)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x3eb473e34fc0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  30  depth  9  35.8 s  at 713 ms cut the power of 1, off 159 ms, its drive keeping the first 48% of its cache | at 320 ms cut the power of 2, off 62 ms, its drive keeping 82% of its cache, any of it | at 97 ms cut the power of 2, off 54 ms, its drive keeping only what was flushed
+        members agree (member 1): the members never settled: 10.200.0.2:2379: context deadline exceeded
+BROKEN  branch  33  depth  3   7.5 s  at 709 ms cut the power of 1, off 66 ms, its drive keeping only what was flushed | run on for 1500 ms | run on for 1500 ms
+        etcd runs (member 1): it ended by itself with 2: bdfae0, 0x21bb)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x1d92c9b6cf00, 0x1d92ca470ea0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x1d92c9b6cf00, 0x1d92ca470ea0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x1d92c9b6cf00, 0x1d92ca470ea0)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x1d92c9ebcc00)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  28  depth  9  56.4 s  at 471 ms cut the power of 1, off 164 ms, its drive keeping 51% of its cache, any of it | at 352 ms cut the power of 3, off 220 ms, its drive keeping the first 49% of its cache | at 710 ms cut the power of 1, off 102 ms, its drive keeping the first 92% of its cache
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded; acknowledged writes are kept (member 1): cannot read kept/m1/7eaafb9ef802fbab/14/: context deadline exceeded; acknowledged writes are kept (member 2): cannot read kept/m2/ead838417bb8353/2/: context deadline exceeded; acknowledged writes are kept (member 3): cannot read kept/m3/5994af36a15a3fe6/12/: context deadline exceeded
+unsure  branch  31  depth  0  38.3 s  at 93 ms cut the power of 2, off 280 ms, its drive keeping the first 87% of its cache | at 500 ms cut the power of 3, off 207 ms, its drive keeping only what was flushed | at 660 ms cut the power of 2, off 63 ms, its drive keeping the first 64% of its cache
+        members agree (member 1): the members never settled: 10.200.0.2:2379: context deadline exceeded
+BROKEN  branch  36  depth  3  23.9 s  at 85 ms cut the power of 2, off 85 ms, its drive keeping only what was flushed | at 711 ms cut the power of 1, off 24 ms, its drive keeping the first 17% of its cache | at 549 ms cut the power of 3, off 59 ms, its drive keeping 64% of its cache, any of it
+        etcd runs (member 2): it ended by itself with 2: 571860, 0x20ea)
+	go.etcd.io/raft/v3@v3.7.0/log.go:326 +0xef
+go.etcd.io/raft/v3.(*raft).handleHeartbeat(0x19e018492f00, 0x19e018592270)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1836 +0x3d
+go.etcd.io/raft/v3.stepFollower(0x19e018492f00, 0x19e018592270)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1737 +0x347
+go.etcd.io/raft/v3.(*raft).Step(0x19e018492f00, 0x19e018592270)
+	go.etcd.io/raft/v3@v3.7.0/raft.go:1265 +0x117d
+go.etcd.io/raft/v3.(*node).run(0x19e01872b5c0)
+	go.etcd.io/raft/v3@v3.7.0/node.go:399 +0x856
+created by go.etcd.io/raft/v3.RestartNode in goroutine 1
+	go.etcd.io/raft/v3@v3.7.0/node.go:287 +0x245
+unsure  branch  34  depth  6  33.0 s  run on for 1500 ms | at 620 ms cut the power of 2, off 65 ms, its drive keeping only what was flushed | at 634 ms cut the power of 1, off 167 ms, its drive keeping 6% of its cache, any of it
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded
+ok      branch  35  depth  9  28.7 s  at 229 ms cut the power of 3, off 89 ms, its drive keeping only what was flushed | at 311 ms cut the power of 1, off 203 ms, its drive keeping 77% of its cache, any of it | at 620 ms cut the power of 2, off 144 ms, its drive keeping only what was flushed
+unsure  branch  37  depth  9  46.1 s  run on for 1500 ms | at 244 ms cut the power of 2, off 271 ms, its drive keeping only what was flushed | at 187 ms cut the power of 1, off 297 ms, its drive keeping the first 80% of its cache
+        members agree (member 1): the members never settled: 10.200.0.1:2379: context deadline exceeded
+ok      branch  40  depth 12  36.5 s  at 12 ms cut the power of 3, off 189 ms, its drive keeping the first 71% of its cache | at 221 ms cut the power of 3, off 196 ms, its drive keeping the first 43% of its cache | at 414 ms cut the power of 1, off 153 ms, its drive keeping 47% of its cache, any of it
+ok      branch  38  depth  9  36.6 s  at 614 ms cut the power of 2, off 162 ms, its drive keeping 59% of its cache, any of it | at 55 ms cut the power of 2, off 160 ms, its drive keeping only what was flushed | at 464 ms cut the power of 1, off 160 ms, its drive keeping the first 47% of its cache
+ok      branch  39  depth  9  39.0 s  at 301 ms cut the power of 1, off 125 ms, its drive keeping only what was flushed | at 474 ms cut the power of 3, off 178 ms, its drive keeping 78% of its cache, any of it | at 444 ms cut the power of 2, off 178 ms, its drive keeping 99% of its cache, any of it
+40 branches, 17 findings, 289 s
+the journal is in runs/etcd-no-fsync-1798136342
