@@ -3,8 +3,6 @@ name: prove
 # etcd. Run it yourself: fork the repository, and start this under Actions. The report is kept with the run.
 on:
   workflow_dispatch:
-  push:
-    branches: [prove]
 permissions:
   contents: read
 concurrency:
