@@ -65,10 +65,10 @@ addresses = ["$address"]
 T
 fi
 ./virtax-install up cluster.toml
-cat >env <<T
+cat >./env <<T
 export VIRTAX_API=$address VIRTAX_API_KEY=$(cat .virtax-state/api-key) PATH=$PWD:\$PATH
 T
-chmod 600 env
+chmod 600 ./env
 # shellcheck disable=SC1091
 . ./env
 vx node list
