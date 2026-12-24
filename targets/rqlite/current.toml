@@ -4,7 +4,8 @@ name = "rqlite-10.10.2"
 image = "mirror.gcr.io/library/alpine:3.22"
 members = 3
 cpus = 1
-memory_mib = 256
+# With 256, now and then the kernel killed rqlited, as it sent a snapshot while the checks read all there is.
+memory_mib = 512
 warm_up_ms = 1000
 drive = "/data"
 # Each member's writes have come through.
