@@ -190,12 +190,12 @@ You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is f
 **Without building anything**, from the [release](https://github.com/JahanzaibMohsin9/ramify/releases/latest). Virtax changes its guest services only while no machine runs, so stop yours first.
 
 ```bash
-curl -fsSL https://github.com/JahanzaibMohsin9/ramify/releases/download/v0.1.0/ramify-x86_64.tar.gz | tar -xz && cd ramify
+curl -fsSL https://github.com/JahanzaibMohsin9/ramify/releases/latest/download/ramify-x86_64.tar.gz | tar -xz && cd ramify
 scripts/setup path/to/cluster.toml     # registers the agent, a public image, with Virtax
 bin/ramify selftest
 ```
 
-The checkers for etcd and PostgreSQL are in it, built. **From the source**, you also need:
+The checkers for etcd, PostgreSQL and rqlite are in it, built. **From the source**, you also need:
 
 - a Linux machine to build on, with Rust 1.100 or newer and a C compiler for musl (`musl-tools` on Debian and Ubuntu);
 - [`crane`](https://github.com/google/go-containerregistry), and an image registry that the Virtax hosts reach without a password.
