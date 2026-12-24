@@ -19,7 +19,7 @@ name = "rqlited"
 argv = [
     "/opt/rqlited", "-node-id", "{index}", "-http-addr", "{ip}:4001", "-raft-addr", "{ip}:4002",
     "-bootstrap-expect", "3", "-join", "{each:{ip}:4002}",
-    "-raft-timeout", "2s", "-raft-election-timeout", "2s",
+    "-raft-heartbeat-timeout", "2s", "-raft-election-timeout", "2s",
     "-raft-snap", "64", "-raft-snap-int", "500ms", "/data/rqlite",
 ]
 

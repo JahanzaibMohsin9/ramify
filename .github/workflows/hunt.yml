@@ -33,6 +33,7 @@ jobs:
       - uses: ./.github/actions/cluster
       - run: '"$(dirname "$SCENARIO")/build"'
       - name: Explore
+        shell: bash
         run: scripts/hunt "$SCENARIO" "$MINUTES" "$SEED" 1 "$FAULTS" | tee hunt.log
       - if: always()
         run: |

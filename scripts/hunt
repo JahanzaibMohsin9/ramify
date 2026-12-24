@@ -13,6 +13,8 @@ while [ $SECONDS -lt $until ]; do
     "$ramify" explore "$scenario" --branches 24 --width "$width" --seed $((seed * 1000 + round)) \
         ${faults:+--faults "$faults"} 2>&1 | tee "$log"
     run=$(sed -n 's/^the journal is in //p' "$log")
+    # A scenario that does not start tests nothing, and that must not look like a hunt that found nothing.
+    [ -n "$run" ] || { echo "the exploration did not run to its end"; exit 1; }
     if grep -q ^BROKEN "$log" && [ -n "$run" ]; then
         cp "$log" "$run/explore.log"
         "$ramify" walkback "$scenario" "$run" --tries 6 --width "$width" 2>&1 | tee "$run/walkback.log"
@@ -28,3 +30,4 @@ while [ $SECONDS -lt $until ]; do
     fi
     "$ramify" clean --all >/dev/null
 done
+echo "$round explorations"
