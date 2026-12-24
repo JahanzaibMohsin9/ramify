@@ -16,6 +16,7 @@ import (
 	"math/rand"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -24,6 +25,7 @@ import (
 
 const (
 	patient = 60 * time.Second
+	lasting = 10 * time.Second
 	pause   = 10 * time.Millisecond
 )
 
@@ -97,6 +99,24 @@ func number(rows [][]any) (int64, error) {
 		return 0, fmt.Errorf("not one number: %v", rows)
 	}
 	return strconv.ParseInt(fmt.Sprint(rows[0][0]), 10, 64)
+}
+
+// fill makes the database large: rows that nobody changes, about that many megabytes of them.
+func fill(address string, megabytes int64) {
+	client := &http.Client{Timeout: 30 * time.Second}
+	for ; ; time.Sleep(200 * time.Millisecond) {
+		if execute(client, address, []any{"CREATE TABLE IF NOT EXISTS filler (id INTEGER PRIMARY KEY, padding TEXT)"}) != nil {
+			continue
+		}
+		rows, err := local(address, "SELECT count(*) FROM filler")
+		if err != nil {
+			continue
+		}
+		if there, err := number(rows); err == nil && there >= megabytes*1000 {
+			return
+		}
+		_ = execute(client, address, []any{"INSERT INTO filler(padding) WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 4000) SELECT hex(zeroblob(480)) || x FROM n"})
+	}
 }
 
 func load(address string, writers int, name, file string) {
@@ -195,18 +215,39 @@ func settle(addresses []string) {
 	}
 }
 
+// same compares what the nodes hold. A request that the load had sent may still be carried out while they are read one
+// after another, so only a difference that stays counts.
 func same(addresses []string) {
 	settle(addresses)
-	sums := make([]string, len(addresses))
-	for i, address := range addresses {
-		hash := sha256.New()
-		for _, table := range []string{"kept ORDER BY id", "counts ORDER BY writer", "marks ORDER BY mark"} {
-			rows, err := local(address, "SELECT * FROM "+table)
-			if err != nil {
-				end(2, "cannot read %s: %v", address, err)
+	var sum string
+	for started := time.Now(); ; time.Sleep(time.Second) {
+		held := make([]map[string]string, len(addresses))
+		for i, address := range addresses {
+			held[i] = map[string]string{}
+			for _, table := range []string{"kept ORDER BY id", "counts ORDER BY writer", "marks ORDER BY mark"} {
+				rows, err := local(address, "SELECT * FROM "+table)
+				if err != nil {
+					end(2, "cannot read %s: %v", address, err)
+				}
+				for _, row := range rows {
+					held[i][fmt.Sprint(strings.Fields(table)[0], " ", row[0])] = fmt.Sprint(row)
+				}
 			}
-			_ = json.NewEncoder(hash).Encode(rows)
 		}
+		apart := ""
+		for i := range held[1:] {
+			apart += differ(addresses[0], addresses[i+1], held[0], held[i+1])
+		}
+		if apart == "" {
+			text, _ := json.Marshal(held[0])
+			sum = fmt.Sprintf("%x", sha256.Sum256(text))[:12]
+			break
+		}
+		if time.Since(started) > lasting {
+			end(1, "members differ, and still do after %v: %s", lasting, apart)
+		}
+	}
+	for _, address := range addresses {
 		whole, err := local(address, "SELECT group_concat(integrity_check) FROM pragma_integrity_check")
 		if err != nil {
 			end(2, "cannot check %s: %v", address, err)
@@ -214,14 +255,33 @@ func same(addresses []string) {
 		if said := fmt.Sprint(whole); said != "[[ok]]" {
 			end(1, "%s has a database that is not whole: %.300s", address, said)
 		}
-		sums[i] = fmt.Sprintf("%x", hash.Sum(nil)[:6])
 	}
-	for i, sum := range sums {
-		if sum != sums[0] {
-			end(1, "members differ: %s has %s, %s has %s", addresses[0], sums[0], addresses[i], sum)
+	end(0, "all members hold the same, %s", sum)
+}
+
+// differ says how many rows one node has that the other has not, or has with something else in them, and shows one.
+func differ(one, other string, here, there map[string]string) string {
+	var only, changed, missing []string
+	for key, row := range here {
+		if theirs, has := there[key]; !has {
+			only = append(only, key)
+		} else if theirs != row {
+			changed = append(changed, fmt.Sprintf("%.90s and %.90s", row, theirs))
 		}
 	}
-	end(0, "all members hold the same, %s", sums[0])
+	for key := range there {
+		if _, has := here[key]; !has {
+			missing = append(missing, key)
+		}
+	}
+	if len(only)+len(changed)+len(missing) == 0 {
+		return ""
+	}
+	for _, list := range [][]string{only, changed, missing} {
+		slices.Sort(list)
+	}
+	return fmt.Sprintf("%s has %d rows that %s has not %.120q, %d that it has otherwise %.200q, and lacks %d of its %.120q; ",
+		one, len(only), other, only[:min(3, len(only))], len(changed), changed[:min(1, len(changed))], len(missing), missing[:min(3, len(missing))])
 }
 
 func kept(addresses []string, file string) {
@@ -281,11 +341,17 @@ func main() {
 			end(2, "%q is not a number of writers", args[2])
 		}
 		load(args[1], writers, args[3], args[4])
+	case len(args) == 3 && args[0] == "fill":
+		megabytes, err := strconv.ParseInt(args[2], 10, 64)
+		if err != nil {
+			end(2, "%q is not a number of megabytes", args[2])
+		}
+		fill(args[1], megabytes)
 	case len(args) == 2 && args[0] == "same":
 		same(strings.Split(args[1], ","))
 	case len(args) == 3 && args[0] == "kept":
 		kept(strings.Split(args[1], ","), args[2])
 	default:
-		end(2, "usage: rqcheck load ADDRESS WRITERS NAME FILE | same ADDRESSES | kept ADDRESSES FILE")
+		end(2, "usage: rqcheck fill ADDRESS MEGABYTES | load ADDRESS WRITERS NAME FILE | same ADDRESSES | kept ADDRESSES FILE")
 	}
 }

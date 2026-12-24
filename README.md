@@ -275,7 +275,7 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `targets/etcd` | the etcd scenarios, their load and their checker |
 | `targets/postgres` | the same for PostgreSQL, a primary and two replicas |
 | `targets/virtax` | the same for Virtax's own control nodes, and what was found there |
-| `targets/rqlite` | a scenario for rqlite, with which we look for bugs that nobody knows of. It has found none so far |
+| `targets/rqlite` | a scenario for rqlite, with which we look for bugs that nobody knows of |
 | `targets/drive` | programs that flush too little, or enough, to see what the drive finds |
 | `docs` | [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), and [the drive that loses what was not flushed](docs/drives.md) |
 | `.github/workflows` | the proof on GitHub's own machine, and a hunt on several of them at once |

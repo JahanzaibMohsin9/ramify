@@ -169,8 +169,11 @@ pub async fn judge(scenario: &Scenario, cluster: &Cluster) -> Result<Verdict> {
             verdict.0.extend(finding?);
         }
         if verdict.broken() {
-            break;
+            return Ok(verdict);
         }
     }
+    // One that ended while the checks went on left them unsure at best. The load, which we ended, is never broken here.
+    let gone = ended(scenario, cluster).await?.0.into_iter();
+    verdict.0.extend(gone.filter(|one| one.says == Says::Broken));
     Ok(verdict)
 }
