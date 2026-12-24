@@ -5,13 +5,18 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File, OpenOptions};
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 
 const HOME: &str = "/run/ramify";
 const LOGS: &str = "/var/log/ramify";
+
+/// What a program ended with: its exit code, or 128 and the signal that ended it, as a shell has it.
+pub fn code(status: ExitStatus) -> i32 {
+    status.code().unwrap_or_else(|| 128 + status.signal().unwrap_or(0))
+}
 
 pub struct App {
     group: PathBuf,
@@ -166,8 +171,7 @@ impl App {
     pub fn programs(&mut self) -> Vec<(String, i32, Option<i32>)> {
         let of = |(name, child): (&String, &mut Child)| {
             let ended = child.try_wait().ok().flatten();
-            let code = ended.map(|status| status.code().unwrap_or_else(|| 128 + status.signal().unwrap_or(0)));
-            (name.clone(), child.id() as i32, code)
+            (name.clone(), child.id() as i32, ended.map(code))
         };
         self.programs.iter_mut().map(of).collect()
     }

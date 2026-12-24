@@ -121,6 +121,15 @@ pub async fn start_missing(scenario: &Scenario, cluster: &Cluster, on: &[u32]) -
     started.await.into_iter().collect()
 }
 
+/// How a check ended that said nothing. One that was killed mostly ran out of memory, and took the system's with it.
+fn silent(timed_out: bool, code: i32, seconds: u64) -> String {
+    match code {
+        _ if timed_out => format!("the check had not ended after {seconds} s"),
+        137 => "the check was killed, which mostly means that the machine had no memory left".to_owned(),
+        code => format!("the check said nothing, and ended with {code}"),
+    }
+}
+
 /// Ends the load, and asks every check. The cluster is of no more use afterwards.
 pub async fn judge(scenario: &Scenario, cluster: &Cluster) -> Result<Verdict> {
     let gone = ended(scenario, cluster).await?;
@@ -150,6 +159,9 @@ pub async fn judge(scenario: &Scenario, cluster: &Cluster) -> Result<Verdict> {
             let mut words = String::from_utf8_lossy(&answer.stdout).trim().to_owned();
             if words.is_empty() {
                 words = String::from_utf8_lossy(&answer.stderr).trim().to_owned();
+            }
+            if words.is_empty() && says != Says::Kept {
+                words = silent(answer.timed_out, answer.code, check.seconds);
             }
             Ok(Some(Finding { check: check.name.clone(), member: member.index, says, words }))
         });
