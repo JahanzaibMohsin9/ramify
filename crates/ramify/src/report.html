@@ -299,11 +299,14 @@ function drawWhy() {
     add(row, "td", {}, one.sender ? `${one.sender} to ${one.receiver}` : "nothing");
     add(row, "td", { class: "number" }, `${one.broken} of ${told}`);
     add(row, "td", { class: "number" }, `${Math.round(low * 100)} to ${Math.round(high * 100)}%`);
-    add(row, "td", {}, { less: "it takes these messages", more: "it breaks more often without them", same: "" }[one.verdict]);
+    add(row, "td", {}, { less: one.broken ? "it comes less often without these" : "it takes these messages", more: "it breaks more often without them", same: "" }[one.verdict]);
   }
   const matter = ways.filter(one => one.verdict === "less");
+  const named = those => those.map(one => `from ${one.sender} to ${one.receiver}`).join(" and ");
+  const taken = matter.filter(one => !one.broken), helped = matter.filter(one => one.broken);
   get("why-words").textContent = matter.length
-    ? `It takes what went from ${matter.map(one => `${one.sender} to ${one.receiver}`).join(" and from ")} at that moment.`
+    ? [taken.length && `It takes what went ${named(taken)} at that moment.`,
+      helped.length && `It comes less often, but still comes, without what went ${named(helped)}.`].filter(Boolean).join(" ")
     : held.every(one => interval(one.broken, one.tries - one.unsure)[0] > 0.5)
       ? "It breaks whichever messages are held back: it was made within one member."
       : "These tries do not show that any of these messages matter.";
