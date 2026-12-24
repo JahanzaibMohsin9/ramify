@@ -51,6 +51,8 @@ the leader's network namespace deleted while it sends its state, or once it has.
 | 0.1.17 as released, 30 s | 2 of 2 | none of 2 |
 
 The link of the leader is slowed there, so that there is a "halfway" to hit. The futures of `explore` had no slow link.
+With that limit in place, 180 more futures, with every kind of fault, had nothing wrong. Nor had 1,296 futures of 0.1.20 as released, on GitHub's runners, with every kind of fault but power cuts: it takes one of those.
+
 The logs are in [results/virtax/0.1.20](../../results/virtax/0.1.20).
 
 ## What it found in Virtax 0.1.17, fixed in 0.1.19

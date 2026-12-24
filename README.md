@@ -60,6 +60,8 @@ Member 3 led at that moment. We had asked three forks of it before `why` had ans
 
 The leader waits, with no time limit, for an answer on a connection that the other end no longer knows. In calm clusters it was still waiting when we stopped looking: after 10 minutes in 4 of 4 on release 0.1.17, and after 5 minutes in 4 of 4 on 0.1.18. On 0.1.19, which has the fix, the follower was up to date at every check for 5 minutes, in 4 of 4, while 0.1.17 beside it on the same server was stuck in 4 of 4 again. [targets/virtax](targets/virtax) has the cause, the evidence, and the mistakes of our own on the way there.
 
+**On 0.1.20 it found a second one** (ISSUE-LINK). A node that is far behind gets the whole state from the leader. If the leader's power goes in the middle of that, the node waits for the rest without end, and no later leader gets through to it. It still answers and votes. The walk back pointed there: the stuck node's own power cut had done nothing (0 of 10), and the leader's had (10 of 10). [Three plain processes and no virtual machine](targets/virtax/README.md#what-it-found-in-virtax-0120) show it too: behind at 60 of 60 checks in 10 minutes, and at none of 116 when the leader goes just after.
+
 ### In etcd
 
 These bugs were known, and Ramify is not told of them. It knows only two promises: all members hold the same data, and an acknowledged write is never lost.
