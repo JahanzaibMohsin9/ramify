@@ -95,6 +95,11 @@ impl Member {
         self.call("SetLinks", SetLinksRequest { links }, Duration::from_secs(10)).await
     }
 
+    /// Has what these members send wait at this one, and lets go what the others sent.
+    pub async fn hold(&self, from: Vec<u32>) -> Result<Done> {
+        self.call("Hold", HoldRequest { from }, Duration::from_secs(10)).await
+    }
+
     pub async fn shift_clock(&self, by_ms: i64) -> Result<Done> {
         self.call("ShiftClock", ShiftClockRequest { by_ms }, Duration::from_secs(10)).await
     }

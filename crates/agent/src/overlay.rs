@@ -7,7 +7,7 @@
 //! The gate and the link rules live on this path too. A packet that has arrived but not been delivered waits in this
 //! process's memory, so a snapshot keeps it, as a real network keeps what is on the wire.
 
-use std::collections::{BTreeMap, BinaryHeap, HashMap};
+use std::collections::{BTreeMap, BinaryHeap, HashMap, HashSet};
 use std::fs::File;
 use std::hash::{BuildHasher, RandomState};
 use std::io::{Read, Write};
@@ -120,6 +120,9 @@ impl Ord for Waiting {
 struct Queue {
     waiting: BinaryHeap<Waiting>,
     rules: HashMap<u32, Rule>,
+    /// Members whose packets wait until they are let go, and those packets.
+    held: HashSet<u32>,
+    kept: Vec<(u32, Box<[u8]>)>,
     order: u64,
     random: u64,
 }
@@ -134,6 +137,24 @@ impl Queue {
         self.random ^= self.random >> 7;
         self.random ^= self.random << 17;
         self.random
+    }
+    /// Holds the packets of these members from now on, and lets go those of the others.
+    fn hold(&mut self, from: impl IntoIterator<Item = u32>) {
+        self.held = from.into_iter().collect();
+        for (from, packet) in std::mem::take(&mut self.kept) {
+            if self.held.contains(&from) {
+                self.kept.push((from, packet));
+            } else {
+                self.push(Rule::default(), &packet);
+            }
+        }
+    }
+    fn arrive(&mut self, from: u32, rule: Rule, packet: &[u8]) {
+        if self.held.contains(&from) {
+            self.kept.push((from, packet.into()));
+        } else {
+            self.push(rule, packet);
+        }
     }
     fn push(&mut self, rule: Rule, packet: &[u8]) {
         let jitter = match rule.jitter.as_micros() as u64 {
@@ -229,6 +250,11 @@ impl Overlay {
         self.arrived.notify_all();
     }
 
+    pub fn hold(&self, from: impl IntoIterator<Item = u32>) {
+        lock(&self.queue).hold(from);
+        self.arrived.notify_all();
+    }
+
     /// Once this returns, no packet of the app's leaves the machine and none reaches the app, until
     /// [`open`](Self::open). What still arrives was sent before its sender closed, and waits in the queue.
     pub fn close(&self) {
@@ -241,7 +267,8 @@ impl Overlay {
     }
 
     pub fn waiting(&self) -> usize {
-        lock(&self.queue).waiting.len()
+        let queue = lock(&self.queue);
+        queue.waiting.len() + queue.kept.len()
     }
 
     fn pass(&self) -> MutexGuard<'_, bool> {
@@ -316,14 +343,14 @@ impl Overlay {
                 flow.arrived += 1;
                 flow.latest = flow.latest.max(header.number);
             }
-            if rule.cut || queue.waiting.len() >= MOST_WAITING || queue.chance(rule.loss) {
+            if rule.cut || queue.waiting.len() + queue.kept.len() >= MOST_WAITING || queue.chance(rule.loss) {
                 self.counts.dropped.fetch_add(1, Ordering::Relaxed);
                 continue;
             }
             let packet = &buffer[HEADER..length];
-            queue.push(rule, packet);
+            queue.arrive(from, rule, packet);
             if queue.chance(rule.duplicate) {
-                queue.push(rule, packet);
+                queue.arrive(from, rule, packet);
             }
             drop(queue);
             self.arrived.notify_one();
@@ -466,6 +493,24 @@ mod tests {
         queue.push(Rule { delay: Duration::from_secs(1), ..Rule::default() }, &[1]);
         queue.push(Rule::default(), &[2]);
         assert_eq!(queue.waiting.pop().map(|next| next.packet[0]), Some(2));
+    }
+
+    #[test]
+    fn what_was_held_comes_out_in_order_once_it_is_let_go() {
+        let mut queue = Queue { random: 7, ..Queue::default() };
+        queue.hold([1, 2]);
+        for (from, byte) in [(1, 1), (2, 2), (3, 3), (1, 4), (2, 5)] {
+            queue.arrive(from, Rule::default(), &[byte]);
+        }
+        let out = |queue: &mut Queue| -> Vec<u8> {
+            std::iter::from_fn(|| queue.waiting.pop()).map(|next| next.packet[0]).collect()
+        };
+        assert_eq!(out(&mut queue), [3]);
+        queue.hold([2]);
+        assert_eq!(out(&mut queue), [1, 4]);
+        queue.hold([]);
+        queue.arrive(2, Rule::default(), &[6]);
+        assert_eq!(out(&mut queue), [2, 5, 6]);
     }
 
     #[test]

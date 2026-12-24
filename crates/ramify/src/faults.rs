@@ -157,14 +157,31 @@ impl Step {
 
     /// Runs it on a cluster. When it returns the fault is undone, and the cluster has run for as long as the step says.
     pub async fn run(&self, scenario: &Scenario, cluster: &Cluster) -> Result<()> {
+        self.run_holding(scenario, cluster, None).await
+    }
+
+    /// The same, with what one member sends to another held back around the fault, or throughout when there is none.
+    pub async fn run_holding(&self, scenario: &Scenario, cluster: &Cluster, hold: Option<Hold>) -> Result<()> {
         let until = tokio::time::Instant::now() + Duration::from_millis(self.lasts);
         if let Some(fault) = &self.fault {
-            pass(self.at).await;
+            let around = hold.map_or(0, |hold| hold.around);
+            pass(self.at.saturating_sub(around)).await;
+            begin(cluster, hold).await?;
+            pass(self.at.min(around)).await;
             fault.strike(scenario, cluster).await?;
-            pass(fault.lasts()).await;
+            let more = around.min(fault.lasts());
+            pass(more).await;
+            // What was held at a machine that has lost its power is lost with it.
+            let gone = |hold: &Hold| matches!(fault, Fault::PowerCut { member, .. } if *member == hold.to);
+            end(cluster, hold.filter(|hold| !gone(hold))).await?;
+            pass(fault.lasts() - more).await;
             fault.undo(scenario, cluster).await?;
+            tokio::time::sleep_until(until).await;
+        } else {
+            begin(cluster, hold).await?;
+            tokio::time::sleep_until(until).await;
+            end(cluster, hold).await?;
         }
-        tokio::time::sleep_until(until).await;
         Ok(())
     }
 
@@ -194,6 +211,29 @@ impl Step {
         }
         capture(cluster, name, "at the end of the step", points).await
     }
+}
+
+/// Messages of one member to another that are held back for a while, and then arrive after all.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Hold {
+    pub from: u32,
+    pub to: u32,
+    /// For how long before the fault and after it, in milliseconds.
+    pub around: u64,
+}
+
+async fn begin(cluster: &Cluster, hold: Option<Hold>) -> Result<()> {
+    if let Some(hold) = hold {
+        member(cluster, hold.to)?.hold(vec![hold.from]).await?;
+    }
+    Ok(())
+}
+
+async fn end(cluster: &Cluster, hold: Option<Hold>) -> Result<()> {
+    if let Some(hold) = hold {
+        member(cluster, hold.to)?.hold(Vec::new()).await?;
+    }
+    Ok(())
 }
 
 async fn capture(

@@ -37,6 +37,15 @@ pub enum Outcome {
     Failed,
 }
 
+/// What holding messages back did to the share of broken futures.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Verdict {
+    Less,
+    More,
+    Same,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "event", rename_all = "snake_case")]
 pub enum Event {
@@ -104,6 +113,20 @@ pub enum Event {
         tries: u32,
         broken: u32,
         unsure: u32,
+    },
+    /// How often the step that did it still does, with what one member sends to another held back around the fault; with
+    /// nothing held when `sender` and `receiver` are 0.
+    Held {
+        from: Id,
+        step: Step,
+        sender: u32,
+        receiver: u32,
+        around_ms: u64,
+        tries: u32,
+        broken: u32,
+        unsure: u32,
+        /// Whether that is more, or less, than with nothing held, by more than chance could explain.
+        verdict: Verdict,
     },
     Ended {
         branches: u32,

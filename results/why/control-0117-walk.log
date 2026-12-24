@@ -1,0 +1,8 @@
+walking back from: nodes follow (member 1): 10.200.0.1 answers, but has not come to a change that was agreed 30 s ago
+  55b32657f277a565  ....................  0 of 10 broken (0 to 28%)  after: the last point known to be well
+  cbb8008e49bc9257  #################### 10 of 10 broken (72 to 100%)  after: at 89 ms cut the power of 1, off 222 ms
+  c86da3555fb335ee  ################....  8 of 10 broken (49 to 94%)  after: run on for 1500 ms
+it turned with: at 89 ms cut the power of 1, off 222 ms
+  taken again:       ....................  0 of 10 broken (0 to 28%)  from 55b32657f277a565
+open the cluster just before: ramify fork 55b32657f277a565
+open the cluster just after:  ramify fork cbb8008e49bc9257

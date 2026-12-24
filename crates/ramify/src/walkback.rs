@@ -15,7 +15,7 @@ use virtax::Client;
 
 use crate::cluster::{GroupPoint, hex};
 use crate::faults;
-use crate::faults::{EndedByItself, Fault, Step};
+use crate::faults::{EndedByItself, Fault, Hold, Step};
 use crate::journal::{Event, Id, Journal};
 use crate::judge;
 use crate::scenario::Scenario;
@@ -78,6 +78,8 @@ impl Tally {
 pub struct Future {
     pub from: GroupPoint,
     pub undo: Option<Fault>,
+    /// What is held back during the first step.
+    pub hold: Option<Hold>,
     pub steps: Vec<Step>,
 }
 
@@ -101,8 +103,8 @@ pub async fn trials(scenario: &Arc<Scenario>, of: &[Future], tries: u32, width: 
                     }
                     // A point taken while a program was down.
                     judge::start_missing(&scenario, &fork, &[]).await?;
-                    for step in &future.steps {
-                        match step.run(&scenario, &fork).await {
+                    for (at, step) in future.steps.iter().enumerate() {
+                        match step.run_holding(&scenario, &fork, future.hold.filter(|_| at == 0)).await {
                             // The judge finds it.
                             Err(error) if error.downcast_ref::<EndedByItself>().is_some() => break,
                             ran => ran?,
@@ -152,7 +154,7 @@ pub async fn walk(client: &Client, scenario: Scenario, run: &Path, options: Opti
     let mut points = Vec::new();
     for id in &path {
         let point = GroupPoint::find(client, id.0).await.context("a point of the finding is gone")?;
-        points.push(Future { from: point, undo: None, steps: vec![Step::quiet(options.settle_ms)] });
+        points.push(Future { from: point, undo: None, hold: None, steps: vec![Step::quiet(options.settle_ms)] });
     }
     let scenario = Arc::new(scenario);
     let tallies = trials(&scenario, &points, options.tries, options.width).await?;
@@ -176,7 +178,7 @@ pub async fn walk(client: &Client, scenario: Scenario, run: &Path, options: Opti
         println!("  but {} tries do not tell that from chance: give more with --tries", options.tries);
     }
     let before = &points[turn - 1].from;
-    let again = Future { from: before.clone(), undo: None, steps: vec![step.clone()] };
+    let again = Future { from: before.clone(), undo: None, hold: None, steps: vec![step.clone()] };
     let again = trials(&scenario, &[again], options.tries, options.width).await?[0];
     println!("  taken again:       {}  from {}", bar(&again), hex(path[turn - 1].0));
     journal.write(Event::Again {
@@ -254,7 +256,7 @@ async fn zoom(
     let quiet = vec![Step::quiet(options.settle_ms)];
     let future = |(when, point): &(&'static str, GroupPoint)| {
         let undo = step.fault.clone().filter(|_| *when == faults::HOLDS);
-        Future { from: point.clone(), undo, steps: quiet.clone() }
+        Future { from: point.clone(), undo, hold: None, steps: quiet.clone() }
     };
     let points: Vec<Future> = near.iter().map(future).collect();
     let tallies = trials(scenario, &points, options.tries, options.width).await?;

@@ -92,7 +92,7 @@ pub async fn blame(client: &Client, scenario: Scenario, run: &Path, options: Opt
         for (&at, _) in faulty.iter().zip(stay).filter(|(_, stays)| !**stays) {
             steps[at] = Step::quiet(steps[at].lasts);
         }
-        Future { from: from.clone(), undo: None, steps }
+        Future { from: from.clone(), undo: None, hold: None, steps }
     };
     let say = |way: String, tally: &Tally| {
         println!("  {}  {way}", bar(tally));

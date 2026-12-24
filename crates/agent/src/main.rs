@@ -235,6 +235,11 @@ impl Agent for Service {
         Ok(Response::new(Released { held_throughout: true, held_us: since.elapsed().as_micros() as u64 }))
     }
 
+    async fn hold(&self, request: Request<HoldRequest>) -> Answer<Done> {
+        self.inner().overlay().map_err(failed)?.hold(request.into_inner().from);
+        Ok(Response::new(Done {}))
+    }
+
     async fn set_links(&self, request: Request<SetLinksRequest>) -> Answer<Done> {
         let rule = |link: Link| {
             let rule = Rule {

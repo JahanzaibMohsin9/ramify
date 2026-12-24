@@ -9,7 +9,7 @@ use ramify::faults::Step;
 use ramify::journal::Journal;
 use ramify::judge::{self, Finding};
 use ramify::scenario::{ROOT, Scenario};
-use ramify::{blame, explore, faults, report, selftest, walkback};
+use ramify::{blame, explore, faults, report, selftest, walkback, why};
 use virtax::{Bytes, Client};
 
 /// Fork a whole running cluster of Virtax machines, connections and all.
@@ -145,6 +145,22 @@ enum Do {
         #[arg(long, default_value_t = 1)]
         seed: u64,
     },
+    /// Which messages did it? Takes the step that did it again, each time with what one member sends to another held back
+    Why {
+        scenario: PathBuf,
+        /// The run's directory, after a walkback
+        run: PathBuf,
+        /// How often the step is taken again for each of the ways between two members
+        #[arg(long, default_value_t = 24)]
+        tries: u32,
+        #[arg(long, default_value_t = 4)]
+        width: usize,
+        #[arg(long, default_value_t = 1000)]
+        settle_ms: u64,
+        /// How long before the fault and after it the messages are held back, in milliseconds
+        #[arg(long, default_value_t = 150)]
+        around: u64,
+    },
     /// Write a run as a page to look at
     Report { run: PathBuf },
     /// List clusters and group points
@@ -265,6 +281,10 @@ async fn main() -> Result<()> {
         Do::Walkback { scenario, run, tries, width, settle_ms, zoom, branch } => {
             let options = walkback::Options { tries, width, settle_ms, zoom, branch };
             walkback::walk(&client, Scenario::read(&scenario)?, &run, options).await?;
+        }
+        Do::Why { scenario, run, tries, width, settle_ms, around } => {
+            let options = why::Options { tries, width, settle_ms, around };
+            why::why(&client, Scenario::read(&scenario)?, &run, options).await?;
         }
         Do::Blame { scenario, run, futures, width, from, branch, seed } => {
             let options = blame::Options { futures, width, from, branch, seed };

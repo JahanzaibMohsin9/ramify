@@ -1,0 +1,9 @@
+taking it again from 55b32657f277a565: at 89 ms cut the power of 1, off 222 ms
+  ######.............. 10 of 32 broken (18 to 49%)  nothing held back
+  #########........... 15 of 32 broken (31 to 64%)  held back: 1 to 2
+  ########............ 13 of 32 broken (26 to 58%)  held back: 1 to 3
+  ....................  0 of 32 broken (0 to 11%)  held back: 2 to 1   <- without it, less often
+  #########........... 15 of 32 broken (31 to 64%)  held back: 2 to 3
+  #######............. 11 of 32 broken (20 to 52%)  held back: 3 to 1
+  ###########......... 17 of 32 broken (36 to 69%)  held back: 3 to 2
+it takes what went from 2 to 1 within 150 ms of it

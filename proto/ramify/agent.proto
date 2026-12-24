@@ -17,6 +17,9 @@ service Agent {
 
   // Replaces every rule on packets arriving from other members. No rules: a clean network.
   rpc SetLinks(SetLinksRequest) returns (Done);
+  // Has every packet from these members wait here, before the app sees it. Those of members that are no longer named are
+  // then given to it, in the order they came: nothing is lost, as it would be with a cut.
+  rpc Hold(HoldRequest) returns (Done);
   // Moves this machine's wall clock, relative to where it stands.
   rpc ShiftClock(ShiftClockRequest) returns (Done);
 
@@ -87,6 +90,7 @@ message Link {
   uint32 duplicate = 6;
 }
 message SetLinksRequest { repeated Link links = 1; }
+message HoldRequest { repeated uint32 from = 1; }
 message ShiftClockRequest { sint64 by_ms = 1; }
 
 message DriveRequest { string path = 1; }
