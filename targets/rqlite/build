@@ -3,14 +3,16 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p bin
-version=v10.10.2 sum=28ae253dd72757f2ca0d1d954264564eb9022fedab2da8de0d487f17e2d42225
-if [ ! -x "bin/rqlited-$version" ]; then
-    name=rqlite-$version-linux-amd64-musl
+fetch() {
+    local version=$1 sum=$2 name=rqlite-$1-linux-amd64-musl
+    [ ! -x "bin/rqlited-$version" ] || return 0
     curl -fsSLo bin/new.tgz "https://github.com/rqlite/rqlite/releases/download/$version/$name.tar.gz"
     echo "$sum  bin/new.tgz" | sha256sum -c --quiet
     tar -xzOf bin/new.tgz "$name/rqlited" >bin/new
     chmod +x bin/new && mv bin/new "bin/rqlited-$version" && rm bin/new.tgz
-fi
+}
+fetch v10.10.2 28ae253dd72757f2ca0d1d954264564eb9022fedab2da8de0d487f17e2d42225
+fetch v10.11.0 52043815dafb33588c71311f302968a8296305c5c09344e141d0956536cfc4d1
 # A release has the checker built, for those without Go.
 if [ ! -e bin/rqcheck ] || command -v go >/dev/null; then
     (cd check && CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o ../bin/rqcheck .)

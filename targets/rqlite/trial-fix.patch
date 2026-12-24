@@ -1,0 +1,15 @@
+--- a/store/store.go
++++ b/store/store.go
+@@ -768,6 +768,12 @@
+ 
+ 	s.db, err = createDBOnDisk(s.dbPath, s.dbCfg, removeDBFiles)
+ 	if err != nil {
++		// A database kept because its fingerprint matched may still be damaged: a crash can leave a
++		// checkpoint half written, but not the new modification time. The CRC32 check would tell, but
++		// may not get that far before this ends the process. So see to it that the next start restores.
++		if !removeDBFiles {
++			fsutil.Remove(s.cleanSnapshotPath)
++		}
+ 		return fmt.Errorf("failed to create on-disk database: %s", err)
+ 	}
+ 	s.checkpointer = s.db

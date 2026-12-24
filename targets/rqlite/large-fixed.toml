@@ -1,0 +1,44 @@
+# As large.toml, with the change in trial-fix.patch. Build it first: targets/rqlite/build-fixed
+name = "rqlite-10.11.0-large-fixed"
+image = "mirror.gcr.io/library/alpine:3.22"
+members = 3
+cpus = 1
+# With 256, now and then the kernel killed rqlited, as it sent a snapshot while the checks read all there is.
+memory_mib = 512
+warm_up_ms = 1000
+drive = "/data"
+# Each member's writes have come through.
+ready = ["/opt/rqcheck", "kept", "{each:{ip}:4001}", "/acknowledged"]
+
+[files]
+"/opt/rqlited" = "bin/rqlited-v10.11.0-fixed"
+"/opt/rqcheck" = "bin/rqcheck"
+
+# After a power cut, rqlited may find that its database is not the one its last snapshot was made from. It then removes the
+# mark that says so, and ends, with the words "restarting is safe and can be attempted". So it is started again, as any
+# supervisor would. One that ends five times is broken.
+[[programs]]
+name = "rqlited"
+argv = ["/bin/sh", "-c", 'for i in 1 2 3 4 5; do /opt/rqlited "$@"; sleep 0.3; done; exit 1', "rqlited",
+    "-node-id", "{index}", "-http-addr", "{ip}:4001", "-raft-addr", "{ip}:4002",
+    "-bootstrap-expect", "3", "-join", "{each:{ip}:4002}",
+    "-raft-heartbeat-timeout", "2s", "-raft-election-timeout", "2s",
+    "-raft-snap", "64", "-raft-snap-int", "500ms", "/data/rqlite",
+]
+
+# The work the cluster does meanwhile. It is ended before the checks, and never a target.
+[[programs]]
+name = "load"
+load = true
+argv = ["/bin/sh", "-c", '[ "$2" != m1 ] || /opt/rqcheck fill "$1" 60; exec /opt/rqcheck load "$1" 6 "$2" /acknowledged', "load", "{ip}:4001", "m{index}"]
+
+[[checks]]
+name = "members agree"
+on = 1
+seconds = 150
+argv = ["/opt/rqcheck", "same", "{each:{ip}:4001}"]
+
+[[checks]]
+name = "acknowledged writes are kept, once"
+seconds = 150
+argv = ["/opt/rqcheck", "kept", "{each:{ip}:4001}", "/acknowledged"]

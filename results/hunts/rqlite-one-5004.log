@@ -1,0 +1,43 @@
+exploring rqlite-10.10.2 from f478b60c4d523719 with seed 5004
+ok      branch   3  depth  0  13.6 s  at 363 ms cut the power of 2, off 100 ms, its drive keeping only what was flushed | at 691 ms stall rqlited on 2 for 515 ms | at 566 ms stall rqlited on 3 for 123 ms
+ok      branch   4  depth  0  13.6 s  at 166 ms cut the power of 2, off 195 ms, its drive keeping only what was flushed | at 342 ms isolate 3 for 942 ms | run on for 1500 ms
+ok      branch   1  depth  0  14.7 s  at 715 ms cut the power of 1, off 122 ms, its drive keeping 12% of its cache, any of it | at 347 ms isolate 2 for 695 ms | at 349 ms isolate 3 for 717 ms
+ok      branch   2  depth  0  23.8 s  run on for 1500 ms | run on for 1500 ms | at 657 ms cut the power of 2, off 94 ms, its drive keeping the first 88% of its cache
+ok      branch   5  depth  3  24.9 s  at 683 ms stall rqlited on 3 for 272 ms | at 340 ms isolate 3 for 1072 ms | at 678 ms cut the power of 1, off 99 ms, its drive keeping the first 46% of its cache
+ok      branch   7  depth  3  24.3 s  at 186 ms kill rqlited on 2, down 513 ms | at 403 ms kill rqlited on 1, down 458 ms | at 213 ms cut the power of 2, off 80 ms, its drive keeping only what was flushed
+ok      branch   6  depth  3  25.8 s  at 683 ms cut the power of 3, off 171 ms, its drive keeping the first 85% of its cache | at 355 ms cut the power of 2, off 56 ms, its drive keeping the first 65% of its cache | at 676 ms isolate 2 for 504 ms
+ok      branch   8  depth  3  20.4 s  at 631 ms isolate 3 for 528 ms | at 677 ms cut the power of 3, off 24 ms, its drive keeping only what was flushed | run on for 1500 ms
+ok      branch  11  depth  6  12.6 s  run on for 1500 ms | at 467 ms isolate 1 for 202 ms | at 270 ms kill rqlited on 1, down 512 ms
+ok      branch   9  depth  3  13.9 s  at 190 ms cut the power of 3, off 75 ms, its drive keeping the first 74% of its cache | at 95 ms stall rqlited on 2 for 997 ms | run on for 1500 ms
+ok      branch  10  depth  6  17.6 s  at 543 ms kill rqlited on 2, down 109 ms | at 418 ms cut the power of 2, off 103 ms, its drive keeping only what was flushed | at 169 ms stall rqlited on 3 for 857 ms
+ok      branch  12  depth  6  22.7 s  at 637 ms stall rqlited on 3 for 646 ms | at 151 ms cut the power of 2, off 283 ms, its drive keeping the first 86% of its cache | at 64 ms isolate 1 for 340 ms
+ok      branch  14  depth  3  14.9 s  at 679 ms cut the power of 1, off 63 ms, its drive keeping the first 99% of its cache | at 736 ms kill rqlited on 2, down 272 ms | at 295 ms isolate 2 for 1077 ms
+ok      branch  13  depth  3  18.0 s  at 633 ms stall rqlited on 1 for 790 ms | at 202 ms cut the power of 3, off 156 ms, its drive keeping 65% of its cache, any of it | run on for 1500 ms
+ok      branch  15  depth  9  14.2 s  at 17 ms isolate 2 for 1017 ms | at 53 ms isolate 1 for 1159 ms | at 335 ms stall rqlited on 1 for 1099 ms
+ok      branch  17  depth  6  12.3 s  run on for 1500 ms | at 292 ms isolate 3 for 1205 ms | at 228 ms isolate 3 for 909 ms
+ok      branch  16  depth  6  12.9 s  run on for 1500 ms | at 98 ms cut the power of 3, off 332 ms, its drive keeping the first 94% of its cache | at 747 ms kill rqlited on 3, down 351 ms
+ok      branch  19  depth  6  20.6 s  at 639 ms kill rqlited on 3, down 351 ms | run on for 1500 ms | at 573 ms cut the power of 2, off 158 ms, its drive keeping only what was flushed
+ok      branch  20  depth  9  12.3 s  at 268 ms stall rqlited on 1 for 1143 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  18  depth  6  24.6 s  at 366 ms isolate 2 for 1006 ms | at 507 ms isolate 2 for 796 ms | at 205 ms cut the power of 2, off 114 ms, its drive keeping 69% of its cache, any of it
+ok      branch  21  depth  9  15.8 s  at 619 ms kill rqlited on 3, down 148 ms | run on for 1500 ms | at 525 ms kill rqlited on 3, down 344 ms
+ok      branch  23  depth  9  11.7 s  at 510 ms stall rqlited on 1 for 295 ms | run on for 1500 ms | at 694 ms stall rqlited on 3 for 388 ms
+ok      branch  22  depth  6  13.5 s  run on for 1500 ms | run on for 1500 ms | at 462 ms kill rqlited on 3, down 495 ms
+ok      branch  24  depth  9  16.0 s  at 601 ms cut the power of 3, off 173 ms, its drive keeping only what was flushed | at 284 ms isolate 2 for 455 ms | run on for 1500 ms
+ok      branch  25  depth 12  18.3 s  at 697 ms isolate 2 for 767 ms | at 563 ms cut the power of 2, off 188 ms, its drive keeping the first 92% of its cache | at 64 ms kill rqlited on 2, down 443 ms
+ok      branch  28  depth 12  13.8 s  run on for 1500 ms | run on for 1500 ms | at 682 ms kill rqlited on 3, down 286 ms
+ok      branch  26  depth 12  15.9 s  at 627 ms stall rqlited on 3 for 555 ms | at 138 ms kill rqlited on 3, down 140 ms | at 98 ms cut the power of 2, off 255 ms, its drive keeping 78% of its cache, any of it
+ok      branch  27  depth 12  16.9 s  at 473 ms stall rqlited on 3 for 766 ms | at 550 ms stall rqlited on 2 for 266 ms | at 603 ms cut the power of 2, off 38 ms, its drive keeping only what was flushed
+ok      branch  31  depth 12  14.9 s  run on for 1500 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  32  depth 15  13.9 s  at 185 ms kill rqlited on 1, down 594 ms | at 310 ms kill rqlited on 3, down 474 ms | at 178 ms isolate 1 for 380 ms
+ok      branch  30  depth  9  18.5 s  at 1 ms stall rqlited on 1 for 421 ms | at 260 ms cut the power of 1, off 47 ms, its drive keeping only what was flushed | run on for 1500 ms
+ok      branch  29  depth 15  38.4 s  at 117 ms cut the power of 2, off 217 ms, its drive keeping 22% of its cache, any of it | at 363 ms cut the power of 3, off 76 ms, its drive keeping 29% of its cache, any of it | at 380 ms cut the power of 2, off 241 ms, its drive keeping 20% of its cache, any of it
+ok      branch  33  depth 15  13.1 s  run on for 1500 ms | run on for 1500 ms | at 509 ms kill rqlited on 1, down 254 ms
+ok      branch  34  depth 15  16.2 s  at 183 ms cut the power of 3, off 33 ms, its drive keeping 82% of its cache, any of it | at 585 ms stall rqlited on 2 for 342 ms | at 9 ms isolate 3 for 513 ms
+ok      branch  35  depth 12  20.7 s  at 151 ms stall rqlited on 2 for 191 ms | at 129 ms cut the power of 1, off 225 ms, its drive keeping the first 70% of its cache | at 462 ms stall rqlited on 3 for 744 ms
+ok      branch  37  depth 12  12.8 s  run on for 1500 ms | at 261 ms kill rqlited on 2, down 129 ms | run on for 1500 ms
+ok      branch  38  depth 18  12.0 s  at 530 ms stall rqlited on 2 for 347 ms | at 597 ms isolate 2 for 589 ms | at 455 ms stall rqlited on 2 for 407 ms
+ok      branch  36  depth 12  22.1 s  at 663 ms kill rqlited on 3, down 373 ms | at 511 ms cut the power of 3, off 43 ms, its drive keeping the first 40% of its cache | run on for 1500 ms
+ok      branch  39  depth 18  10.4 s  run on for 1500 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  40  depth 18  11.2 s  at 36 ms cut the power of 2, off 228 ms, its drive keeping the first 73% of its cache | at 407 ms kill rqlited on 2, down 180 ms | at 95 ms kill rqlited on 2, down 630 ms
+40 branches, 0 findings, 181 s
+the journal is in ~/rqruns-one/rqlite-10.10.2-1798144818

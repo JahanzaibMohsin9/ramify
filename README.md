@@ -60,6 +60,17 @@ Member 3 led at that moment. We had asked three forks of it before `why` had ans
 
 The leader waits, with no time limit, for an answer on a connection that the other end no longer knows. In calm clusters it was still waiting when we stopped looking: after 10 minutes in 4 of 4 on release 0.1.17, and after 5 minutes in 4 of 4 on 0.1.18. On 0.1.19, which has the fix, the follower was up to date at every check for 5 minutes, in 4 of 4, while 0.1.17 beside it on the same server was stuck in 4 of 4 again. [targets/virtax](targets/virtax) has the cause, the evidence, and the mistakes of our own on the way there.
 
+### In rqlite
+
+**In rqlite 10.10.2, and in 10.11.0 from the day we tested it, a node may never start again after a power cut** (ISSUE-LINK). The drive that loses what was not flushed was what it took. If the power goes while rqlite writes a snapshot into its database, the file can be left half new, with its old size and time. rqlite checks for that with a checksum in the background, and would then restore from the snapshot. But it opens the damaged file meanwhile, and when that fails first, it ends, and the next start does the same.
+
+```
+  5313c001  ....................  0 of 10 broken (0 to 28%)     after: member 2 lost its power
+  1eb08f68  #################### 10 of 10 broken (72 to 100%)   after: member 3 lost its power
+```
+
+With a database of 60 MB we found it in one of 123 futures. Then we opened four forks of that cluster and started the node 30 times in each: it failed 120 times of 120. The data is there: without one small file, it starts and restores. The snapshots were taken far more often than by default, so that a cut often falls into one. [A script](results/rqlite/10.11.0/half-checkpoint.py) shows the same without virtual machines, and [six lines](targets/rqlite/trial-fix.patch) were enough for the second start to work.
+
 ### In etcd
 
 These bugs were known, and Ramify is not told of them. It knows only two promises: all members hold the same data, and an acknowledged write is never lost.
@@ -273,7 +284,7 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `targets/etcd` | the etcd scenarios, their load and their checker |
 | `targets/postgres` | the same for PostgreSQL, a primary and two replicas |
 | `targets/virtax` | the same for Virtax's own control nodes, and what was found there |
-| `targets/rqlite` | a scenario for rqlite, with which we look for bugs that nobody knows of |
+| `targets/rqlite` | the same for rqlite, a script that shows its bug without virtual machines, and a trial fix |
 | `targets/drive` | programs that flush too little, or enough, to see what the drive finds |
 | `docs` | [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), and [the drive that loses what was not flushed](docs/drives.md) |
 | `.github/workflows` | the proof on GitHub's own machine, and a hunt on several of them at once |

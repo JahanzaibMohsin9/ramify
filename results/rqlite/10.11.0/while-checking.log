@@ -1,0 +1,27 @@
+== 1
+quiet: rqlited-v10.11.0, 982 MB, seed 1: 344 of the 710 changed pages reached the disk
+  start 1, 0.0 s, truth 1000312: {'none, INDEXED BY i': 'no answer', 'none, NOT INDEXED': 'no answer', 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 1, 0.4 s, truth 1000312: {'none, INDEXED BY i': 'database disk image is malformed', 'none, NOT INDEXED': 'database disk image is malformed', 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 1 ended with 1 after 0.5 s: [store] 2026/12/24 22:24:28 removed clean snapshot marker file. Aborting now, but restarting is safe and can be attempted
+  start 2, 0.0 s, truth 1000312: {'none, INDEXED BY i': 'no answer', 'none, NOT INDEXED': 'no answer', 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 2, 1.8 s, truth 1000312: {'none, INDEXED BY i': 1000012, 'none, NOT INDEXED': 1000012, 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 2, 3.7 s, truth 1000312: {'none, INDEXED BY i': 1000012, 'none, NOT INDEXED': 1000312, 'strong, INDEXED BY i': 1000312, 'strong, NOT INDEXED': 1000312}
+  start 2, 4.6 s, truth 1000312: {'none, INDEXED BY i': 1000312, 'none, NOT INDEXED': 1000312, 'strong, INDEXED BY i': 1000312, 'strong, NOT INDEXED': 1000312}
+== 2
+quiet: rqlited-v10.11.0, 982 MB, seed 2: 358 of the 710 changed pages reached the disk
+  start 1, 0.0 s, truth 1000312: {'none, INDEXED BY i': 'no answer', 'none, NOT INDEXED': 'no answer', 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 1, 0.3 s, truth 1000312: {'none, INDEXED BY i': 'database disk image is malformed', 'none, NOT INDEXED': 1000012, 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 1 ended with 1 after 0.4 s: [store] 2026/12/24 22:24:22 removed clean snapshot marker file. Aborting now, but restarting is safe and can be attempted
+  start 2, 0.0 s, truth 1000312: {'none, INDEXED BY i': 'no answer', 'none, NOT INDEXED': 'no answer', 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 2, 1.6 s, truth 1000312: {'none, INDEXED BY i': 1000012, 'none, NOT INDEXED': 1000012, 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 2, 3.5 s, truth 1000312: {'none, INDEXED BY i': 1000012, 'none, NOT INDEXED': 1000012, 'strong, INDEXED BY i': 1000312, 'strong, NOT INDEXED': 1000312}
+  start 2, 4.4 s, truth 1000312: {'none, INDEXED BY i': 1000312, 'none, NOT INDEXED': 1000312, 'strong, INDEXED BY i': 1000312, 'strong, NOT INDEXED': 1000312}
+== 3
+quiet: rqlited-v10.11.0, 982 MB, seed 3: 360 of the 710 changed pages reached the disk
+  start 1, 0.0 s, truth 1000312: {'none, INDEXED BY i': 'no answer', 'none, NOT INDEXED': 'no answer', 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 1, 0.3 s, truth 1000312: {'none, INDEXED BY i': 'database disk image is malformed', 'none, NOT INDEXED': 1000020, 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 1 ended with 1 after 0.4 s: [store] 2026/12/24 22:24:22 removed clean snapshot marker file. Aborting now, but restarting is safe and can be attempted
+  start 2, 0.0 s, truth 1000312: {'none, INDEXED BY i': 'no answer', 'none, NOT INDEXED': 'no answer', 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 2, 1.6 s, truth 1000312: {'none, INDEXED BY i': 1000012, 'none, NOT INDEXED': 1000012, 'strong, INDEXED BY i': 'no answer', 'strong, NOT INDEXED': 'no answer'}
+  start 2, 3.0 s, truth 1000312: {'none, INDEXED BY i': 1000012, 'none, NOT INDEXED': 1000312, 'strong, INDEXED BY i': 1000312, 'strong, NOT INDEXED': 1000312}
+  start 2, 4.0 s, truth 1000312: {'none, INDEXED BY i': 1000312, 'none, NOT INDEXED': 1000312, 'strong, INDEXED BY i': 1000312, 'strong, NOT INDEXED': 1000312}

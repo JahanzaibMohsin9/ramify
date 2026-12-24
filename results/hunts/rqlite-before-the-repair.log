@@ -1,0 +1,121 @@
+0 clusters and 5 group points removed
+exploring rqlite-10.10.2 from ea2a931c1dad27cd with seed 5001
+ok      branch   2  depth  0  15.8 s  run on for 1500 ms | at 609 ms kill rqlited on 3, down 429 ms | at 602 ms stall rqlited on 3 for 640 ms
+ok      branch   3  depth  0  19.4 s  at 477 ms stall rqlited on 1 for 869 ms | at 101 ms stall rqlited on 3 for 795 ms | at 50 ms isolate 2 for 1412 ms
+ok      branch   1  depth  0  19.4 s  at 617 ms isolate 3 for 624 ms | at 323 ms stall rqlited on 3 for 969 ms | at 349 ms stall rqlited on 2 for 640 ms
+BROKEN  branch   5  depth  3   9.3 s  at 327 ms kill rqlited on 2, down 112 ms | at 127 ms stall rqlited on 2 for 1200 ms | run on for 1500 ms
+        rqlited runs (member 3): it ended by itself with 1: e853fab754028fc897e, compiler (toolchain) gc, compiler (command) musl-gcc
+[rqlited] 2026/12/24 20:20:07 go1.27.4, target architecture is amd64, operating system target is linux
+[rqlited] 2026/12/24 20:20:07 launch command: /opt/rqlited -node-id 3 -http-addr 10.200.0.3:4001 -raft-addr 10.200.0.3:4002 -bootstrap-expect 3 -join 10.200.0.1:4002,10.200.0.2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:20:07 failed to listen on 10.200.0.3:4002: listen tcp 10.200.0.3:4002: bind: address already in use
+ok      branch   4  depth  0  25.1 s  run on for 1500 ms | run on for 1500 ms | at 611 ms cut the power of 1, off 102 ms, its drive keeping the first 36% of its cache
+BROKEN  branch   7  depth  3  10.8 s  at 19 ms kill rqlited on 3, down 137 ms | run on for 1500 ms | at 680 ms kill rqlited on 3, down 52 ms
+        rqlited runs (member 3): it ended by itself with 1: arget is linux
+[rqlited] 2026/12/24 20:20:15 launch command: /opt/rqlited -node-id 3 -http-addr 10.200.0.3:4001 -raft-addr 10.200.0.3:4002 -bootstrap-expect 3 -join 10.200.0.1:4002,10.200.0.2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:20:15 failed to listen on 10.200.0.3:4002: listen tcp 10.200.0.3:4002: bind: address already in use
+[raft] 2026/12/24 20:20:15 [WARN]  Election timeout reached, restarting election
+[store] 2026/12/24 20:20:15 this node (ID=3, addr=10.200.0.3:4002) is now Leader
+ok      branch   6  depth  3  20.8 s  at 92 ms stall rqlited on 3 for 1270 ms | at 670 ms cut the power of 1, off 181 ms, its drive keeping the first 12% of its cache | at 106 ms cut the power of 2, off 280 ms, its drive keeping only what was flushed
+7 branches, 2 findings, 53 s
+the journal is in runs/rqlite-10.10.2-1798143575
+walking back from: rqlited runs (member 3): it ended by itself with 1: e853fab754028fc897e, compiler (toolchain) gc, compiler (command) musl-gcc
+[rqlited] 2026/12/24 20:20:07 go1.27.4, target architecture is amd64, operating system target is linux
+[rqlited] 2026/12/24 20:20:07 launch command: /opt/rqlited -node-id 3 -http-addr 10.200.0.3:4001 -raft-addr 10.200.0.3:4002 -bootstrap-expect 3 -join 10.200.0.1:4002,10.200.0.2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:20:07 failed to listen on 10.200.0.3:4002: listen tcp 10.200.0.3:4002: bind: address already in use
+  2de79dea07d4df6c  #############.......  4 of  6 broken (30 to 90%)  after: the last point known to be well
+  60ad64422cb3213f  #############.......  4 of  6 broken (30 to 90%)  after: at 327 ms kill rqlited on 2, down 112 ms
+no point on the path fails by itself: what broke it lies after the last one
+kept    members agree (member 1): all members hold the same, 22a1a84486ed
+kept    acknowledged writes are kept, once (member 1): all 519 acknowledged writes are on every member, once
+kept    acknowledged writes are kept, once (member 2): all 604 acknowledged writes are on every member, once
+kept    acknowledged writes are kept, once (member 3): all 481 acknowledged writes are on every member, once
+exploring rqlite-10.10.2 from e8a57bab48eb055f with seed 5002
+ok      branch   2  depth  0  18.2 s  at 322 ms stall rqlited on 3 for 606 ms | at 719 ms isolate 3 for 230 ms | at 323 ms kill rqlited on 1, down 262 ms
+ok      branch   3  depth  0  19.5 s  at 729 ms stall rqlited on 2 for 230 ms | at 413 ms stall rqlited on 2 for 528 ms | at 275 ms isolate 2 for 406 ms
+BROKEN  branch   1  depth  0  20.0 s  at 217 ms cut the power of 1, off 156 ms, its drive keeping 6% of its cache, any of it | at 651 ms kill rqlited on 1, down 96 ms | at 281 ms isolate 3 for 599 ms
+        rqlited runs (member 1): it ended by itself with 1: 2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:21:26 failed to listen on 10.200.0.1:4002: listen tcp 10.200.0.1:4002: bind: address already in use
+[cluster-bootstrap] 2026/12/24 20:21:28 boot operation marked done
+[rqlited] 2026/12/24 20:21:28 node HTTP API available at http://10.200.0.1:4001
+[rqlited] 2026/12/24 20:21:28 connect using the command-line tool via 'rqlite -H 10.200.0.1 -p 4001'
+[rqlited] 2026/12/24 20:21:28 visit the rqlite console for this node at http://10.200.0.1:4001/console/
+ok      branch   4  depth  0  25.6 s  at 276 ms stall rqlited on 1 for 718 ms | at 244 ms cut the power of 3, off 74 ms, its drive keeping only what was flushed | at 245 ms stall rqlited on 2 for 746 ms
+BROKEN  branch   5  depth  3   7.7 s  at 535 ms isolate 1 for 578 ms | run on for 1500 ms | at 296 ms cut the power of 2, off 161 ms, its drive keeping 55% of its cache, any of it
+        rqlited runs (member 1): it ended by itself with 1: e853fab754028fc897e, compiler (toolchain) gc, compiler (command) musl-gcc
+[rqlited] 2026/12/24 20:21:37 go1.27.4, target architecture is amd64, operating system target is linux
+[rqlited] 2026/12/24 20:21:37 launch command: /opt/rqlited -node-id 1 -http-addr 10.200.0.1:4001 -raft-addr 10.200.0.1:4002 -bootstrap-expect 3 -join 10.200.0.1:4002,10.200.0.2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:21:37 failed to listen on 10.200.0.1:4002: listen tcp 10.200.0.1:4002: bind: address already in use
+BROKEN  branch   6  depth  3   8.8 s  at 258 ms kill rqlited on 3, down 337 ms | at 434 ms cut the power of 2, off 198 ms, its drive keeping 78% of its cache, any of it | at 300 ms isolate 1 for 989 ms
+        rqlited runs (member 1): it ended by itself with 1: e853fab754028fc897e, compiler (toolchain) gc, compiler (command) musl-gcc
+[rqlited] 2026/12/24 20:21:39 go1.27.4, target architecture is amd64, operating system target is linux
+[rqlited] 2026/12/24 20:21:39 launch command: /opt/rqlited -node-id 1 -http-addr 10.200.0.1:4001 -raft-addr 10.200.0.1:4002 -bootstrap-expect 3 -join 10.200.0.1:4002,10.200.0.2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:21:39 failed to listen on 10.200.0.1:4002: listen tcp 10.200.0.1:4002: bind: address already in use
+6 branches, 3 findings, 40 s
+the journal is in runs/rqlite-10.10.2-1798143660
+walking back from: rqlited runs (member 1): it ended by itself with 1: 2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:21:26 failed to listen on 10.200.0.1:4002: listen tcp 10.200.0.1:4002: bind: address already in use
+[cluster-bootstrap] 2026/12/24 20:21:28 boot operation marked done
+[rqlited] 2026/12/24 20:21:28 node HTTP API available at http://10.200.0.1:4001
+[rqlited] 2026/12/24 20:21:28 connect using the command-line tool via 'rqlite -H 10.200.0.1 -p 4001'
+[rqlited] 2026/12/24 20:21:28 visit the rqlite console for this node at http://10.200.0.1:4001/console/
+  e8a57bab48eb055f  ....................  0 of  6 broken (0 to 39%)  after: the last point known to be well
+  b33425db3e410b10  ....................  0 of  6 broken (0 to 39%)  after: at 217 ms cut the power of 1, off 156 ms, its drive keeping 6% of its cache, any of it
+  2dfcf0cc9b80962b  ###.................  1 of  6 broken (3 to 56%)  after: at 651 ms kill rqlited on 1, down 96 ms
+  c92cce3f7a934ed1  ....................  0 of  6 broken (0 to 39%)  after: at 281 ms isolate 3 for 599 ms
+the share rose most with: at 651 ms kill rqlited on 1, down 96 ms
+  but 6 tries do not tell that from chance: give more with --tries
+  taken again:       ....................  0 of  6 broken (0 to 39%)  from b33425db3e410b10
+open the cluster just before: ramify fork b33425db3e410b10
+open the cluster just after:  ramify fork 2dfcf0cc9b80962b
+kept    members agree (member 1): all members hold the same, bfc1d2eafd5e
+kept    acknowledged writes are kept, once (member 1): all 274 acknowledged writes are on every member, once
+kept    acknowledged writes are kept, once (member 2): all 283 acknowledged writes are on every member, once
+kept    acknowledged writes are kept, once (member 3): all 251 acknowledged writes are on every member, once
+exploring rqlite-10.10.2 from 6a3fee6dccb616c4 with seed 5003
+ok      branch   1  depth  0  17.9 s  at 358 ms isolate 3 for 982 ms | at 392 ms isolate 3 for 431 ms | at 234 ms kill rqlited on 1, down 261 ms
+BROKEN  branch   3  depth  0  20.0 s  at 355 ms kill rqlited on 1, down 439 ms | at 400 ms cut the power of 3, off 42 ms, its drive keeping the first 63% of its cache | at 588 ms cut the power of 3, off 164 ms, its drive keeping the first 78% of its cache
+        rqlited runs (member 1): it ended by itself with 1: l-gcc
+[rqlited] 2026/12/24 20:23:07 go1.27.4, target architecture is amd64, operating system target is linux
+[rqlited] 2026/12/24 20:23:07 launch command: /opt/rqlited -node-id 1 -http-addr 10.200.0.1:4001 -raft-addr 10.200.0.1:4002 -bootstrap-expect 3 -join 10.200.0.1:4002,10.200.0.2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:23:07 failed to listen on 10.200.0.1:4002: listen tcp 10.200.0.1:4002: bind: address already in use
+[store] 2026/12/24 20:23:10 node 2 at 10.200.0.2:4002 is now Leader
+ok      branch   4  depth  0  26.4 s  at 148 ms cut the power of 3, off 288 ms, its drive keeping only what was flushed | at 733 ms kill rqlited on 3, down 115 ms | at 112 ms kill rqlited on 3, down 316 ms
+ok      branch   2  depth  0  27.8 s  at 179 ms cut the power of 2, off 288 ms, its drive keeping only what was flushed | at 164 ms cut the power of 3, off 183 ms, its drive keeping only what was flushed | run on for 1500 ms
+BROKEN  branch   5  depth  3   8.1 s  at 709 ms isolate 2 for 438 ms | at 559 ms stall rqlited on 2 for 824 ms | at 698 ms cut the power of 2, off 176 ms, its drive keeping the first 27% of its cache
+        rqlited runs (member 1): it ended by itself with 1: ux
+[rqlited] 2026/12/24 20:23:25 launch command: /opt/rqlited -node-id 1 -http-addr 10.200.0.1:4001 -raft-addr 10.200.0.1:4002 -bootstrap-expect 3 -join 10.200.0.1:4002,10.200.0.2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:23:25 failed to listen on 10.200.0.1:4002: listen tcp 10.200.0.1:4002: bind: address already in use
+[raft] 2026/12/24 20:23:25 [ERROR] failed to get log: index=1622 error="log not found"
+[raft] 2026/12/24 20:23:25 [ERROR] failed to get log: index=1621 error="log not found"
+5 branches, 2 findings, 40 s
+the journal is in runs/rqlite-10.10.2-1798143766
+walking back from: rqlited runs (member 1): it ended by itself with 1: l-gcc
+[rqlited] 2026/12/24 20:23:07 go1.27.4, target architecture is amd64, operating system target is linux
+[rqlited] 2026/12/24 20:23:07 launch command: /opt/rqlited -node-id 1 -http-addr 10.200.0.1:4001 -raft-addr 10.200.0.1:4002 -bootstrap-expect 3 -join 10.200.0.1:4002,10.200.0.2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:23:07 failed to listen on 10.200.0.1:4002: listen tcp 10.200.0.1:4002: bind: address already in use
+[store] 2026/12/24 20:23:10 node 2 at 10.200.0.2:4002 is now Leader
+  6a3fee6dccb616c4  ....................  0 of  6 broken (0 to 39%)  after: the last point known to be well
+  cd387c9f53069bf7  ....................  0 of  6 broken (0 to 39%)  after: at 355 ms kill rqlited on 1, down 439 ms
+  fc1b1206900a0fef  ....................  0 of  6 broken (0 to 39%)  after: at 400 ms cut the power of 3, off 42 ms, its drive keeping the first 63% of its cache
+no point on the path fails by itself: what broke it lies after the last one
+kept    members agree (member 1): all members hold the same, d3d9b7798e96
+kept    acknowledged writes are kept, once (member 1): all 619 acknowledged writes are on every member, once
+kept    acknowledged writes are kept, once (member 2): all 646 acknowledged writes are on every member, once
+kept    acknowledged writes are kept, once (member 3): all 239 acknowledged writes are on every member, once
+exploring rqlite-10.10.2 from 8583d847e31fe44b with seed 5004
+ok      branch   4  depth  0  21.8 s  at 166 ms cut the power of 2, off 195 ms, its drive keeping only what was flushed | at 342 ms isolate 3 for 942 ms | run on for 1500 ms
+ok      branch   3  depth  0  22.3 s  at 363 ms cut the power of 2, off 100 ms, its drive keeping only what was flushed | at 691 ms stall rqlited on 2 for 515 ms | at 566 ms stall rqlited on 3 for 123 ms
+ok      branch   1  depth  0  22.7 s  at 715 ms cut the power of 1, off 122 ms, its drive keeping 12% of its cache, any of it | at 347 ms isolate 2 for 695 ms | at 349 ms isolate 3 for 717 ms
+ok      branch   2  depth  0  27.7 s  run on for 1500 ms | run on for 1500 ms | at 657 ms cut the power of 2, off 94 ms, its drive keeping the first 88% of its cache
+BROKEN  branch   7  depth  0   7.6 s  at 186 ms kill rqlited on 2, down 513 ms | at 403 ms kill rqlited on 1, down 458 ms | at 213 ms cut the power of 2, off 80 ms, its drive keeping only what was flushed
+        rqlited runs (member 2): it ended by itself with 1: r 10.200.0.2:4001 -raft-addr 10.200.0.2:4002 -bootstrap-expect 3 -join 10.200.0.1:4002,10.200.0.2:4002,10.200.0.3:4002 -raft-heartbeat-timeout 2s -raft-election-timeout 2s -raft-snap 64 -raft-snap-int 500ms /data/rqlite
+[rqlited] 2026/12/24 20:24:46 failed to listen on 10.200.0.2:4002: listen tcp 10.200.0.2:4002: bind: address already in use
+[raft] 2026/12/24 20:24:46 [WARN]  rejecting vote request since we have a leader: from=10.200.0.1:4002 leader=10.200.0.3:4002 leader-id=3
+[store] 2026/12/24 20:24:46 Leader is now unknown
+[store] 2026/12/24 20:24:46 node 1 at 10.200.0.1:4002 is now Leader
+stopping, once the branches under way are done and removed
+ok      branch   8  depth  3  18.0 s  at 631 ms isolate 3 for 528 ms | at 677 ms cut the power of 3, off 24 ms, its drive keeping only what was flushed | run on for 1500 ms
+ok      branch   5  depth  3  25.2 s  at 683 ms stall rqlited on 3 for 272 ms | at 340 ms isolate 3 for 1072 ms | at 678 ms cut the power of 1, off 99 ms, its drive keeping the first 46% of its cache
+ok      branch   6  depth  3  28.7 s  at 683 ms cut the power of 3, off 171 ms, its drive keeping the first 85% of its cache | at 355 ms cut the power of 2, off 56 ms, its drive keeping the first 65% of its cache | at 676 ms isolate 2 for 504 ms
+8 branches, 1 findings, 63 s
+the journal is in runs/rqlite-10.10.2-1798143843

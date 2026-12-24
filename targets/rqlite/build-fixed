@@ -1,0 +1,14 @@
+#!/bin/bash
+# Builds rqlite 10.11.0 with trial-fix.patch, for large-fixed.toml: targets/rqlite/build-fixed. Takes Go and a C compiler.
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p bin
+from=$(mktemp -d)
+trap 'rm -rf "$from"' EXIT
+curl -fsSL https://codeload.github.com/rqlite/rqlite/tar.gz/refs/tags/v10.11.0 | tar -xz -C "$from" --strip-components=1
+patch -d "$from" -p1 <trial-fix.patch
+out=$PWD/bin/rqlited-v10.11.0-fixed
+cd "$from"
+CGO_ENABLED=1 go build -tags osusergo,netgo,sqlite_omit_load_extension \
+    -ldflags '-s -w -linkmode external -extldflags -static' -o "$out" ./cmd/rqlited
+ls -l "$out"

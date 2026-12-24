@@ -1,0 +1,15 @@
+walking back from: rqlited runs (member 3): it ended by itself with 1: rade
+[store] 2026/12/24 22:20:34 old v8 snapshot directory does not exist at /data/rqlite/rsnapshots, nothing to upgrade
+[snapshot-store] 2026/12/24 22:20:34 store initialized using /data/rqlite/wsnapshots
+[store] 2026/12/24 22:20:34 1 preexisting snapshots present
+[store] 2026/12/24 22:20:34 detected successful prior snapshot operation, skipping restore
+[store] 2026/12/24 22:20:34 raft log is 2.1 MB, first index is 15527, last index is 15666
+[rqlited] 2026/12/24 22:20:34 failed to open store: failed to create on-disk database: failed to ping on-disk database: database disk image is malformed
+  f81cb89dec37b6c5  ....................  0 of 10 broken (0 to 28%)  after: the last point known to be well
+  6b5d7960a0a5f115  ....................  0 of 10 broken (0 to 28%)  after: at 87 ms cut the power of 1, off 75 ms, its drive keeping only what was flushed
+  5313c001ca4b13ea  ....................  0 of 10 broken (0 to 28%)  after: at 466 ms cut the power of 2, off 200 ms, its drive keeping 76% of its cache, any of it
+  1eb08f68f51b73a1  #################### 10 of 10 broken (72 to 100%)  after: at 583 ms cut the power of 3, off 39 ms, its drive keeping only what was flushed
+it turned with: at 583 ms cut the power of 3, off 39 ms, its drive keeping only what was flushed
+  taken again:       ....................  0 of 10 broken (0 to 28%)  from 5313c001ca4b13ea
+open the cluster just before: ramify fork 5313c001ca4b13ea
+open the cluster just after:  ramify fork 1eb08f68f51b73a1

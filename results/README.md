@@ -25,5 +25,13 @@ All from one 16-core server on Google Cloud, but for `two-servers/` and the file
 | `postgres/quiet-*` | the primary's power cut 24 to 72 times for each version, and whether the replicas followed afterwards |
 | `postgres/explore-*`, `walkback-*` | explorations of each version; the number at the end of a walk back is the branch it started from |
 | `postgres/how-long-*` | two stuck replicas, opened and watched: one that waits for more log, and one that loops |
+| `rqlite/10.11.0/found.log`, `found-3-MB-*` | rqlite nodes that no longer start after a power cut: with a database of 60 MB, and before that with one of 3 MB, in 10.10.2 |
+| `rqlite/10.11.0/walkback.log` | when the first of them was settled |
+| `rqlite/10.11.0/large-two-servers-*` | the same scenario over two servers, 48 futures, nothing found |
+| `rqlite/10.11.0/starts.log` | four forks of the first: 30 starts each, all failed, and then one with the marker removed |
+| `rqlite/10.11.0/half-checkpoint.*` | the same without Ramify and virtual machines: a script, and what it printed for both releases, for the trial fix and for the controls |
+| `rqlite/10.11.0/while-checking.log` | what a node answers from such a file until its check is done |
+| `rqlite/10.11.0/members-differ.log` | two members that differed when they were read, most likely for that reason. The checker now reads again before it says so |
+| `hunts/` | the hunts in rqlite 10.10.2 that led there. `before-the-repair` has findings that were Ramify's fault: a kill reached only a program's first process |
 
 A run of `scripts/reproduce` is not the same twice: the forks are real machines, and drift apart.

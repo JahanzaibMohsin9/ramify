@@ -1,0 +1,20 @@
+     30 1 failed to open store: failed to create on-disk database: failed to ping on-disk database: database disk image is malformed
+marker removed by hand:
+[store] 2026/12/24 22:28:05 node restored in 1.920874804s
+[store] 2026/12/24 22:28:05 node 1 at 10.200.0.1:4002 is now Leader
+[store] 2026/12/24 22:28:11 node restored in 1.860634245s
+     30 1 failed to open store: failed to create on-disk database: failed to ping on-disk database: database disk image is malformed
+marker removed by hand:
+[store] 2026/12/24 22:28:05 node 1 at 10.200.0.1:4002 is now Leader
+[store] 2026/12/24 22:28:10 node restored in 1.122679567s
+[store] 2026/12/24 22:28:14 node restored in 1.203077573s
+     30 1 failed to open store: failed to create on-disk database: failed to ping on-disk database: database disk image is malformed
+marker removed by hand:
+[store] 2026/12/24 22:28:05 node 1 at 10.200.0.1:4002 is now Leader
+[store] 2026/12/24 22:28:10 node restored in 487.576085ms
+[store] 2026/12/24 22:28:13 node restored in 670.227854ms
+     30 1 failed to open store: failed to create on-disk database: failed to ping on-disk database: database disk image is malformed
+marker removed by hand:
+[store] 2026/12/24 22:28:05 node restored in 1.938451648s
+[store] 2026/12/24 22:28:05 node 1 at 10.200.0.1:4002 is now Leader
+[store] 2026/12/24 22:28:11 node restored in 1.470134171s

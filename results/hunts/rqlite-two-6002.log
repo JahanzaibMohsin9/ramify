@@ -1,0 +1,45 @@
+exploring rqlite-10.10.2 from 0b842f607281f840 with seed 6002
+ok      branch   1  depth  0  19.3 s  at 490 ms stall rqlited on 2 for 386 ms | at 371 ms isolate 3 for 353 ms | at 420 ms isolate 3 for 572 ms
+ok      branch   4  depth  0  22.6 s  at 407 ms cut the power of 3, off 180 ms, its drive keeping only what was flushed | at 370 ms stall rqlited on 1 for 1019 ms | at 418 ms kill rqlited on 3, down 236 ms
+ok      branch   3  depth  0  24.3 s  at 660 ms kill rqlited on 3, down 374 ms | at 428 ms cut the power of 3, off 29 ms, its drive keeping only what was flushed | at 375 ms kill rqlited on 1, down 425 ms
+ok      branch   2  depth  0  30.3 s  at 289 ms cut the power of 2, off 88 ms, its drive keeping the first 30% of its cache | at 681 ms cut the power of 1, off 131 ms, its drive keeping the first 55% of its cache | run on for 1500 ms
+ok      branch   5  depth  3  25.5 s  at 44 ms stall rqlited on 3 for 1176 ms | at 528 ms kill rqlited on 2, down 100 ms | at 585 ms cut the power of 2, off 50 ms, its drive keeping only what was flushed
+ok      branch   7  depth  3  22.2 s  at 66 ms stall rqlited on 1 for 1026 ms | at 629 ms isolate 3 for 758 ms | at 41 ms cut the power of 2, off 298 ms, its drive keeping 54% of its cache, any of it
+ok      branch   6  depth  3  32.8 s  at 664 ms stall rqlited on 2 for 384 ms | at 449 ms kill rqlited on 2, down 383 ms | at 488 ms cut the power of 1, off 78 ms, its drive keeping only what was flushed
+ok      branch   8  depth  3  33.5 s  at 628 ms isolate 2 for 336 ms | run on for 1500 ms | at 630 ms cut the power of 1, off 148 ms, its drive keeping the first 72% of its cache
+ok      branch  10  depth  6  19.3 s  at 101 ms cut the power of 2, off 243 ms, its drive keeping 36% of its cache, any of it | at 415 ms stall rqlited on 1 for 371 ms | at 349 ms kill rqlited on 2, down 262 ms
+ok      branch  11  depth  3  11.6 s  at 37 ms stall rqlited on 2 for 1277 ms | at 75 ms isolate 3 for 854 ms | at 439 ms stall rqlited on 3 for 855 ms
+ok      branch   9  depth  6  38.3 s  at 567 ms isolate 1 for 694 ms | at 656 ms cut the power of 1, off 78 ms, its drive keeping 88% of its cache, any of it | at 213 ms cut the power of 1, off 302 ms, its drive keeping the first 27% of its cache
+ok      branch  12  depth  3  31.7 s  at 365 ms cut the power of 3, off 282 ms, its drive keeping 81% of its cache, any of it | at 90 ms stall rqlited on 1 for 864 ms | at 664 ms isolate 1 for 93 ms
+ok      branch  13  depth  9  33.3 s  at 213 ms stall rqlited on 3 for 992 ms | at 607 ms cut the power of 1, off 90 ms, its drive keeping 84% of its cache, any of it | at 59 ms stall rqlited on 1 for 1382 ms
+ok      branch  15  depth  6  38.6 s  at 92 ms isolate 3 for 1124 ms | at 631 ms isolate 2 for 190 ms | at 666 ms cut the power of 1, off 179 ms, its drive keeping the first 98% of its cache
+ok      branch  14  depth  6  66.0 s  at 554 ms kill rqlited on 3, down 402 ms | at 66 ms cut the power of 3, off 228 ms, its drive keeping 65% of its cache, any of it | at 210 ms cut the power of 2, off 308 ms, its drive keeping only what was flushed
+ok      branch  17  depth  9  44.4 s  at 477 ms cut the power of 2, off 126 ms, its drive keeping 43% of its cache, any of it | at 455 ms cut the power of 2, off 138 ms, its drive keeping 12% of its cache, any of it | at 164 ms isolate 1 for 424 ms
+ok      branch  18  depth  6  24.3 s  at 48 ms cut the power of 1, off 291 ms, its drive keeping the first 69% of its cache | run on for 1500 ms | run on for 1500 ms
+ok      branch  16  depth  6  54.2 s  at 519 ms cut the power of 3, off 181 ms, its drive keeping the first 99% of its cache | at 705 ms cut the power of 3, off 185 ms, its drive keeping only what was flushed | at 108 ms cut the power of 3, off 323 ms, its drive keeping only what was flushed
+ok      branch  19  depth  9  18.7 s  at 189 ms isolate 1 for 1045 ms | at 546 ms kill rqlited on 2, down 190 ms | at 657 ms stall rqlited on 3 for 248 ms
+ok      branch  20  depth 12  22.7 s  run on for 1500 ms | run on for 1500 ms | at 571 ms stall rqlited on 3 for 669 ms
+ok      branch  21  depth  3  36.2 s  at 611 ms isolate 2 for 766 ms | run on for 1500 ms | at 337 ms cut the power of 2, off 241 ms, its drive keeping the first 78% of its cache
+ok      branch  23  depth  9  39.7 s  at 265 ms stall rqlited on 2 for 373 ms | at 505 ms stall rqlited on 2 for 589 ms | at 245 ms kill rqlited on 2, down 483 ms
+ok      branch  24  depth  9  35.1 s  at 25 ms kill rqlited on 1, down 83 ms | at 389 ms stall rqlited on 2 for 569 ms | run on for 1500 ms
+unsure  branch  22  depth  9  52.9 s  at 437 ms kill rqlited on 2, down 67 ms | at 521 ms cut the power of 2, off 36 ms, its drive keeping only what was flushed | at 334 ms kill rqlited on 3, down 233 ms
+        members agree (member 1): cannot read 10.200.0.1:4001: Post "http://10.200.0.1:4001/db/query?level=none": dial tcp 10.200.0.1:4001: connect: connection refused
+ok      branch  27  depth  6  30.0 s  run on for 1500 ms | run on for 1500 ms | at 621 ms kill rqlited on 1, down 338 ms
+ok      branch  25  depth 15  50.9 s  at 237 ms isolate 2 for 812 ms | at 553 ms cut the power of 1, off 81 ms, its drive keeping the first 11% of its cache | run on for 1500 ms
+ok      branch  28  depth 12  44.7 s  at 212 ms isolate 1 for 871 ms | run on for 1500 ms | at 143 ms isolate 3 for 332 ms
+ok      branch  26  depth  9  57.4 s  at 690 ms cut the power of 1, off 181 ms, its drive keeping the first 92% of its cache | at 183 ms kill rqlited on 1, down 580 ms | run on for 1500 ms
+ok      branch  29  depth 12  33.7 s  at 105 ms kill rqlited on 1, down 259 ms | at 283 ms kill rqlited on 1, down 94 ms | run on for 1500 ms
+ok      branch  32  depth  6  24.1 s  run on for 1500 ms | at 144 ms kill rqlited on 3, down 95 ms | at 263 ms isolate 1 for 284 ms
+ok      branch  31  depth  9  32.3 s  run on for 1500 ms | at 624 ms stall rqlited on 2 for 653 ms | at 718 ms stall rqlited on 3 for 419 ms
+ok      branch  33  depth 15  31.6 s  run on for 1500 ms | at 44 ms kill rqlited on 3, down 483 ms | at 672 ms isolate 1 for 726 ms
+ok      branch  30  depth 18  83.2 s  at 327 ms stall rqlited on 3 for 1038 ms | at 631 ms cut the power of 2, off 99 ms, its drive keeping only what was flushed | at 640 ms cut the power of 3, off 142 ms, its drive keeping only what was flushed
+ok      branch  34  depth 12  48.5 s  at 717 ms stall rqlited on 1 for 190 ms | at 329 ms cut the power of 3, off 117 ms, its drive keeping the first 59% of its cache | run on for 1500 ms
+ok      branch  36  depth  9  36.1 s  at 422 ms stall rqlited on 2 for 877 ms | at 61 ms cut the power of 1, off 264 ms, its drive keeping 13% of its cache, any of it | run on for 1500 ms
+ok      branch  37  depth  9  22.1 s  at 700 ms stall rqlited on 1 for 694 ms | at 277 ms stall rqlited on 2 for 272 ms | at 309 ms kill rqlited on 2, down 221 ms
+ok      branch  38  depth 12  31.3 s  at 511 ms kill rqlited on 1, down 328 ms | at 13 ms kill rqlited on 1, down 737 ms | run on for 1500 ms
+ok      branch  39  depth 15  21.9 s  at 35 ms kill rqlited on 3, down 570 ms | run on for 1500 ms | at 711 ms isolate 2 for 364 ms
+ok      branch  40  depth 12  26.4 s  at 306 ms cut the power of 3, off 132 ms, its drive keeping 58% of its cache, any of it | run on for 1500 ms | run on for 1500 ms
+unsure  branch  35  depth 12  165.6 s  at 274 ms cut the power of 2, off 94 ms, its drive keeping only what was flushed | at 176 ms isolate 3 for 1291 ms | at 30 ms cut the power of 2, off 108 ms, its drive keeping only what was flushed
+        members agree (member 1): cannot read 10.200.0.2:4001: Post "http://10.200.0.2:4001/db/query?level=none": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+40 branches, 0 findings, 448 s
+the journal is in ~/rqruns-two/rqlite-10.10.2-1798144625
