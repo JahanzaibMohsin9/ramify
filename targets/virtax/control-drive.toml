@@ -1,0 +1,48 @@
+# The same as control.toml, on a drive whose cache a power cut can lose: does everything that a control node promises reach
+# its disk first?
+name = "virtax-control-drive"
+drive = "/data"
+image = "mirror.gcr.io/library/ubuntu:26.04"
+members = 3
+cpus = 1
+memory_mib = 512
+warm_up_ms = 2000
+# This member's changes have come through.
+ready = ["/opt/ctlcheck", "kept", "{ip}"]
+
+[files]
+"/opt/virtax-control" = "bin/virtax-control"
+"/opt/ctlcheck" = "bin/ctlcheck"
+"/etc/ssl/certs/ca-certificates.crt" = "bin/ca-certificates.crt"
+
+[[programs]]
+name = "control"
+argv = ["/opt/ctlcheck", "node", "{index}", "{each:{ip}}"]
+
+[[programs]]
+name = "load"
+load = true
+argv = ["/opt/ctlcheck", "load", "{index}", "{ip}", "8"]
+
+[[programs]]
+name = "compact"
+load = true
+argv = ["/opt/ctlcheck", "compact", "2000"]
+
+[[checks]]
+name = "nodes follow"
+on = 1
+argv = ["/opt/ctlcheck", "follows", "{each:{ip}}"]
+
+[[checks]]
+name = "nodes agree"
+on = 1
+argv = ["/opt/ctlcheck", "same", "{each:{ip}}"]
+
+[[checks]]
+name = "acknowledged changes are kept"
+argv = ["/opt/ctlcheck", "kept", "{ip}"]
+
+[[checks]]
+name = "no node finds itself wrong"
+argv = ["/opt/ctlcheck", "said"]

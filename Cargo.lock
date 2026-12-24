@@ -1031,6 +1031,7 @@ name = "ramify-agent"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "fastrand",
  "libc",
  "ramify-wire",
  "tokio",

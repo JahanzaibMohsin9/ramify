@@ -32,6 +32,10 @@ pub struct Scenario {
     /// Files put into every member: the path there, and the path here, from the scenario's own directory.
     #[serde(default)]
     pub files: BTreeMap<String, String>,
+    /// A directory that lies on a drive of its own in every member. When the power goes, that drive may lose, in any
+    /// combination, what was written since its last flush, as real ones do. Without it, a power cut loses only what the
+    /// kernel had not written.
+    pub drive: Option<String>,
     pub programs: Vec<Program>,
     pub checks: Vec<Check>,
     /// A command that ends with 0 on a member once the cluster is of use to it. Asked over and over before the warm-up.
@@ -149,6 +153,9 @@ impl Scenario {
     }
 
     async fn warm(&self, cluster: &Cluster) -> Result<()> {
+        if let Some(path) = &self.drive {
+            each(&cluster.members, |member| member.drive(path)).await.into_iter().collect::<Result<Vec<_>>>()?;
+        }
         for (path, bytes) in &self.contents {
             each(&cluster.members, |member| member.put(path, bytes)).await.into_iter().collect::<Result<Vec<_>>>()?;
         }

@@ -1,0 +1,31 @@
+#!/bin/bash
+# Cuts the power of a machine again and again while a program writes to its drive, and asks of each cut: is everything
+# there that was flushed? Is something gone that was not? And is the file system whole, to e2fsck too?
+#   scripts/drive-check [ROUNDS] [WIDTH]
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit
+export ramify=${RAMIFY:-target/x86_64-unknown-linux-musl/release/ramify} scenario=targets/drive/drive.toml
+rounds=${1:-6} width=${2:-6}
+"$ramify" explore "$scenario" --branches 1 --steps 1 --faults kill --runs "$(mktemp -d)" >/dev/null
+point=$("$ramify" ls | awk '$1 == "point" && index($NF, "drive-root-") == 1 && !found { print $2; found = 1 }')
+export point
+once() { # once KEEP IN_ORDER
+    local cluster says
+    cluster=$("$ramify" fork "$point" --name drive) || exit 1
+    for _ in 1 2 3; do
+        sleep 1.$((RANDOM % 900 + 100))
+        "$ramify" strike "$scenario" "$cluster" "{\"lasts\":0,\"at\":0,\"fault\":{\"kind\":\"power_cut\",\"member\":1,
+            \"down\":0,\"cache\":{\"keep\":$1,\"in_order\":$2,\"seed\":$((RANDOM * 32768 + RANDOM))}}}"
+        sleep 1
+        says=$("$ramify" exec "$cluster" 1 -- tail -n 1 /var/log/ramify/writer.log)
+        echo "keep $1 in order $2: $says"
+    done
+    # shellcheck disable=SC2016
+    "$ramify" exec "$cluster" 1 --seconds 30 -- sh -c 'pkill ramify-mesh; sleep 0.3
+        of=$(findmnt -no SOURCE /data) && umount /data && e2fsck -fn "$of" >/tmp/said 2>&1
+        echo "e2fsck ended with $?: $(tail -n 1 /tmp/said)"; dmesg | grep -i "ext4-fs error"; true'
+    "$ramify" rm "$cluster" >/dev/null
+}
+export -f once
+for _ in $(seq "$rounds"); do for how in "0 false" "500 false" "500 true" "1000 false"; do echo "$how"; done; done |
+    xargs -P "$width" -I{} bash -c 'once {}'

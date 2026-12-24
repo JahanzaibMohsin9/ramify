@@ -99,6 +99,15 @@ impl Member {
         self.call("ShiftClock", ShiftClockRequest { by_ms }, Duration::from_secs(10)).await
     }
 
+    /// Mounts the drive of the app's own, or does nothing when it is there.
+    pub async fn drive(&self, path: &str) -> Result<Done> {
+        self.call("Drive", DriveRequest { path: path.into() }, Duration::from_secs(20)).await
+    }
+
+    pub async fn cut_drive(&self, request: CutDriveRequest) -> Result<DriveCut> {
+        self.call("CutDrive", request, Duration::from_secs(20)).await
+    }
+
     pub async fn run(&self, name: &str, argv: &[String]) -> Result<Done> {
         let request = RunRequest { name: name.into(), argv: argv.to_vec(), env: Default::default() };
         self.call("Run", request, Duration::from_secs(10)).await

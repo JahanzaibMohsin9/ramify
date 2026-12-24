@@ -5,7 +5,10 @@
 //! an inconsistent snapshot, the bytes sent anew differ from those received, and the chain breaks. With records that
 //! repeat, TCP would quietly mend the damage and the test would see nothing.
 //!
-//! `ramify-mesh run INDEX MEMBERS` streams; `ramify-mesh report` says how it stands.
+//! `ramify-mesh run INDEX MEMBERS` streams; `ramify-mesh report` says how it stands. `ramify-mesh drive PATH` is another
+//! test, of the drive that an app can have: see [`drive`].
+
+mod drive;
 
 use std::io::{BufReader, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
@@ -130,6 +133,8 @@ fn main() -> std::io::Result<()> {
             println!("{}", std::fs::read_to_string(STATE)?);
             Ok(())
         }
-        _ => Err(std::io::Error::other("usage: ramify-mesh run INDEX MEMBERS | report")),
+        ["drive", path] => drive::run(path.as_ref(), false),
+        ["drive", path, "careless"] => drive::run(path.as_ref(), true),
+        _ => Err(std::io::Error::other("usage: ramify-mesh run INDEX MEMBERS | report | drive PATH")),
     }
 }

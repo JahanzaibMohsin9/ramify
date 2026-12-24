@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use anyhow::{Result, anyhow, bail};
 use fastrand::Rng;
-use ramify_wire::agent::Link;
+use ramify_wire::agent::{CutDriveRequest, Link};
 use serde::{Deserialize, Serialize};
 
 use crate::cluster::{Cluster, GroupPoint, How, each};
@@ -20,7 +20,13 @@ pub enum Fault {
     /// A program is killed (SIGKILL), and started again.
     Kill { program: String, member: u32, down: u64 },
     /// A machine loses its power, and with it everything not flushed to disk.
-    PowerCut { member: u32, down: u64 },
+    PowerCut {
+        member: u32,
+        down: u64,
+        /// What the drive had not made lasting, and is there all the same. Without it, nothing of that is.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cache: Option<Cache>,
+    },
     /// A program stands still, as in a long garbage collection or on a starved host.
     Stall { program: String, member: u32, lasts: u64 },
     /// A member and the others hear nothing of each other.
@@ -33,6 +39,17 @@ pub enum Fault {
     Clock { member: u32, by: i64 },
     /// A machine is moved to another server while it runs.
     Move { member: u32 },
+}
+
+/// What is kept of the writes in a drive's cache when the power goes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Cache {
+    /// In thousandths.
+    pub keep: u32,
+    /// The writes that came first, and not any of them.
+    #[serde(default)]
+    pub in_order: bool,
+    pub seed: u64,
 }
 
 /// A stretch of a future: how long it runs, and what goes wrong in it, and when.
@@ -55,7 +72,15 @@ impl fmt::Display for Fault {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Kill { program, member, down } => write!(f, "kill {program} on {member}, down {down} ms"),
-            Self::PowerCut { member, down } => write!(f, "cut the power of {member}, off {down} ms"),
+            Self::PowerCut { member, down, cache } => {
+                write!(f, "cut the power of {member}, off {down} ms")?;
+                let Some(Cache { keep, in_order, .. }) = cache else { return Ok(()) };
+                match (keep / 10, in_order) {
+                    (0, _) => write!(f, ", its drive keeping only what was flushed"),
+                    (part, true) => write!(f, ", its drive keeping the first {part}% of its cache"),
+                    (part, false) => write!(f, ", its drive keeping {part}% of its cache, any of it"),
+                }
+            }
             Self::Stall { program, member, lasts } => write!(f, "stall {program} on {member} for {lasts} ms"),
             Self::Isolate { member, lasts } => write!(f, "isolate {member} for {lasts} ms"),
             Self::Deafen { member, lasts } => write!(f, "deafen {member} for {lasts} ms"),
@@ -82,6 +107,14 @@ impl fmt::Display for Step {
     }
 }
 
+impl Cache {
+    /// A third of the time nothing is kept; else a part, in the order written or not.
+    fn draw(random: &mut Rng) -> Self {
+        let keep = if random.u8(..3) == 0 { 0 } else { random.u32(50..=1000) / 10 * 10 };
+        Self { keep, in_order: random.bool(), seed: random.u64(..1 << 48) }
+    }
+}
+
 impl Step {
     #[must_use]
     pub fn quiet(lasts: u64) -> Self {
@@ -102,7 +135,10 @@ impl Step {
         let while_ = random.u64(most / 10..most);
         let fault = match kinds[random.usize(..kinds.len())].as_str() {
             "kill" => Fault::Kill { program, member, down: while_ / 2 },
-            "power" => Fault::PowerCut { member, down: while_ / 4 },
+            "power" => {
+                let cache = scenario.drive.is_some().then(|| Cache::draw(random));
+                Fault::PowerCut { member, down: while_ / 4, cache }
+            }
             "stall" => Fault::Stall { program, member, lasts: while_ },
             "isolate" => Fault::Isolate { member, lasts: while_ },
             "deafen" => Fault::Deafen { member, lasts: while_ },
@@ -200,7 +236,13 @@ impl Fault {
                 let member = member(cluster, *index)?;
                 must_run(member.signal(program, 9).await?.was_running, program, member)?;
             }
-            Self::PowerCut { member: index, .. } => cluster.power_off(member(cluster, *index)?).await?,
+            Self::PowerCut { member: index, cache, .. } => {
+                let member = member(cluster, *index)?;
+                if let Some(Cache { keep, in_order, seed }) = *cache {
+                    member.cut_drive(CutDriveRequest { keep, in_order, seed }).await?;
+                }
+                cluster.power_off(member).await?;
+            }
             Self::Stall { program, member: index, .. } => {
                 let member = member(cluster, *index)?;
                 must_run(member.signal(program, 19).await?.was_running, program, member)?;

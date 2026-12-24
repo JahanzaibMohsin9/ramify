@@ -20,6 +20,12 @@ service Agent {
   // Moves this machine's wall clock, relative to where it stands.
   rpc ShiftClock(ShiftClockRequest) returns (Done);
 
+  // Mounts the app's own drive at `path`, whose cache a power cut can lose. Asking again changes nothing.
+  rpc Drive(DriveRequest) returns (Done);
+  // The power goes: decides what of the drive's cache is kept, and nothing reaches the drive any more. The machine is
+  // to be stopped next.
+  rpc CutDrive(CutDriveRequest) returns (DriveCut);
+
   // Starts a program of the app. It is frozen and captured with everything else.
   rpc Run(RunRequest) returns (Done);
   // Signals a program and waits until it has ended, when asked to.
@@ -82,6 +88,20 @@ message Link {
 }
 message SetLinksRequest { repeated Link links = 1; }
 message ShiftClockRequest { sint64 by_ms = 1; }
+
+message DriveRequest { string path = 1; }
+message CutDriveRequest {
+  // How much of the cache is kept, in thousandths.
+  uint32 keep = 1;
+  // Whether that is what was written first, and not any of it.
+  bool in_order = 2;
+  uint64 seed = 3;
+}
+message DriveCut {
+  // How many blocks had been written since the last flush, and how many of them kept a content from since then.
+  uint64 held = 1;
+  uint64 kept = 2;
+}
 
 message RunRequest { string name = 1; repeated string argv = 2; map<string, string> env = 3; }
 message KillRequest { string name = 1; int32 signal = 2; bool wait = 3; uint32 after_ms = 4; }

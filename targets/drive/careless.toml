@@ -1,0 +1,15 @@
+# The same as drive.toml, but the program promises without flushing: it has to be found out.
+name = "drive-careless"
+image = "mirror.gcr.io/library/ubuntu:26.04"
+members = 1
+memory_mib = 384
+warm_up_ms = 1000
+drive = "/data"
+
+[[programs]]
+name = "writer"
+argv = ["/virtax/services/ramify/bin/ramify-mesh", "drive", "/data", "careless"]
+
+[[checks]]
+name = "the file system is whole"
+argv = ["sh", "-c", "! dmesg | grep -i 'ext4-fs error'"]

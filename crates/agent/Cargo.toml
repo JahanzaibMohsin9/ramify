@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+fastrand = "2"
 libc.workspace = true
 ramify-wire.workspace = true
 tokio.workspace = true

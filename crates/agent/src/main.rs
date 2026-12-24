@@ -1,6 +1,7 @@
 //! The agent of Ramify: a Virtax guest service that runs inside every machine of a cluster.
 
 mod app;
+mod drive;
 mod overlay;
 mod snapshot;
 
@@ -18,6 +19,7 @@ use tokio_stream::wrappers::UnixListenerStream;
 use tonic::{Request, Response, Status};
 
 use app::App;
+use drive::{Cut, Drive};
 use overlay::{Overlay, Rule};
 
 /// A freeze that has not been released.
@@ -33,6 +35,7 @@ struct Hold {
 struct Inner {
     app: App,
     overlay: Option<Arc<Overlay>>,
+    drive: Option<Arc<Drive>>,
     hold: Option<Hold>,
     epoch: u64,
     /// The last freeze that ran out before it was released.
@@ -256,6 +259,34 @@ impl Agent for Service {
         Ok(Response::new(Done {}))
     }
 
+    async fn drive(&self, request: Request<DriveRequest>) -> Answer<Done> {
+        let path = std::path::PathBuf::from(request.into_inner().path);
+        if !path.is_absolute() || path.parent().is_none() {
+            return Err(Status::invalid_argument("a drive is mounted at an absolute path, and not at the root"));
+        }
+        let service = self.clone();
+        let mounted = tokio::task::spawn_blocking(move || -> anyhow::Result<()> {
+            let mut inner = service.inner();
+            match &inner.drive {
+                Some(drive) if drive.path == path => {}
+                Some(drive) => return Err(anyhow!("the drive is mounted at {} already", drive.path.display())),
+                None => inner.drive = Some(Arc::new(Drive::mount(&path)?)),
+            }
+            Ok(())
+        });
+        mounted.await.map_err(|error| failed(error.into()))?.map_err(failed)?;
+        Ok(Response::new(Done {}))
+    }
+
+    async fn cut_drive(&self, request: Request<CutDriveRequest>) -> Answer<DriveCut> {
+        let CutDriveRequest { keep, in_order, seed } = request.into_inner();
+        let drive = self.inner().drive.clone();
+        let drive = drive.ok_or_else(|| Status::failed_precondition("the machine has no drive of the app's own"))?;
+        let cut = tokio::task::spawn_blocking(move || drive.cut(Cut { keep, in_order, seed }));
+        let (held, kept) = cut.await.map_err(|error| failed(error.into()))?.map_err(failed)?;
+        Ok(Response::new(DriveCut { held: held as u64, kept: kept as u64 }))
+    }
+
     async fn run(&self, request: Request<RunRequest>) -> Answer<Done> {
         let request = request.into_inner();
         let mut inner = self.inner();
@@ -346,7 +377,8 @@ async fn main() -> anyhow::Result<()> {
         Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
         _ => {}
     }
-    let inner = Inner { app: App::new()?, overlay: None, hold: None, epoch: 0, ran_out: None, clock_off: 0 };
+    let inner =
+        Inner { app: App::new()?, overlay: None, drive: None, hold: None, epoch: 0, ran_out: None, clock_off: 0 };
     let service = Service(Arc::new(Mutex::new(inner)));
     let listener = UnixListener::bind(&socket)?;
     println!("the agent serves on {socket}");

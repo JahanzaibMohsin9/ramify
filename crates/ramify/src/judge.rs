@@ -107,6 +107,9 @@ pub async fn start_missing(scenario: &Scenario, cluster: &Cluster, on: &[u32]) -
         if !on.is_empty() && !on.contains(&member.index) {
             return Ok(());
         }
+        if let Some(path) = &scenario.drive {
+            member.drive(path).await?;
+        }
         let status = member.status().await?;
         for program in &scenario.programs {
             if !status.programs.iter().any(|now| now.name == program.name && now.running) {

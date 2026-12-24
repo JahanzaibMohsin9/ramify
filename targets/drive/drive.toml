@@ -1,0 +1,16 @@
+# The drive that a scenario can give its app, as the system under test. What was flushed has to outlive every power cut,
+# or whatever is found on such a drive means nothing. The program looks when it starts, and ends when a promise is broken.
+name = "drive"
+image = "mirror.gcr.io/library/ubuntu:26.04"
+members = 1
+memory_mib = 384
+warm_up_ms = 1000
+drive = "/data"
+
+[[programs]]
+name = "writer"
+argv = ["/virtax/services/ramify/bin/ramify-mesh", "drive", "/data"]
+
+[[checks]]
+name = "the file system is whole"
+argv = ["sh", "-c", "! dmesg | grep -i 'ext4-fs error'"]

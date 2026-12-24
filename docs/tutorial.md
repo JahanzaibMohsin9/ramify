@@ -144,6 +144,12 @@ argv = ["/opt/pgcheck", "kept", "10.200.0.1", "/acknowledged"]
 
 Each check runs on every member, or on one with `on = 1`. It gets 40 s, or as long as you say with `seconds = 120`.
 
+If your system keeps data that must outlive a power cut, say where, and cuts get as harsh as on real drives ([how](drives.md)):
+
+```toml
+drive = "/data"
+```
+
 `ready` names a command that ends with 0 once the system is up. The first group point is taken a little after that. The system is checked there without any fault, and Ramify refuses to go on if a promise is broken already.
 
 What we learned the hard way:
