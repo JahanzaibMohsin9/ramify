@@ -1,5 +1,5 @@
 # rqlite 10.10.2, the newest release when this was written, on a drive whose cache a power cut can lose. It is told to
-# take a snapshot every few writes, so that a crash often falls into one. No bug is known to be in reach of these faults.
+# take a snapshot every few writes, so that a crash often falls into one.
 name = "rqlite-10.10.2"
 image = "mirror.gcr.io/library/alpine:3.22"
 members = 3
