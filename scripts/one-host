@@ -1,0 +1,75 @@
+#!/bin/bash
+# Makes the machine it runs on a Virtax cluster of one host, in a directory of its own, for a try of Ramify:
+#   scripts/one-host [DIRECTORY] [POOL]     (./virtax and 40GiB when left out)
+# Needs x86-64, KVM, a Debian or Ubuntu with a kernel of 6.17 or newer, an ssh server, and sudo without a password.
+# It downloads Virtax's own installer from its release, checks it against the release's sums, and lets the installer
+# reach this machine by ssh with a key made for that. Virtax's licence is its own: see its release.
+set -euo pipefail
+version=${VIRTAX_VERSION:-0.1.20} pool=${2:-40GiB}
+mkdir -p "${1:-virtax}" && cd "${1:-virtax}"
+[ -e /dev/kvm ] || { echo "one-host: this machine has no /dev/kvm" >&2; exit 1; }
+sudo -n true || { echo "one-host: sudo asks for a password" >&2; exit 1; }
+
+base=https://github.com/boxd-sh/virtax/releases/download/v$version
+for file in SHA256SUMS virtax-install-linux-x86_64 vx-linux-x86_64.tar.gz; do
+    curl -fsSL --retry 5 -o "$file" "$base/$file"
+done
+grep -E ' \*?(virtax-install-linux-x86_64|vx-linux-x86_64.tar.gz)$' SHA256SUMS | sha256sum -c --quiet
+install -m 755 virtax-install-linux-x86_64 virtax-install
+tar -xzf vx-linux-x86_64.tar.gz
+sudo install -m 755 "$(find . -type f -name vx | head -1)" /usr/local/bin/vx
+
+# The address and the card that this machine reaches the internet by.
+read -r card address < <(ip -4 route get 1.1.1.1 | sed -n 's/.* dev \([^ ]*\) .*src \([^ ]*\).*/\1 \2/p')
+if ! ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$USER@$address" true 2>/dev/null; then
+    mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    [ -e ~/.ssh/id_ed25519 ] || ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519
+    cat ~/.ssh/id_ed25519.pub >>~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys
+    ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$USER@$address" true
+fi
+
+if [ ! -e cluster.toml ]; then
+    cat >cluster.toml <<T
+# One host as a whole Virtax cluster, made by Ramify's scripts/one-host.
+[release]
+url = "https://storage.googleapis.com/virtax-releases"
+version = "$version"
+
+[cluster]
+ssh = "$USER@$address"
+at = "$address"
+name_servers = ["1.1.1.1", "8.8.8.8"]
+
+[[cluster.ranges]]
+name = "ports"
+use = "ports"
+blocks = ["$address/32"]
+only = [{ from = 30000, to = 32767 }]
+
+[cluster.worker]
+outside = "$card"
+
+[[control]]
+name = "ctl-0"
+
+[[worker]]
+name = "worker-0"
+
+[worker.storage.pools.local]
+file = "/var/lib/virtax/pool.img"
+size = "$pool"
+
+[[ingress]]
+name = "ingress-0"
+addresses = ["$address"]
+T
+fi
+./virtax-install up cluster.toml
+cat >env <<T
+export VIRTAX_API=$address VIRTAX_API_KEY=$(cat .virtax-state/api-key) PATH=$PWD:\$PATH
+T
+chmod 600 env
+# shellcheck disable=SC1091
+. ./env
+vx node list
+echo "The cluster is $PWD/cluster.toml. For vx and Ramify:  . $PWD/env"

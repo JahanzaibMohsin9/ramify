@@ -1,0 +1,47 @@
+name: hunt
+# Explores a scenario on several of GitHub's machines at once, each a Virtax cluster of its own with a seed of its own.
+# Every finding is walked back where it was found, and the reports are kept with the run.
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: The scenario
+        default: targets/rqlite/current.toml
+      faults:
+        description: The faults, or nothing for all
+        default: kill,power,stall,isolate
+      minutes:
+        description: For how long each machine explores
+        default: "30"
+permissions:
+  contents: read
+jobs:
+  hunt:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3, 4]
+    env:
+      SCENARIO: ${{ inputs.scenario }}
+      FAULTS: ${{ inputs.faults }}
+      MINUTES: ${{ inputs.minutes }}
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/cluster
+      - run: '"$(dirname "$SCENARIO")/build"'
+      - name: Explore
+        run: scripts/hunt "$SCENARIO" "$MINUTES" "$SEED" 1 "$FAULTS" | tee hunt.log
+      - if: always()
+        run: |
+          { echo '```'; grep -vE '^ok' hunt.log | cut -c1-600 | tail -60; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: hunt-${{ matrix.seed }}
+          path: |
+            runs/
+            hunt.log
+          retention-days: 30

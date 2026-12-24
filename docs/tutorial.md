@@ -6,7 +6,7 @@ You need one server with KVM, and an account on it with `sudo` that needs no pas
 
 ## 1. Virtax
 
-Follow [Install a cluster](https://docs.virtax.dev/setup/install), with the file for one host. Name the version, so that you get the one this was tested with:
+On an empty Ubuntu 26.04 server, `scripts/one-host` of this repository does this step for you, and says what to do next. Else follow [Install a cluster](https://docs.virtax.dev/setup/install), with the file for one host. Name the version, so that you get the one this was tested with:
 
 ```toml
 [release]

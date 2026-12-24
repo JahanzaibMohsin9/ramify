@@ -157,9 +157,15 @@ Cutting a virtual machine's power is kinder than cutting a server's: its memory 
 
 The agent serves the drive to the guest's kernel, which has its own ext4 on it, with its real journal. So what an app finds after a cut is what this kernel leaves on such a drive, and nothing is made up. The cache is part of the machine, so it is captured and forked too: one moment can lose its power in many ways. [How it works, and how we know that it loses nothing that was flushed](docs/drives.md).
 
+## See it prove itself
+
+You need no server to check what is said here. The workflow [prove](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml) starts from nothing on GitHub's own machine: it makes that a Virtax cluster, builds Ramify, captures and forks three machines under load, shows that the same test fails when they are captured one after another, finds a real bug of etcd 3.5.5, and walks back to when it was certain. That takes eight minutes. Its log is public, and a fork of this repository can run it too, under Actions.
+
 ## Run it
 
 New to all of this? [The tutorial](docs/tutorial.md) goes from an empty server to a real bug, opened at the instant it happened, and then to a test of your own system.
+
+On an empty Ubuntu 26.04 with KVM, `scripts/one-host` makes the server a Virtax cluster first.
 
 You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; the numbers here were measured on 0.1.17, and it is tested on 0.1.20), with `vx` and `virtax-install`.
 

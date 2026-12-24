@@ -1,0 +1,32 @@
+name: A Virtax cluster with Ramify on it
+description: Makes GitHub's own machine a Virtax cluster of one host, builds Ramify, and registers its agent there.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+      with:
+        go-version-file: targets/postgres/check/go.mod
+        cache: false
+    - name: What this machine is
+      shell: bash
+      run: uname -r; nproc; free -h; df -h /; ls -l /dev/kvm; systemctl is-active ssh || sudo systemctl start ssh
+    - name: Virtax, from nothing
+      shell: bash
+      run: |
+        sudo chmod 666 /dev/kvm
+        scripts/one-host ~/virtax 24GiB
+        echo "::add-mask::$(cat ~/virtax/.virtax-state/api-key)"
+        sed 's/^export //' ~/virtax/env | tr ' ' '\n' | grep ^VIRTAX_API >>"$GITHUB_ENV"
+    - name: Ramify, built and registered
+      shell: bash
+      run: |
+        sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
+        curl -fsSLo /tmp/crane.tgz https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz
+        echo "0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0  /tmp/crane.tgz" | sha256sum -c
+        sudo tar -xzf /tmp/crane.tgz -C /usr/local/bin crane
+        address=$(sed -n 's/^at = "\(.*\)"/\1/p' ~/virtax/cluster.toml)
+        mkdir -p ~/registry
+        nohup crane registry serve --address "$address:5000" --disk ~/registry >/tmp/registry.log 2>&1 &
+        scripts/setup ~/virtax/cluster.toml "$address:5000"
+        ln -s "$PWD/target/x86_64-unknown-linux-musl/release/ramify" ~/virtax/ramify
+        echo "$HOME/virtax" >>"$GITHUB_PATH"

@@ -32,7 +32,8 @@ jobs:
           go-version-file: targets/postgres/check/go.mod
           cache-dependency-path: targets/*/check/go.sum
       - run: shellcheck --severity=warning $(grep -rlE '^#!/bin/bash' scripts targets --include='*' --exclude-dir=bin)
-      - run: for target in etcd postgres; do (cd targets/$target/check && test -z "$(gofmt -l .)" && go vet .); done
+      - run: for target in etcd postgres rqlite; do (cd targets/$target/check && test -z "$(gofmt -l .)" && go vet .); done
       - run: targets/etcd/build
       - run: targets/postgres/build
+      - run: targets/rqlite/build
       - run: scripts/checks-can-fail

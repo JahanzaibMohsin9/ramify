@@ -1,0 +1,43 @@
+name: prove
+# Everything from nothing, on GitHub's own machine: makes it a Virtax cluster, builds Ramify, and has it find a real bug of
+# etcd. Run it yourself: fork the repository, and start this under Actions. The report is kept with the run.
+on:
+  workflow_dispatch:
+  push:
+    branches: [prove]
+permissions:
+  contents: read
+concurrency:
+  group: prove-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  prove:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/cluster
+      - name: Are its captures of one instant?
+        run: ramify selftest --rounds 3 | tee selftest.log && tail -1 selftest.log | sed 's/^/**Captures** /' >>"$GITHUB_STEP_SUMMARY"
+      - name: Would the test notice if they were not?
+        run: ramify selftest --rounds 3 --control apart | tee control.log && tail -1 control.log | sed 's/^/**The control** /' >>"$GITHUB_STEP_SUMMARY"
+      - name: Find a real bug of etcd 3.5.5
+        run: |
+          targets/etcd/build
+          ramify explore targets/etcd/defrag-3.5.5.toml --faults kill --width 1 --branches 20 | tee explore.log
+          grep -A1 -m1 ^BROKEN explore.log | cut -c1-400 | sed '1s/^/```\n/; $s/$/\n```/' >>"$GITHUB_STEP_SUMMARY"
+      - name: When was it certain?
+        run: |
+          run=$(ls -d runs/etcd-defrag-3.5.5-*)
+          ramify walkback targets/etcd/defrag-3.5.5.toml "$run" --tries 6 --width 1 | tee walkback.log
+          { echo '```'; cat walkback.log; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: report
+          path: |
+            runs/
+            *.log
+          retention-days: 30
+      - if: failure()
+        run: vx machine list; free -h; df -h; sudo journalctl -p warning --no-pager -n 80; cat /tmp/registry.log | tail -20
