@@ -14,10 +14,13 @@ ready = ["/opt/rqcheck", "kept", "{each:{ip}:4001}", "/acknowledged"]
 "/opt/rqlited" = "bin/rqlited-v10.10.2"
 "/opt/rqcheck" = "bin/rqcheck"
 
+# After a power cut, rqlited may find that its database is not the one its last snapshot was made from. It then removes the
+# mark that says so, and ends, with the words "restarting is safe and can be attempted". So it is started again, as any
+# supervisor would. One that ends five times is broken.
 [[programs]]
 name = "rqlited"
-argv = [
-    "/opt/rqlited", "-node-id", "{index}", "-http-addr", "{ip}:4001", "-raft-addr", "{ip}:4002",
+argv = ["/bin/sh", "-c", 'for i in 1 2 3 4 5; do /opt/rqlited "$@"; sleep 0.3; done; exit 1', "rqlited",
+    "-node-id", "{index}", "-http-addr", "{ip}:4001", "-raft-addr", "{ip}:4002",
     "-bootstrap-expect", "3", "-join", "{each:{ip}:4002}",
     "-raft-heartbeat-timeout", "2s", "-raft-election-timeout", "2s",
     "-raft-snap", "64", "-raft-snap-int", "500ms", "/data/rqlite",
