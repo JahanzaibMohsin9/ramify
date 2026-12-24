@@ -1,0 +1,24 @@
+exploring virtax-control from e01aec289840ee00 with seed 9
+ok      branch   3  depth  0  45.8 s  at 8 ms cut the power of 1, off 96 ms | run on for 1500 ms | at 254 ms cut the power of 3, off 207 ms
+ok      branch   4  depth  0  45.8 s  at 163 ms cut the power of 3, off 97 ms | at 357 ms cut the power of 1, off 201 ms | run on for 1500 ms
+ok      branch   1  depth  0  55.7 s  at 391 ms cut the power of 1, off 107 ms | at 497 ms cut the power of 3, off 120 ms | at 666 ms cut the power of 3, off 24 ms
+ok      branch   2  depth  0  55.7 s  at 455 ms cut the power of 2, off 146 ms | at 215 ms cut the power of 2, off 78 ms | at 383 ms cut the power of 1, off 71 ms
+ok      branch   5  depth  3  47.2 s  run on for 1500 ms | at 403 ms cut the power of 2, off 139 ms | at 589 ms cut the power of 2, off 70 ms
+ok      branch   6  depth  3  48.0 s  run on for 1500 ms | at 220 ms cut the power of 2, off 246 ms | at 675 ms cut the power of 3, off 44 ms
+ok      branch   7  depth  3  60.3 s  at 741 ms cut the power of 2, off 69 ms | at 205 ms cut the power of 3, off 75 ms | at 65 ms cut the power of 2, off 41 ms
+ok      branch   8  depth  3  60.2 s  at 283 ms cut the power of 2, off 225 ms | at 221 ms cut the power of 2, off 218 ms | at 746 ms cut the power of 1, off 165 ms
+ok      branch  10  depth  3  71.3 s  at 522 ms cut the power of 2, off 141 ms | run on for 1500 ms | at 558 ms cut the power of 2, off 143 ms
+ok      branch  11  depth  6  65.5 s  run on for 1500 ms | at 86 ms cut the power of 2, off 69 ms | at 531 ms cut the power of 3, off 175 ms
+ok      branch   9  depth  6  87.5 s  at 597 ms cut the power of 2, off 170 ms | at 714 ms cut the power of 1, off 175 ms | at 208 ms cut the power of 2, off 201 ms
+ok      branch  12  depth  6  66.3 s  at 323 ms cut the power of 2, off 179 ms | at 408 ms cut the power of 3, off 68 ms | at 44 ms cut the power of 1, off 318 ms
+ok      branch  15  depth  6  54.2 s  run on for 1500 ms | at 623 ms cut the power of 3, off 29 ms | at 667 ms cut the power of 3, off 34 ms
+ok      branch  14  depth  9  68.5 s  at 511 ms cut the power of 2, off 106 ms | at 129 ms cut the power of 3, off 205 ms | at 665 ms cut the power of 3, off 57 ms
+ok      branch  17  depth  9  30.7 s  at 723 ms cut the power of 2, off 144 ms | run on for 1500 ms | at 58 ms cut the power of 3, off 233 ms
+BROKEN  branch  13  depth  9  93.0 s  at 500 ms cut the power of 2, off 202 ms | at 129 ms cut the power of 1, off 193 ms | at 149 ms cut the power of 3, off 149 ms
+        nodes follow (member 1): 10.200.0.2 answers, but has not come to a change that was agreed 30 s ago
+BROKEN  branch  16  depth  9  101.4 s  at 445 ms cut the power of 2, off 222 ms | at 609 ms cut the power of 1, off 118 ms | at 730 ms cut the power of 3, off 184 ms
+        nodes follow (member 1): 10.200.0.2 answers, but has not come to a change that was agreed 30 s ago
+ok      branch  18  depth  9  33.2 s  run on for 1500 ms | at 321 ms cut the power of 1, off 225 ms | at 614 ms cut the power of 1, off 103 ms
+ok      branch  19  depth  9  29.0 s  run on for 1500 ms | at 600 ms cut the power of 1, off 211 ms | at 412 ms cut the power of 1, off 174 ms
+19 branches, 2 findings, 303 s
+the journal is in runs/virtax-control-1798142667

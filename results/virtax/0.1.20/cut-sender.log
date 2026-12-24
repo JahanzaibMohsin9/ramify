@@ -1,0 +1,129 @@
+== 0.1.20 as released
+virtax-control 3 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control 3 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 3 ms
+virtax-control 3 after: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control 3 2026-12-24T19:35:42.914631Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004436503s why=its connection was given up
+virtax-control 2 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control 2 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 3 ms
+virtax-control 2 after: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control 2 2026-12-24T19:35:42.716470Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.00516137s why=its connection was given up
+virtax-control 1 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control 1 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 3 ms
+virtax-control 1 after: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control 1 2026-12-24T19:35:42.743134Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004992534s why=its connection was given up
+virtax-control 1 halfway: the leader was 2, node 3 was behind at 3 of 3 checks in 30 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control 1 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control 1 halfway: after a restart of node 3: every node came to a new change within 4 ms
+virtax-control 1 2026-12-24T19:35:43.196672Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004066612s why=its connection was given up
+virtax-control 2 halfway: the leader was 2, node 3 was behind at 3 of 3 checks in 30 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control 2 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control 2 halfway: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control 2 2026-12-24T19:35:43.223144Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.00511579s why=its connection was given up
+virtax-control 3 halfway: the leader was 2, node 3 was behind at 3 of 3 checks in 30 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control 3 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control 3 halfway: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control 3 2026-12-24T19:35:43.272919Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.003937707s why=its connection was given up
+== for 10 minutes
+virtax-control 1 after: the leader was 2, node 3 was behind at 0 of 116 checks in 600 s; at the end: every node came to a new change within 14 ms
+virtax-control 1 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 5 ms
+virtax-control 1 after: after a restart of node 3: every node came to a new change within 6 ms
+virtax-control 1 2026-12-24T19:47:58.689595Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004305465s why=its connection was given up
+virtax-control 2 after: the leader was 2, node 3 was behind at 0 of 116 checks in 600 s; at the end: every node came to a new change within 14 ms
+virtax-control 2 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 5 ms
+virtax-control 2 after: after a restart of node 3: every node came to a new change within 5 ms
+virtax-control 2 2026-12-24T19:47:58.715335Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004795524s why=its connection was given up
+virtax-control 2 halfway: the leader was 2, node 3 was behind at 60 of 60 checks in 600 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control 2 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control 2 halfway: after a restart of node 3: every node came to a new change within 6 ms
+virtax-control 2 2026-12-24T19:48:03.695012Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004151892s why=its connection was given up
+virtax-control 1 halfway: the leader was 2, node 3 was behind at 60 of 60 checks in 600 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control 1 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control 1 halfway: after a restart of node 3: every node came to a new change within 4 ms
+virtax-control 1 2026-12-24T19:48:04.270137Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004391722s why=its connection was given up
+== 0.1.20 with fixed-0.1.20.patch
+/home/Jahan/virtax-20/target/release/virtax-control
+-rwxrwxr-x 2 Jahan Jahan 35838112 Dec 24 19:38 /home/Jahan/virtax-20/target/release/virtax-control
+3fffa8aa45ec40e131493e59e11aa1366f79020a2bb9b88c514a2e3acce47d86  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control
+e8d0cb8a4ab48fe1672ec826465f5388859968de356a4a3147065cc9d85fbc5b  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control-0.1.17
+d9d3c7835867522784970b0b54583886875531da622a845b9f59006c45a95cad  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control-0.1.19
+8a504f8ba8ae82028502c222b8bb67db0b381d6a2d02e30b16204303398d6c9f  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control-0.1.20-turn
+virtax-control-0.1.20-turn 1 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 6 ms
+virtax-control-0.1.20-turn 1 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 12 ms
+virtax-control-0.1.20-turn 1 after: after a restart of node 3: every node came to a new change within 6 ms
+virtax-control-0.1.20-turn 1 2026-12-24T19:39:28.403479Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.005226365s why=its connection was given up
+virtax-control-0.1.20-turn 2 halfway: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 6 ms
+virtax-control-0.1.20-turn 2 halfway: node 1 is stopped too, and of the two that are left: every node came to a new change within 17 ms
+virtax-control-0.1.20-turn 2 halfway: after a restart of node 3: every node came to a new change within 5 ms
+virtax-control-0.1.20-turn 2 2026-12-24T19:39:29.125792Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.005339449s why=its connection was given up
+virtax-control-0.1.20-turn 3 halfway: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control-0.1.20-turn 3 halfway: node 1 is stopped too, and of the two that are left: every node came to a new change within 10 ms
+virtax-control-0.1.20-turn 3 halfway: after a restart of node 3: every node came to a new change within 5 ms
+virtax-control-0.1.20-turn 3 2026-12-24T19:39:29.158925Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.0053012s why=its connection was given up
+virtax-control-0.1.20-turn 1 halfway: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control-0.1.20-turn 1 halfway: node 1 is stopped too, and of the two that are left: every node came to a new change within 4 ms
+virtax-control-0.1.20-turn 1 halfway: after a restart of node 3: every node came to a new change within 6 ms
+virtax-control-0.1.20-turn 1 2026-12-24T19:39:29.152255Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.00634401s why=its connection was given up
+virtax-control-0.1.20-turn 3 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control-0.1.20-turn 3 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 3 ms
+virtax-control-0.1.20-turn 3 after: after a restart of node 3: every node came to a new change within 14 ms
+virtax-control-0.1.20-turn 3 2026-12-24T19:39:30.088012Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004282281s why=its connection was given up
+virtax-control-0.1.20-turn 2 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control-0.1.20-turn 2 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 4 ms
+virtax-control-0.1.20-turn 2 after: after a restart of node 3: every node came to a new change within 7 ms
+virtax-control-0.1.20-turn 2 2026-12-24T19:39:30.105985Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.005484747s why=its connection was given up
+== 0.1.19 and 0.1.17 as released, then 0.1.20 built from the source without the patch
+virtax-control-0.1.19 2 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control-0.1.19 2 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 4 ms
+virtax-control-0.1.19 2 after: after a restart of node 3: every node came to a new change within 4 ms
+virtax-control-0.1.19 2 2026-12-24T19:45:10.556085Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.005447371s why=its connection was given up
+virtax-control-0.1.19 1 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control-0.1.19 1 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 4 ms
+virtax-control-0.1.19 1 after: after a restart of node 3: every node came to a new change within 4 ms
+virtax-control-0.1.19 1 2026-12-24T19:45:10.778518Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.007114366s why=its connection was given up
+virtax-control-0.1.17 1 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control-0.1.17 1 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 4 ms
+virtax-control-0.1.17 1 after: after a restart of node 3: every node came to a new change within 4 ms
+virtax-control-0.1.17 2 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control-0.1.17 2 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 4 ms
+virtax-control-0.1.17 2 after: after a restart of node 3: every node came to a new change within 4 ms
+virtax-control-0.1.19 2 halfway: the leader was 2, node 3 was behind at 3 of 3 checks in 30 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control-0.1.19 2 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control-0.1.19 2 halfway: after a restart of node 3: every node came to a new change within 4 ms
+virtax-control-0.1.19 2 2026-12-24T19:45:11.407531Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.006663849s why=its connection was given up
+virtax-control-0.1.17 1 halfway: the leader was 2, node 3 was behind at 3 of 3 checks in 30 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control-0.1.17 1 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control-0.1.17 1 halfway: after a restart of node 3: every node came to a new change within 4 ms
+virtax-control-0.1.17 2 halfway: the leader was 2, node 3 was behind at 3 of 3 checks in 30 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control-0.1.17 2 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control-0.1.17 2 halfway: after a restart of node 3: every node came to a new change within 5 ms
+virtax-control-0.1.19 1 halfway: the leader was 2, node 3 was behind at 3 of 3 checks in 30 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control-0.1.19 1 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control-0.1.19 1 halfway: after a restart of node 3: every node came to a new change within 4 ms
+virtax-control-0.1.19 1 2026-12-24T19:45:12.790477Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.005126614s why=its connection was given up
+    Finished `release` profile [optimized] target(s) in 10m 37s
+a5b5e193ade22504e3e87fcb91a8950953fae028c985f45eaacf949272a52138  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control-0.1.20-stock
+8a504f8ba8ae82028502c222b8bb67db0b381d6a2d02e30b16204303398d6c9f  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control-0.1.20-turn
+virtax-control-0.1.20-stock 1 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control-0.1.20-stock 1 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 3 ms
+virtax-control-0.1.20-stock 1 after: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control-0.1.20-stock 1 2026-12-24T19:57:22.331427Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.00519138s why=its connection was given up
+virtax-control-0.1.20-stock 3 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
+virtax-control-0.1.20-stock 3 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 3 ms
+virtax-control-0.1.20-stock 3 after: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control-0.1.20-stock 3 2026-12-24T19:57:22.342615Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.005284691s why=its connection was given up
+virtax-control-0.1.20-stock 2 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 4 ms
+virtax-control-0.1.20-stock 2 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 3 ms
+virtax-control-0.1.20-stock 2 after: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control-0.1.20-stock 2 2026-12-24T19:57:24.015999Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004321868s why=its connection was given up
+virtax-control-0.1.20-stock 2 halfway: the leader was 2, node 3 was behind at 3 of 3 checks in 30 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control-0.1.20-stock 2 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control-0.1.20-stock 2 halfway: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control-0.1.20-stock 2 2026-12-24T19:57:22.844059Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004348107s why=its connection was given up
+virtax-control-0.1.20-stock 1 halfway: the leader was 2, node 3 was behind at 3 of 3 checks in 30 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control-0.1.20-stock 1 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control-0.1.20-stock 1 halfway: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control-0.1.20-stock 1 2026-12-24T19:57:24.571889Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004155901s why=its connection was given up
+virtax-control-0.1.20-stock 3 halfway: the leader was 2, node 3 was behind at 3 of 3 checks in 30 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+virtax-control-0.1.20-stock 3 halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+virtax-control-0.1.20-stock 3 halfway: after a restart of node 3: every node came to a new change within 3 ms
+virtax-control-0.1.20-stock 3 2026-12-24T19:57:24.564444Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.005349463s why=its connection was given up

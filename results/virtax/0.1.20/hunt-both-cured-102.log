@@ -1,0 +1,63 @@
+exploring virtax-cured from 1f1e7e52c56bd6d1 with seed 102
+ok      branch   2  depth  0   9.4 s  at 404 ms deafen 2 for 945 ms | at 308 ms stall control on 2 for 1144 ms | run on for 1500 ms
+ok      branch   1  depth  0   9.4 s  at 130 ms move the clock of 2 by 38950 ms | at 482 ms kill control on 3, down 367 ms | run on for 1500 ms
+ok      branch   4  depth  0   9.4 s  run on for 1500 ms | at 599 ms isolate 3 for 216 ms | run on for 1500 ms
+ok      branch   3  depth  0   9.7 s  at 639 ms deafen 1 for 337 ms | run on for 1500 ms | at 353 ms move the clock of 3 by 18918 ms
+ok      branch   5  depth  3   9.4 s  run on for 1500 ms | at 743 ms move the clock of 1 by -43762 ms | at 550 ms kill control on 1, down 425 ms
+ok      branch   8  depth  3   9.5 s  at 553 ms degrade the network of 1 (+22 to 95 ms, 17.1% lost) for 143 ms | at 698 ms kill control on 1, down 91 ms | at 116 ms kill control on 1, down 440 ms
+ok      branch   7  depth  3  22.9 s  run on for 1500 ms | at 71 ms isolate 1 for 323 ms | at 291 ms cut the power of 3, off 202 ms
+ok      branch   6  depth  3  22.9 s  at 502 ms isolate 1 for 700 ms | run on for 1500 ms | at 134 ms cut the power of 2, off 55 ms
+ok      branch   9  depth  3  13.6 s  at 570 ms isolate 1 for 450 ms | at 489 ms stall control on 1 for 787 ms | at 209 ms isolate 1 for 657 ms
+ok      branch  10  depth  6  13.1 s  run on for 1500 ms | at 720 ms isolate 2 for 435 ms | at 308 ms stall control on 3 for 1168 ms
+ok      branch  11  depth  6  11.0 s  at 112 ms stall control on 1 for 1311 ms | at 520 ms kill control on 2, down 69 ms | at 435 ms deafen 3 for 560 ms
+ok      branch  12  depth  6  11.1 s  run on for 1500 ms | at 148 ms deafen 1 for 689 ms | at 388 ms stall control on 1 for 157 ms
+ok      branch  13  depth  6  11.7 s  at 60 ms stall control on 2 for 873 ms | at 27 ms degrade the network of 1 (+188 to 326 ms, 1.8% lost) for 204 ms | at 135 ms degrade the network of 2 (+156 to 170 ms, 19% lost) for 1020 ms
+ok      branch  17  depth  3  12.4 s  run on for 1500 ms | at 606 ms isolate 1 for 666 ms | at 153 ms isolate 2 for 1283 ms
+ok      branch  14  depth  6  24.1 s  at 572 ms move the clock of 2 by -824 ms | at 164 ms cut the power of 1, off 133 ms | at 633 ms degrade the network of 1 (+161 to 179 ms, 15.3% lost) for 601 ms
+ok      branch  16  depth  6  13.0 s  at 258 ms kill control on 1, down 254 ms | run on for 1500 ms | at 671 ms kill control on 2, down 74 ms
+ok      branch  15  depth  6  27.8 s  at 690 ms kill control on 2, down 206 ms | at 744 ms kill control on 3, down 330 ms | at 218 ms cut the power of 1, off 38 ms
+ok      branch  20  depth  9  13.7 s  at 318 ms deafen 3 for 996 ms | at 524 ms stall control on 2 for 159 ms | run on for 1500 ms
+ok      branch  19  depth  9  14.1 s  run on for 1500 ms | at 486 ms move the clock of 2 by 37781 ms | at 217 ms deafen 1 for 195 ms
+ok      branch  18  depth  6  14.8 s  at 22 ms cut the power of 2, off 42 ms | at 51 ms move the clock of 2 by 52219 ms | at 682 ms stall control on 1 for 709 ms
+ok      branch  24  depth  9  11.1 s  at 745 ms isolate 2 for 103 ms | at 168 ms degrade the network of 3 (+163 to 185 ms, 6.4% lost) for 643 ms | at 471 ms kill control on 1, down 374 ms
+ok      branch  22  depth  9  11.3 s  at 107 ms isolate 1 for 527 ms | at 147 ms stall control on 3 for 857 ms | at 487 ms kill control on 3, down 385 ms
+ok      branch  23  depth 12  11.2 s  at 689 ms move the clock of 3 by 26720 ms | at 59 ms deafen 1 for 940 ms | at 464 ms move the clock of 3 by 12758 ms
+ok      branch  21  depth 12  12.7 s  at 373 ms degrade the network of 2 (+130 to 250 ms, 15.2% lost) for 911 ms | at 618 ms isolate 3 for 396 ms | at 519 ms move the clock of 3 by 41350 ms
+ok      branch  27  depth 12  17.1 s  at 695 ms isolate 2 for 742 ms | at 49 ms isolate 1 for 168 ms | run on for 1500 ms
+ok      branch  28  depth  9  16.4 s  at 14 ms cut the power of 3, off 46 ms | at 446 ms deafen 3 for 563 ms | at 483 ms deafen 3 for 636 ms
+ok      branch  26  depth  9  17.6 s  at 224 ms degrade the network of 2 (+43 to 91 ms, 19.6% lost) for 662 ms | at 201 ms move the clock of 2 by 18683 ms | at 541 ms stall control on 1 for 881 ms
+ok      branch  29  depth 15  14.1 s  at 683 ms deafen 2 for 293 ms | at 448 ms kill control on 3, down 511 ms | at 20 ms stall control on 2 for 878 ms
+ok      branch  31  depth 12  14.5 s  at 339 ms deafen 3 for 1123 ms | at 536 ms move the clock of 2 by -35252 ms | at 708 ms stall control on 3 for 566 ms
+ok      branch  25  depth 15  33.4 s  at 687 ms deafen 3 for 595 ms | at 382 ms cut the power of 2, off 185 ms | at 138 ms cut the power of 3, off 325 ms
+ok      branch  32  depth 18  17.4 s  at 119 ms kill control on 3, down 149 ms | run on for 1500 ms | at 687 ms kill control on 3, down 231 ms
+ok      branch  30  depth 12  32.7 s  run on for 1500 ms | at 114 ms cut the power of 1, off 325 ms | at 699 ms isolate 1 for 424 ms
+ok      branch  33  depth  6  17.7 s  at 483 ms cut the power of 3, off 131 ms | run on for 1500 ms | at 505 ms kill control on 3, down 53 ms
+ok      branch  34  depth 18  17.9 s  at 402 ms cut the power of 2, off 140 ms | at 490 ms isolate 3 for 611 ms | at 528 ms stall control on 1 for 109 ms
+ok      branch  36  depth 21  16.3 s  at 0 ms kill control on 2, down 249 ms | at 372 ms move the clock of 2 by 29974 ms | run on for 1500 ms
+ok      branch  37  depth 21  16.8 s  at 654 ms kill control on 1, down 193 ms | run on for 1500 ms | at 717 ms move the clock of 1 by 17536 ms
+ok      branch  38  depth 21  17.1 s  at 133 ms cut the power of 2, off 341 ms | run on for 1500 ms | at 585 ms stall control on 3 for 714 ms
+ok      branch  35  depth 15  33.0 s  at 297 ms isolate 3 for 183 ms | run on for 1500 ms | at 269 ms cut the power of 1, off 129 ms
+ok      branch  41  depth 24  15.0 s  run on for 1500 ms | at 640 ms stall control on 2 for 672 ms | run on for 1500 ms
+ok      branch  40  depth 15  15.1 s  at 660 ms move the clock of 1 by -32602 ms | at 328 ms move the clock of 2 by -45284 ms | at 122 ms deafen 2 for 1244 ms
+ok      branch  39  depth  0  15.5 s  at 596 ms cut the power of 2, off 119 ms | at 13 ms kill control on 1, down 631 ms | at 517 ms isolate 1 for 432 ms
+ok      branch  43  depth 18  12.1 s  at 50 ms deafen 1 for 637 ms | at 744 ms deafen 1 for 123 ms | at 492 ms isolate 2 for 126 ms
+ok      branch  42  depth 18  12.2 s  run on for 1500 ms | at 129 ms isolate 1 for 867 ms | at 434 ms kill control on 1, down 191 ms
+ok      branch  46  depth 21  17.6 s  at 405 ms isolate 2 for 270 ms | run on for 1500 ms | at 694 ms deafen 3 for 428 ms
+ok      branch  45  depth 24  29.8 s  at 427 ms deafen 3 for 688 ms | run on for 1500 ms | at 318 ms cut the power of 2, off 170 ms
+ok      branch  44  depth 24  30.3 s  at 19 ms move the clock of 1 by 51907 ms | at 6 ms cut the power of 1, off 63 ms | at 553 ms deafen 3 for 236 ms
+ok      branch  47  depth 21  17.1 s  run on for 1500 ms | at 249 ms stall control on 2 for 942 ms | at 397 ms isolate 1 for 879 ms
+ok      branch  48  depth 21  18.9 s  at 618 ms deafen 2 for 808 ms | run on for 1500 ms | at 412 ms kill control on 3, down 401 ms
+ok      branch  49  depth 21  18.5 s  at 280 ms move the clock of 3 by 592 ms | at 545 ms deafen 2 for 360 ms | run on for 1500 ms
+ok      branch  51  depth 21  18.8 s  at 523 ms cut the power of 2, off 135 ms | at 339 ms move the clock of 1 by 14143 ms | at 724 ms isolate 3 for 745 ms
+ok      branch  54  depth  0  21.2 s  run on for 1500 ms | at 592 ms stall control on 3 for 205 ms | at 588 ms isolate 1 for 593 ms
+ok      branch  52  depth 27  21.4 s  at 223 ms move the clock of 3 by -29094 ms | run on for 1500 ms | at 67 ms degrade the network of 1 (+98 to 272 ms, 7% lost) for 180 ms
+ok      branch  50  depth 27  40.7 s  at 13 ms move the clock of 1 by 33655 ms | at 684 ms cut the power of 2, off 143 ms | at 441 ms move the clock of 1 by -12564 ms
+ok      branch  53  depth 27  21.2 s  at 444 ms cut the power of 1, off 140 ms | at 251 ms isolate 1 for 1026 ms | run on for 1500 ms
+ok      branch  55  depth  3  16.3 s  at 187 ms cut the power of 3, off 282 ms | at 571 ms degrade the network of 1 (+156 to 264 ms, 15.9% lost) for 199 ms | run on for 1500 ms
+ok      branch  57  depth 30  16.3 s  at 600 ms move the clock of 3 by 10928 ms | at 713 ms isolate 1 for 611 ms | at 219 ms deafen 3 for 661 ms
+ok      branch  56  depth 30  16.3 s  run on for 1500 ms | at 715 ms stall control on 1 for 441 ms | at 240 ms move the clock of 2 by -41245 ms
+ok      branch  58  depth 30  16.3 s  run on for 1500 ms | at 606 ms deafen 2 for 533 ms | at 31 ms isolate 3 for 838 ms
+ok      branch  60  depth  6  14.9 s  run on for 1500 ms | at 382 ms move the clock of 1 by -15830 ms | at 22 ms kill control on 3, down 455 ms
+ok      branch  59  depth 33  15.3 s  at 358 ms cut the power of 3, off 72 ms | run on for 1500 ms | at 353 ms degrade the network of 2 (+160 to 292 ms, 18.5% lost) for 192 ms
+60 branches, 0 findings, 273 s
+the journal is in runs/virtax-cured-1798143440

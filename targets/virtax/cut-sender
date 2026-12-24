@@ -1,0 +1,87 @@
+#!/bin/bash
+# Shows without Ramify, and without a virtual machine, what a control node does whose leader goes away while it sends it
+# the state. Three virtax-control run as plain processes, each in a network namespace of its own. One is killed, and
+# misses changes that the others purge from their logs. It starts again, and the leader sends it the whole state over a
+# link that is slow. Halfway, the leader's namespace is deleted, as when its host loses power, so that no word comes from
+# its connections any more. A moment later it is there again.
+#   sudo targets/virtax/cut-sender VIRTAX-CONTROL CTLCHECK [SECONDS] [halfway|after]
+# With "after" the leader goes away only once the node has it all, and nothing else is different.
+set -uo pipefail
+control=$1 check=$2 seconds=${3:-60} when=${4:-halfway}
+me=cs$$ all=10.200.0.1,10.200.0.2,10.200.0.3
+at=$(mktemp -d /dev/shm/cut-sender-XXXX)
+finish() {
+    for n in 1 2 3; do ip netns pids $me-$n 2>/dev/null | xargs -r kill -9; ip netns del $me-$n 2>/dev/null; done
+    ip netns del $me-net 2>/dev/null
+    sleep 0.5
+    for n in 1 2 3; do umount "$at/$n/root/proc" "$at/$n/root/dev" "$at/$n/root" 2>/dev/null; done
+    [ -n "${KEEP:-}" ] && { mkdir -p "$KEEP"; for n in 1 2 3; do cp "$at/$n/log" "$KEEP/$me-$n.log"; done; }
+    rm -rf --one-file-system "$at"
+}
+trap finish EXIT
+host() { # a host's place in the network, new
+    ip netns add $me-"$1"
+    ip -n $me-net link add v"$1" type veth peer name eth0 netns $me-"$1" address 02:00:00:00:00:0"$1"
+    ip -n $me-net link set v"$1" master hub up
+    ip -n $me-"$1" address add 10.200.0."$1"/24 dev eth0
+    ip -n $me-"$1" link set lo up
+    ip -n $me-"$1" link set eth0 up
+}
+on() { local n=$1; shift; ip netns exec $me-"$n" chroot "$at/$n/root" "$@"; }
+start() { on "$1" /opt/ctlcheck node "$1" $all >>"$at/$1/log" 2>&1 & }
+stop() { ip netns pids $me-"$1" | xargs -r kill -9; }
+
+ip netns add $me-net
+ip -n $me-net link add name hub type bridge forward_delay 0
+ip -n $me-net link set hub up
+for n in 1 2 3; do
+    mkdir -p "$at/$n"/{up,work,root}
+    mount -t overlay -o lowerdir=/,upperdir="$at/$n/up",workdir="$at/$n/work" $me "$at/$n/root"
+    mount -t proc proc "$at/$n/root/proc"
+    mount --bind /dev "$at/$n/root/dev"
+    mkdir -p "$at/$n/root"/{opt,data,var/log/ramify}
+    cp "$control" "$at/$n/root/opt/virtax-control"; cp "$check" "$at/$n/root/opt/ctlcheck"
+    host $n; start $n
+done
+for _ in $(seq 40); do on 1 /opt/ctlcheck follows $all 5 2>/dev/null | grep -q "every node came" && break; sleep 0.5; done
+
+leader=$(on 1 /opt/ctlcheck leader 10.200.0.1)
+late=$((leader % 3 + 1)) other=$((6 - leader - leader % 3 - 1))
+stop $late
+for n in $leader $other; do
+    on "$n" timeout 10 /opt/ctlcheck load "$n" 10.200.0."$n" 8 >/dev/null 2>&1 &
+    on "$n" timeout 12 /opt/ctlcheck compact 1000 >/dev/null 2>&1 &
+done
+sleep 13
+leader=$(on "$other" /opt/ctlcheck leader 10.200.0."$other")
+[ "$leader" != "$late" ] && other=$((6 - leader - late))
+[ "$when" = after ] || ip netns exec $me-"$leader" tc qdisc add dev eth0 root tbf rate 200kbit burst 4k latency 300ms
+before=$(grep -c "sending back snapshot" "$at/$leader/log")
+start $late
+for _ in $(seq 200); do [ "$(grep -c "sending back snapshot" "$at/$leader/log")" -gt "$before" ] && break; sleep 0.05; done
+[ "$when" = after ] && sleep 5 || sleep 1
+processes=$(ip netns pids $me-"$leader")
+ip -n $me-net link del v"$leader"
+ip netns del $me-"$leader"
+kill -9 $processes
+sleep 1
+host "$leader"; start "$leader"
+
+behind=0 well=0 began=$SECONDS
+sleep 5
+while [ $((SECONDS - began)) -lt "$seconds" ]; do
+    says=$(on "$other" /opt/ctlcheck follows $all 5 2>&1 | head -1)
+    case "$says" in *"has not come"*) behind=$((behind + 1)) ;; *"every node came"*) well=$((well + 1)) ;; esac
+    sleep 5
+done
+echo "$when: the leader was $leader, node $late was behind at $behind of $((behind + well)) checks in $seconds s; at the end: $says"
+# What it costs: the third node goes too, so that two of three are up, which is enough to agree on changes.
+now=$(on "$other" /opt/ctlcheck leader 10.200.0."$other") third=$((6 - now - late))
+if [ "$now" != "$late" ]; then
+    stop $third
+    sleep 5
+    echo "$when: node $third is stopped too, and of the two that are left: $(on "$now" timeout 40 /opt/ctlcheck follows 10.200.0."$now",10.200.0."$late" 5 2>&1 | head -1)"
+    stop "$late"; start "$late"; sleep 8
+    echo "$when: after a restart of node $late: $(on "$now" timeout 40 /opt/ctlcheck follows 10.200.0."$now",10.200.0."$late" 5 2>&1 | head -1)"
+fi
+sed 's/\x1b\[[0-9;]*m//g' "$at"/[123]/log | grep "cannot bring a node" | tail -1 | cut -c1-330
