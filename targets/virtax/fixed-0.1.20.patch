@@ -1,0 +1,17 @@
+diff --git a/cluster/src/replica.rs b/cluster/src/replica.rs
+index a1469c3..8e098be 100644
+--- a/cluster/src/replica.rs
++++ b/cluster/src/replica.rs
+@@ -129,7 +129,11 @@ impl replica_server::Replica for Replica {
+         let failed = |error: std::io::Error| Status::internal(error.to_string());
+         let mut store = crate::state::Keeper::receive(&receiving.at).map_err(failed)?;
+         loop {
+-            match pieces.message().await?.and_then(|piece| piece.piece) {
++            // The leader may be gone without a word, and the next one waits for its turn above.
++            let next = tokio::time::timeout(std::time::Duration::from_secs(10), pieces.message())
++                .await
++                .map_err(|_| Status::deadline_exceeded("no next piece of the state came for 10 s"))?;
++            match next?.and_then(|piece| piece.piece) {
+                 Some(Piece::Rows(rows)) => store
+                     .rows(
+                         rows.rows

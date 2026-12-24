@@ -1,0 +1,48 @@
+exploring virtax-control from e01aec289840ee00 with seed 9
+ok      branch   4  depth  0  61.1 s  at 163 ms cut the power of 3, off 97 ms | at 357 ms cut the power of 1, off 201 ms | run on for 1500 ms
+ok      branch   3  depth  0  63.2 s  at 8 ms cut the power of 1, off 96 ms | run on for 1500 ms | at 254 ms cut the power of 3, off 207 ms
+ok      branch   1  depth  0  68.0 s  at 391 ms cut the power of 1, off 107 ms | at 497 ms cut the power of 3, off 120 ms | at 666 ms cut the power of 3, off 24 ms
+ok      branch   2  depth  0  68.9 s  at 455 ms cut the power of 2, off 146 ms | at 215 ms cut the power of 2, off 78 ms | at 383 ms cut the power of 1, off 71 ms
+ok      branch   5  depth  3  42.9 s  run on for 1500 ms | at 403 ms cut the power of 2, off 139 ms | at 589 ms cut the power of 2, off 70 ms
+ok      branch   6  depth  3  42.2 s  run on for 1500 ms | at 220 ms cut the power of 2, off 246 ms | at 675 ms cut the power of 3, off 44 ms
+ok      branch   8  depth  3  58.6 s  at 283 ms cut the power of 2, off 225 ms | at 221 ms cut the power of 2, off 218 ms | at 746 ms cut the power of 1, off 165 ms
+ok      branch   7  depth  3  61.6 s  at 741 ms cut the power of 2, off 69 ms | at 205 ms cut the power of 3, off 75 ms | at 65 ms cut the power of 2, off 41 ms
+ok      branch  10  depth  0  47.2 s  at 522 ms cut the power of 2, off 141 ms | run on for 1500 ms | at 558 ms cut the power of 2, off 143 ms
+ok      branch   9  depth  3  82.1 s  at 597 ms cut the power of 2, off 170 ms | at 714 ms cut the power of 1, off 175 ms | at 208 ms cut the power of 2, off 201 ms
+ok      branch  11  depth  6  80.7 s  run on for 1500 ms | at 86 ms cut the power of 2, off 69 ms | at 531 ms cut the power of 3, off 175 ms
+ok      branch  12  depth  6  83.8 s  at 323 ms cut the power of 2, off 179 ms | at 408 ms cut the power of 3, off 68 ms | at 44 ms cut the power of 1, off 318 ms
+ok      branch  13  depth  6  71.2 s  at 500 ms cut the power of 2, off 202 ms | at 129 ms cut the power of 1, off 193 ms | at 149 ms cut the power of 3, off 149 ms
+ok      branch  14  depth  6  81.3 s  at 511 ms cut the power of 2, off 106 ms | at 129 ms cut the power of 3, off 205 ms | at 665 ms cut the power of 3, off 57 ms
+ok      branch  15  depth  6  62.7 s  run on for 1500 ms | at 623 ms cut the power of 3, off 29 ms | at 667 ms cut the power of 3, off 34 ms
+ok      branch  16  depth  6  75.5 s  at 445 ms cut the power of 2, off 222 ms | at 609 ms cut the power of 1, off 118 ms | at 730 ms cut the power of 3, off 184 ms
+ok      branch  17  depth  6  60.1 s  at 723 ms cut the power of 2, off 144 ms | run on for 1500 ms | at 58 ms cut the power of 3, off 233 ms
+ok      branch  18  depth  6  57.6 s  run on for 1500 ms | at 321 ms cut the power of 1, off 225 ms | at 614 ms cut the power of 1, off 103 ms
+ok      branch  19  depth  6  78.9 s  run on for 1500 ms | at 600 ms cut the power of 1, off 211 ms | at 412 ms cut the power of 1, off 174 ms
+ok      branch  21  depth  9  67.9 s  at 12 ms cut the power of 2, off 119 ms | at 311 ms cut the power of 2, off 161 ms | run on for 1500 ms
+ok      branch  20  depth  9  68.5 s  at 459 ms cut the power of 2, off 110 ms | run on for 1500 ms | at 63 ms cut the power of 3, off 197 ms
+ok      branch  22  depth  9  66.9 s  at 241 ms cut the power of 1, off 290 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  25  depth  9  100.9 s  at 201 ms cut the power of 1, off 250 ms | at 419 ms cut the power of 3, off 226 ms | at 363 ms cut the power of 3, off 67 ms
+failed  branch  23  depth  9  107.4 s  at 312 ms cut the power of 2, off 192 ms | at 500 ms cut the power of 3, off 145 ms | at 163 ms cut the power of 2, off 329 ms
+        the cluster was not captured: Freeze on member 1 (mch_452e8a8ebe6f1881bd98): no answer came from the control API: code: 'Internal error', message: "the app did not get to \"frozen 1\" within 5 s: tokio-rt-worker in jbd2_log_wait_commit, ctlcheck in folio_wait_bit_common": code: 'Internal error', message: "the app did not get to \"frozen 1\" within 5 s: tokio-rt-worker in jbd2_log_wait_commit, ctlcheck in folio_wait_bit_common"
+ok      branch  24  depth  0  150.7 s  at 718 ms cut the power of 1, off 161 ms | at 360 ms cut the power of 2, off 261 ms | at 49 ms cut the power of 3, off 77 ms
+ok      branch  26  depth  0  95.0 s  at 594 ms cut the power of 2, off 154 ms | at 553 ms cut the power of 2, off 43 ms | at 453 ms cut the power of 2, off 54 ms
+ok      branch  29  depth 12  70.2 s  at 291 ms cut the power of 2, off 39 ms | at 201 ms cut the power of 1, off 292 ms | run on for 1500 ms
+ok      branch  28  depth 12  116.6 s  at 695 ms cut the power of 2, off 126 ms | at 454 ms cut the power of 3, off 95 ms | at 716 ms cut the power of 2, off 182 ms
+BROKEN  branch  27  depth  9  117.5 s  at 476 ms cut the power of 1, off 187 ms | at 294 ms cut the power of 2, off 160 ms | at 448 ms cut the power of 2, off 245 ms
+        nodes follow (member 1): 10.200.0.1 answers, but has not come to a change that was agreed 30 s ago
+ok      branch  30  depth  0  76.3 s  run on for 1500 ms | at 9 ms cut the power of 2, off 126 ms | at 225 ms cut the power of 2, off 102 ms
+ok      branch  31  depth  9  41.6 s  at 10 ms cut the power of 2, off 123 ms | run on for 1500 ms | at 107 ms cut the power of 2, off 56 ms
+ok      branch  32  depth  0  41.6 s  run on for 1500 ms | at 579 ms cut the power of 2, off 208 ms | at 197 ms cut the power of 3, off 279 ms
+BROKEN  branch  33  depth  9  80.7 s  at 326 ms cut the power of 3, off 228 ms | at 613 ms cut the power of 2, off 191 ms | at 736 ms cut the power of 2, off 151 ms
+        nodes follow (member 1): 10.200.0.3 answers, but has not come to a change that was agreed 30 s ago
+ok      branch  36  depth  3  40.4 s  at 732 ms cut the power of 3, off 29 ms | at 261 ms cut the power of 3, off 222 ms | at 67 ms cut the power of 1, off 133 ms
+BROKEN  branch  34  depth  3  77.7 s  run on for 1500 ms | at 586 ms cut the power of 1, off 188 ms | at 169 ms cut the power of 3, off 285 ms
+        nodes follow (member 1): 10.200.0.1 answers, but has not come to a change that was agreed 30 s ago
+ok      branch  35  depth 12  41.5 s  run on for 1500 ms | at 558 ms cut the power of 2, off 42 ms | at 241 ms cut the power of 2, off 98 ms
+ok      branch  40  depth  3  29.6 s  run on for 1500 ms | at 36 ms cut the power of 1, off 157 ms | run on for 1500 ms
+ok      branch  38  depth  3  30.2 s  at 497 ms cut the power of 2, off 125 ms | run on for 1500 ms | at 246 ms cut the power of 3, off 231 ms
+ok      branch  37  depth 12  35.9 s  at 564 ms cut the power of 2, off 200 ms | at 392 ms cut the power of 1, off 225 ms | at 277 ms cut the power of 2, off 109 ms
+BROKEN  branch  39  depth 12  50.6 s  run on for 1500 ms | run on for 1500 ms | at 538 ms cut the power of 1, off 80 ms
+        nodes follow (member 1): 10.200.0.2 answers, but has not come to a change that was agreed 30 s ago
+40 branches, 4 findings, 728 s
+the journal is in runs/virtax-control-1798140166

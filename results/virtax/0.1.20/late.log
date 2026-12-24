@@ -1,0 +1,8 @@
+== of explore.log
+Error: no group point begins with 619175976aff1967
+branch 33: behind at 16 of 16 checks in 240 s, at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+branch 27: behind at 14 of 14 checks in 240 s, at the end: 10.200.0.1 answers, but has not come to a change that was agreed 5 s ago
+branch 34: behind at 14 of 14 checks in 240 s, at the end: 10.200.0.1 answers, but has not come to a change that was agreed 5 s ago
+== of explore-drive.log
+branch 35: behind at 16 of 16 checks in 240 s, at the end: 10.200.0.2 answers, but has not come to a change that was agreed 5 s ago
+branch 39: behind at 16 of 16 checks in 240 s, at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago

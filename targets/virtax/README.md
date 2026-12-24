@@ -11,6 +11,48 @@ ramify explore targets/virtax/control.toml
 Virtax's binaries are not in this repository: `build` copies the one that your own Virtax install runs. To see the bug
 below, put the `virtax-control` of 0.1.17 or 0.1.18 in `bin` instead.
 
+## What it found in Virtax 0.1.20
+
+**A leader that loses its power while it sends its state leaves the node it was sending to behind for good.** A node that
+is far behind gets the whole state from the leader. If the leader's host goes halfway, no later leader can bring that
+node up to date. It answers and votes, but its state stays where it was until its own process is started again. If the
+other follower goes too, two of three nodes are up, and changes are no longer answered.
+
+The node takes a lock before it receives a state, and then waits for the next piece without a time limit
+([replica.rs](https://github.com/boxd-sh/virtax/blob/v0.1.20/cluster/src/replica.rs#L128)). A leader that is gone without
+a word sends none, and the connection has no keepalive. So that wait does not end, and each later leader waits for the
+lock until it gives up. Unlike in the first bug, the new leader logs that it cannot bring the node up to date.
+
+`ramify explore` met it in 4 of 40 futures with power cuts, and in 2 of 40 in a second run. Five of the six were watched
+for 4 more minutes with no load (`late`), and stayed behind. All five held connections to leaders that no longer knew them.
+
+The walk back pointed at it. In one of those futures node 2 is the one that stays behind, and three nodes had lost their
+power, node 2 first. That did it no harm. It turned when node 1 went, which led then:
+
+```
+  627e1a17  ....................  0 of 10 broken (0 to 28%)    the last point known to be well
+  a6b396e2  ....................  0 of 10 broken (0 to 28%)    after: at 500 ms cut the power of 2, off 202 ms
+  55033425  #################### 10 of 10 broken (72 to 100%)  after: at 129 ms cut the power of 1, off 193 ms
+  b32d8623  #################### 10 of 10 broken (72 to 100%)  after: at 149 ms cut the power of 3, off 149 ms
+```
+
+Taken again ten times, that step never broke: the leader has to go in the instant in which it sends its state.
+
+`cut-sender` then shows it without Ramify and without a virtual machine: three `virtax-control` as plain processes, and
+the leader's network namespace deleted while it sends its state, or once it has.
+
+| Behind at the end | leader gone halfway | leader gone after it |
+|---|---|---|
+| 0.1.20 as released, 30 s | 3 of 3 | none of 3 |
+| 0.1.20 as released, 10 minutes | 2 of 2 | none of 2 |
+| 0.1.20 built from its source, 30 s | 3 of 3 | none of 3 |
+| the same with [a limit on the wait](fixed-0.1.20.patch), 30 s | none of 3 | none of 3 |
+| 0.1.19 as released, 30 s | 2 of 2 | none of 2 |
+| 0.1.17 as released, 30 s | 2 of 2 | none of 2 |
+
+The link of the leader is slowed there, so that there is a "halfway" to hit. The futures of `explore` had no slow link.
+The logs are in [results/virtax/0.1.20](../../results/virtax/0.1.20).
+
 ## What it found in Virtax 0.1.17, fixed in 0.1.19
 
 **A control node whose host loses power may be sent no more changes until the leadership changes.** It comes back, it
