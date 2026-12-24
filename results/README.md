@@ -1,6 +1,6 @@
 # The logs behind the numbers
 
-All from one 16-core server on Google Cloud, but for `two-servers/` and the files named so, which are from two of 8 cores each. `scripts/reproduce` makes most of them again.
+All from one 16-core server on Google Cloud, but for `two-servers/` and the files named so, which are from two of 8 cores each. `scripts/reproduce` makes most of them again. Virtax was 0.1.17, unless a name says otherwise.
 
 | | |
 |---|---|
@@ -13,9 +13,10 @@ All from one 16-core server on Google Cloud, but for `two-servers/` and the file
 | `virtax/first*` | how the bug in Virtax was found |
 | `virtax/second-*` | the same exploration once more: found again, and `blame` had no answer that time |
 | `virtax/planted-*` | a bug planted in Virtax's control server, to show that the checks catch one; two runs |
-| `virtax/calm-*` | a follower that lost power, watched for 10, 5 and 1 minutes with no load, and then the leader's restart |
-| `virtax/cut-power-*` | the same with the load going on. Lines written at the same moment overlap in places |
+| `virtax/calm-*` | a follower that lost power, watched for 10, 5 and 1 minutes with no load, and then the leader's restart; `-0.1.17-again` ran beside `-0.1.19`, for 2 minutes |
+| `virtax/cut-power-*` | the same with the load going on. The last line, written over the first, spoils it in places |
 | `virtax/heavy-load-10-minutes.log` | the one cluster in which the leader's restart did not help within a minute |
+| `0.1.19/` | on Virtax 0.1.19: the self-test and its control, etcd 3.5.5 found and walked back, 3.5.6 with nothing found, and the published release v0.1.0 doing the same |
 | `two-servers/selftest*` | group points across two servers; `-moves` with a machine moved before each; `-apart` captured one after another, which must break; `-plain` asked for at the same moment without Ramify's protocol, which did not break on these idle servers |
 | `two-servers/explore-*`, `walkback-etcd.log` | explorations with moves among the faults. In the first of etcd, one future failed because Virtax called a move off; Ramify now tries again |
 | `postgres/quiet-*` | the primary's power cut 24 to 72 times for each version, and whether the replicas followed afterwards |

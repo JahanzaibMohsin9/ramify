@@ -10,7 +10,7 @@ Follow [Install a cluster](https://docs.virtax.dev/setup/install), with the file
 
 ```toml
 [release]
-version = "0.1.17"
+version = "0.1.19"
 ```
 
 You are done when `vx node list` shows your worker as `alive`. Ramify finds the cluster as `vx` does, by `VIRTAX_API` and `VIRTAX_API_KEY`.

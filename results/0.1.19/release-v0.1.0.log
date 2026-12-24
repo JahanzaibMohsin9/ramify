@@ -1,0 +1,21 @@
+d8bb21ae138d5aee68da40c8974a43af47b187440812fb2ac19448250399c938  bin/ramify
+PASS: every stream carried on in all 5 forks
+CONTROL: 5 of 5 forks broke, as they should
+BROKEN  branch   5  depth  3   9.8 s  at 117 ms kill etcd on 3, down 611 ms | at 657 ms kill etcd on 3, down 402 ms | at 162 ms kill etcd on 2, down 477 ms
+        members agree (member 1): members differ at the same applied index 4174: member 1 revision 4159 hash 576d9858, member 2 revision 4160 hash 124bf2e8, member 3 revision 4159 hash 576d9858
+ok      branch   7  depth  3  10.9 s  at 731 ms kill etcd on 2, down 202 ms | at 197 ms kill etcd on 1, down 302 ms | at 274 ms kill etcd on 1, down 582 ms
+ok      branch   8  depth  3  11.3 s  at 255 ms kill etcd on 3, down 133 ms | run on for 1500 ms | at 71 ms kill etcd on 1, down 92 ms
+ok      branch   9  depth  6   8.6 s  run on for 1500 ms | run on for 1500 ms | at 447 ms kill etcd on 3, down 426 ms
+9 branches, 1 findings, 40 s
+the journal is in runs/etcd-defrag-3.5.5-1798131736
+walking back from: members agree (member 1): members differ at the same applied index 4174: member 1 revision 4159 hash 576d9858, member 2 revision 4160 hash 124bf2e8, member 3 revision 4159 hash 576d9858
+  ec864d49afd3c897  ....................  0 of 10 broken (0 to 28%)  after: the last point known to be well
+  7e08f0bbec9fa304  ....................  0 of 10 broken (0 to 28%)  after: at 117 ms kill etcd on 3, down 611 ms
+  7d7cf2bc3d1ef358  ....................  0 of 10 broken (0 to 28%)  after: at 657 ms kill etcd on 3, down 402 ms
+  be5a8efe68d6ec83  #################### 10 of 10 broken (72 to 100%)  after: at 162 ms kill etcd on 2, down 477 ms
+it turned with: at 162 ms kill etcd on 2, down 477 ms
+  taken again:       ....................  0 of 10 broken (0 to 28%)  from 7d7cf2bc3d1ef358
+open the cluster just before: ramify fork 7d7cf2bc3d1ef358
+open the cluster just after:  ramify fork be5a8efe68d6ec83
+40 branches, 0 findings, 141 s
+the journal is in runs/etcd-defrag-3.5.6-1798131814

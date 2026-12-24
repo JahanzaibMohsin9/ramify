@@ -1,0 +1,43 @@
+exploring etcd-defrag-3.5.6 from 16e18171d218d126 with seed 7
+ok      branch   3  depth  0  11.8 s  at 355 ms kill etcd on 2, down 502 ms | at 666 ms kill etcd on 1, down 102 ms | at 473 ms kill etcd on 2, down 199 ms
+ok      branch   4  depth  0  11.8 s  at 742 ms kill etcd on 2, down 192 ms | run on for 1500 ms | at 402 ms kill etcd on 3, down 344 ms
+ok      branch   1  depth  0  11.8 s  at 87 ms kill etcd on 2, down 175 ms | at 466 ms kill etcd on 1, down 64 ms | run on for 1500 ms
+ok      branch   2  depth  0  20.4 s  run on for 1500 ms | at 317 ms kill etcd on 1, down 556 ms | at 136 ms kill etcd on 3, down 445 ms
+ok      branch   7  depth  3  10.5 s  run on for 1500 ms | at 119 ms kill etcd on 1, down 178 ms | at 428 ms kill etcd on 1, down 522 ms
+ok      branch   5  depth  3  10.6 s  run on for 1500 ms | run on for 1500 ms | at 535 ms kill etcd on 1, down 446 ms
+ok      branch   6  depth  3  10.8 s  at 40 ms kill etcd on 3, down 141 ms | at 15 ms kill etcd on 3, down 268 ms | at 584 ms kill etcd on 3, down 279 ms
+ok      branch  11  depth  6  11.7 s  at 426 ms kill etcd on 2, down 313 ms | run on for 1500 ms | at 331 ms kill etcd on 2, down 156 ms
+ok      branch   8  depth  3  12.6 s  at 235 ms kill etcd on 3, down 295 ms | run on for 1500 ms | at 615 ms kill etcd on 3, down 301 ms
+ok      branch  10  depth  3  12.0 s  at 156 ms kill etcd on 3, down 209 ms | at 107 ms kill etcd on 2, down 459 ms | run on for 1500 ms
+ok      branch   9  depth  6  12.1 s  at 318 ms kill etcd on 3, down 119 ms | at 218 ms kill etcd on 1, down 421 ms | at 318 ms kill etcd on 3, down 291 ms
+ok      branch  13  depth  6  12.6 s  at 291 ms kill etcd on 2, down 206 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  14  depth  6  12.8 s  at 669 ms kill etcd on 1, down 326 ms | at 547 ms kill etcd on 1, down 318 ms | run on for 1500 ms
+ok      branch  15  depth  6  12.3 s  at 424 ms kill etcd on 3, down 92 ms | at 336 ms kill etcd on 1, down 171 ms | at 161 ms kill etcd on 1, down 433 ms
+ok      branch  12  depth  9  12.9 s  at 322 ms kill etcd on 3, down 395 ms | at 86 ms kill etcd on 1, down 91 ms | at 321 ms kill etcd on 3, down 495 ms
+ok      branch  16  depth  9  11.8 s  at 564 ms kill etcd on 2, down 332 ms | at 90 ms kill etcd on 1, down 612 ms | at 176 ms kill etcd on 1, down 96 ms
+ok      branch  18  depth  9  11.3 s  at 77 ms kill etcd on 2, down 349 ms | at 337 ms kill etcd on 1, down 310 ms | at 299 ms kill etcd on 2, down 91 ms
+ok      branch  17  depth  9  11.5 s  at 594 ms kill etcd on 2, down 150 ms | run on for 1500 ms | at 193 ms kill etcd on 3, down 587 ms
+ok      branch  19  depth  6  11.4 s  at 204 ms kill etcd on 2, down 321 ms | at 308 ms kill etcd on 1, down 239 ms | at 276 ms kill etcd on 1, down 349 ms
+ok      branch  20  depth  9  12.4 s  at 681 ms kill etcd on 2, down 139 ms | at 403 ms kill etcd on 2, down 504 ms | run on for 1500 ms
+ok      branch  23  depth 12  12.0 s  at 715 ms kill etcd on 3, down 177 ms | at 53 ms kill etcd on 1, down 701 ms | at 136 ms kill etcd on 1, down 270 ms
+ok      branch  21  depth  9  12.5 s  at 367 ms kill etcd on 3, down 194 ms | at 271 ms kill etcd on 3, down 413 ms | at 67 ms kill etcd on 1, down 346 ms
+ok      branch  22  depth 12  12.5 s  at 89 ms kill etcd on 1, down 540 ms | at 714 ms kill etcd on 1, down 319 ms | at 189 ms kill etcd on 1, down 203 ms
+ok      branch  27  depth 12  11.5 s  at 5 ms kill etcd on 3, down 659 ms | at 92 ms kill etcd on 1, down 532 ms | at 244 ms kill etcd on 1, down 270 ms
+ok      branch  26  depth 15  11.6 s  at 237 ms kill etcd on 2, down 529 ms | at 696 ms kill etcd on 3, down 233 ms | at 189 ms kill etcd on 2, down 246 ms
+ok      branch  24  depth 15  12.1 s  at 127 ms kill etcd on 2, down 277 ms | run on for 1500 ms | at 349 ms kill etcd on 1, down 399 ms
+ok      branch  25  depth  0  12.1 s  at 549 ms kill etcd on 2, down 90 ms | at 163 ms kill etcd on 2, down 618 ms | at 733 ms kill etcd on 1, down 134 ms
+ok      branch  28  depth 18  12.5 s  at 517 ms kill etcd on 3, down 56 ms | at 507 ms kill etcd on 2, down 468 ms | at 679 ms kill etcd on 3, down 95 ms
+ok      branch  29  depth 18  12.5 s  at 523 ms kill etcd on 3, down 480 ms | run on for 1500 ms | at 412 ms kill etcd on 2, down 332 ms
+ok      branch  31  depth 12  12.1 s  at 454 ms kill etcd on 3, down 268 ms | at 387 ms kill etcd on 1, down 335 ms | at 689 ms kill etcd on 2, down 59 ms
+ok      branch  30  depth 12  13.6 s  at 719 ms kill etcd on 3, down 319 ms | at 551 ms kill etcd on 1, down 118 ms | at 626 ms kill etcd on 1, down 178 ms
+ok      branch  34  depth  0  12.2 s  at 674 ms kill etcd on 3, down 181 ms | at 571 ms kill etcd on 1, down 46 ms | at 666 ms kill etcd on 3, down 100 ms
+ok      branch  32  depth 21  12.7 s  run on for 1500 ms | run on for 1500 ms | at 736 ms kill etcd on 3, down 381 ms
+ok      branch  33  depth  0  12.7 s  at 557 ms kill etcd on 3, down 331 ms | at 497 ms kill etcd on 2, down 249 ms | at 573 ms kill etcd on 2, down 406 ms
+ok      branch  35  depth 21  23.1 s  at 680 ms kill etcd on 1, down 326 ms | at 692 ms kill etcd on 1, down 306 ms | at 295 ms kill etcd on 3, down 358 ms
+ok      branch  38  depth 21  10.1 s  run on for 1500 ms | at 277 ms kill etcd on 1, down 462 ms | run on for 1500 ms
+ok      branch  37  depth  3  10.6 s  at 150 ms kill etcd on 3, down 537 ms | at 537 ms kill etcd on 3, down 416 ms | at 63 ms kill etcd on 3, down 86 ms
+ok      branch  36  depth  0  10.6 s  at 575 ms kill etcd on 1, down 421 ms | at 182 ms kill etcd on 1, down 408 ms | at 708 ms kill etcd on 2, down 173 ms
+ok      branch  39  depth  6   8.5 s  run on for 1500 ms | at 532 ms kill etcd on 3, down 170 ms | at 509 ms kill etcd on 1, down 80 ms
+ok      branch  40  depth  6   9.0 s  at 355 ms kill etcd on 3, down 288 ms | at 474 ms kill etcd on 1, down 67 ms | run on for 1500 ms
+40 branches, 0 findings, 141 s
+the journal is in runs/etcd-defrag-3.5.6-1798131814

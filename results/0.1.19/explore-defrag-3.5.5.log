@@ -1,0 +1,11 @@
+exploring etcd-defrag-3.5.5 from 78df33eb846264c7 with seed 246662
+ok      branch   3  depth  0  10.9 s  at 281 ms kill etcd on 1, down 371 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch   2  depth  0  11.0 s  at 457 ms kill etcd on 2, down 157 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch   4  depth  0  11.0 s  at 441 ms kill etcd on 3, down 405 ms | at 81 ms kill etcd on 1, down 295 ms | at 643 ms kill etcd on 1, down 253 ms
+BROKEN  branch   1  depth  0  11.0 s  at 103 ms kill etcd on 3, down 221 ms | run on for 1500 ms | at 442 ms kill etcd on 1, down 306 ms
+        members agree (member 1): members differ at the same applied index 2891: member 1 revision 2883 hash 9ca0382e, member 2 revision 2881 hash b79470d7, member 3 revision 2881 hash b79470d7
+BROKEN  branch   5  depth  3   8.0 s  at 443 ms kill etcd on 1, down 398 ms | run on for 1500 ms | at 609 ms kill etcd on 1, down 338 ms
+        members agree (member 1): members differ at the same applied index 5436: member 1 revision 5484 hash 009e6603, member 2 revision 5426 hash 3ed939df, member 3 revision 5426 hash 3ed939df
+ok      branch   6  depth  3   8.4 s  at 363 ms kill etcd on 1, down 217 ms | at 120 ms kill etcd on 1, down 313 ms | at 481 ms kill etcd on 1, down 263 ms
+6 branches, 2 findings, 29 s
+the journal is in runs/etcd-defrag-3.5.5-1798131207

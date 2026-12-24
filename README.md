@@ -16,7 +16,7 @@ The forks are quick: a stored group point of three machines is a running cluster
 
 ### In Virtax itself
 
-We ran three of Virtax's own control nodes inside Virtax machines, and pointed Ramify at them. In its third future it found a bug that was not among Virtax's issues: **a control node whose host loses power may be sent no more changes until the leadership changes.** It comes back, answers, and hears the leader's heartbeats, and nothing logs a warning. The cluster looks like three copies and is two. We reported it: [boxd-sh/virtax#1903](https://github.com/boxd-sh/virtax/issues/1903).
+We ran three of Virtax's own control nodes inside Virtax machines, and pointed Ramify at them. In its third future it found a bug that was not among Virtax's issues: **a control node whose host loses power may be sent no more changes until the leadership changes.** It comes back, answers, and hears the leader's heartbeats, and nothing logs a warning. The cluster looks like three copies and is two. We reported it, and **the Virtax team confirmed it and fixed it in 0.1.19**: [boxd-sh/virtax#1903](https://github.com/boxd-sh/virtax/issues/1903). It reached further than we had seen: workers and ingress nodes get their changes over the same path.
 
 ```
 BROKEN  branch 3  at 184 ms cut the power of 3, off 83 ms | run on for 1500 ms | at 320 ms isolate 2 for 477 ms
@@ -42,7 +42,7 @@ And `ramify blame` takes that future again 64 times, each with a random half of 
 what matters: at 184 ms cut the power of 3, off 83 ms
 ```
 
-The leader waits, with no time limit, for an answer on a connection that the other end no longer knows. In calm clusters it was still waiting when we stopped looking: after 10 minutes in 4 of 4 on release 0.1.17, and after 5 minutes in 4 of 4 on 0.1.18. With one line of Virtax changed, the follower was up to date at every check. [targets/virtax](targets/virtax) has the cause, the evidence, and the mistakes of our own on the way there.
+The leader waits, with no time limit, for an answer on a connection that the other end no longer knows. In calm clusters it was still waiting when we stopped looking: after 10 minutes in 4 of 4 on release 0.1.17, and after 5 minutes in 4 of 4 on 0.1.18. On 0.1.19, which has the fix, the follower was up to date at every check for 5 minutes, in 4 of 4, while 0.1.17 beside it on the same server was stuck in 4 of 4 again. [targets/virtax](targets/virtax) has the cause, the evidence, and the mistakes of our own on the way there.
 
 ### In etcd
 
@@ -155,7 +155,7 @@ If the coordinator dies halfway, each agent lets its machine go by itself. If on
 
 New to all of this? [The tutorial](docs/tutorial.md) goes from an empty server to a real bug, opened at the instant it happened, and then to a test of your own system.
 
-You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; this was built on 0.1.17), with `vx` and `virtax-install`.
+You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; the numbers here were measured on 0.1.17, and it is tested on 0.1.19), with `vx` and `virtax-install`.
 
 **Without building anything**, from the [release](https://github.com/JahanzaibMohsin9/ramify/releases/latest). Virtax changes its guest services only while no machine runs, so stop yours first.
 
@@ -209,6 +209,7 @@ A scenario is one TOML file: what to run on each member, and commands that exit 
 
 - **It is not a replay.** Two forks of one point drift apart, as two real clusters would. That is why walk-back reports a share with a confidence interval, and never "the" cause.
 - A finding is only as good as the checks. They are commands you write, and ours were wrong more than once before they were right.
+- **On Virtax 0.1.11 to 0.1.19, a point's disk can now and then be older than its memory** ([boxd-sh/virtax#1987](https://github.com/boxd-sh/virtax/issues/1987), fixed for the release after). In a fork that then loses its power, that can look like a lost write. Every finding here is held against a version without the bug, under the same faults, or was seen in clusters that were never forked. Take a new one of your own as a suspicion until you have done the same.
 - It is for a test network. An agent takes any machine on the cluster's private Virtax network at its word, so do not run forks beside machines you do not trust.
 - The app stands still while it is captured (see the numbers above). Its clocks see that as a pause.
 
@@ -220,10 +221,11 @@ Forking one machine is Virtax's work. Others have captured groups of machines, a
 - [Staghorn](https://www.sandia.gov/research/publications/details/staghorn-an-automated-large-scale-distributed-system-analysis-platform-2016-09-01/) (Sandia, 2016) snapshots a whole emulated network of KVM machines, packets in transit included, in order to analyse it.
 - [Antithesis](https://antithesis.com) explores a whole system in its own deterministic hypervisor. Walk-back is its idea: its reports have a graph of [bug likelihood](https://antithesis.com/docs/reports/likelihood) over time, made by rewinding a failed run and exploring forward from each point. Antithesis can also replay a run exactly, and Ramify cannot.
 - [OpenThesis](https://github.com/openthesis/openthesis) is an open-source explorer that branches from snapshots of a machine.
-- [Multiverse](https://github.com/rhedwan/Virtax), another entry of this hackathon, forks whole running clusters on Virtax too. It pauses all machines, captures them, and resumes them: the second way in the table above, when we read it.
+- [Multiverse](https://github.com/rhedwan/multiverse), another entry of this hackathon, forks whole running clusters on Virtax too, with their connections open. It also looks through snapshots for the first bad one, and for the smallest set of faults that makes a check fail.
+- [blackout](https://github.com/swiftbotlabs/blackout), another entry, freezes a running cluster at one instant and lives through every combination of power cuts from there. It numbers packets to check that the instant is one, as Ramify does, and it tests Virtax's control nodes too. It takes our bug in Virtax through both releases and sees the repair.
 - [Jepsen](https://jepsen.io) set the standard for testing the promises of distributed systems under faults.
 
-What is new here is doing this with ordinary virtual machines. As far as we know, nobody has done these before:
+What is new here is doing this with ordinary virtual machines. As far as we know, nobody had done these before 22 December 2026, when Ramify did. blackout, begun two days later, now does the last two as well:
 
 - the likelihood of a failure over time, and the fault behind it, measured on separate machines (each with its own kernel, disk and network stack) with no deterministic hypervisor, and so with confidence intervals in place of certainty;
 - group points of a running Virtax cluster that are checked, packet by packet, in every capture and every fork;

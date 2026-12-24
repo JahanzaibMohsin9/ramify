@@ -1,0 +1,9 @@
+walking back from: members agree (member 1): members differ at the same applied index 2891: member 1 revision 2883 hash 9ca0382e, member 2 revision 2881 hash b79470d7, member 3 revision 2881 hash b79470d7
+  78df33eb846264c7  ....................  0 of 10 broken (0 to 28%)  after: the last point known to be well
+  b3daa220901e5c27  ....................  0 of 10 broken (0 to 28%)  after: at 103 ms kill etcd on 3, down 221 ms
+  13a96d8e9e2ed910  ....................  0 of 10 broken (0 to 28%)  after: run on for 1500 ms
+  edc4d478b49c91dc  #################### 10 of 10 broken (72 to 100%)  after: at 442 ms kill etcd on 1, down 306 ms
+it turned with: at 442 ms kill etcd on 1, down 306 ms
+  taken again:       ######..............  3 of 10 broken (11 to 60%)  from 13a96d8e9e2ed910
+open the cluster just before: ramify fork 13a96d8e9e2ed910
+open the cluster just after:  ramify fork edc4d478b49c91dc

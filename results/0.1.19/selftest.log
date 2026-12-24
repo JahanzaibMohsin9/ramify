@@ -1,0 +1,7 @@
+3 members in 1.6s
+round  1:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 217 ms (froze 0.4, accepted 6, taken 157, 0 seen late), forked in 2296 ms, gap 195 ms
+round  2:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 89 ms (froze 0.5, accepted 6, taken 47, 0 seen late), forked in 462 ms, gap 158 ms
+round  3:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 87 ms (froze 0.6, accepted 6, taken 36, 0 seen late), forked in 467 ms, gap 200 ms
+round  4:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 78 ms (froze 0.8, accepted 5, taken 34, 0 seen late), forked in 550 ms, gap 267 ms
+round  5:  6/6 streams carried on in the fork, 0 members saw damage, 6/6 in the original | packets never sent 0, on the wire 0, repeated 0 | held 80 ms (froze 0.6, accepted 6, taken 36, 0 seen late), forked in 498 ms, gap 193 ms
+PASS: every stream carried on in all 5 forks

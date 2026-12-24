@@ -30,6 +30,6 @@ once() {
     "$ramify" rm "$cluster" >/dev/null
 }
 export -f once
-seq "$times" | xargs -P "$width" -I{} bash -c once | tee /dev/stderr | awk '
+seq "$times" | xargs -P "$width" -I{} bash -c once | tee >(cat >&2) | awk '
     /has not come/ { lost++ } /every node came/ { well++ }
     END { printf "%d of %d did not follow again\n", lost, lost + well }'
