@@ -41,12 +41,12 @@ virtax-control 1 halfway: node 1 is stopped too, and of the two that are left: a
 virtax-control 1 halfway: after a restart of node 3: every node came to a new change within 4 ms
 virtax-control 1 2026-12-24T19:48:04.270137Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004391722s why=its connection was given up
 == 0.1.20 with fixed-0.1.20.patch
-/home/Jahan/virtax-20/target/release/virtax-control
--rwxrwxr-x 2 Jahan Jahan 35838112 Dec 24 19:38 /home/Jahan/virtax-20/target/release/virtax-control
-3fffa8aa45ec40e131493e59e11aa1366f79020a2bb9b88c514a2e3acce47d86  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control
-e8d0cb8a4ab48fe1672ec826465f5388859968de356a4a3147065cc9d85fbc5b  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control-0.1.17
-d9d3c7835867522784970b0b54583886875531da622a845b9f59006c45a95cad  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control-0.1.19
-8a504f8ba8ae82028502c222b8bb67db0b381d6a2d02e30b16204303398d6c9f  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control-0.1.20-turn
+~/virtax-20/target/release/virtax-control
+-rwxrwxr-x 2 user user 35838112 Dec 24 19:38 ~/virtax-20/target/release/virtax-control
+3fffa8aa45ec40e131493e59e11aa1366f79020a2bb9b88c514a2e3acce47d86  ~/two/ramify/targets/virtax/bin/virtax-control
+e8d0cb8a4ab48fe1672ec826465f5388859968de356a4a3147065cc9d85fbc5b  ~/two/ramify/targets/virtax/bin/virtax-control-0.1.17
+d9d3c7835867522784970b0b54583886875531da622a845b9f59006c45a95cad  ~/two/ramify/targets/virtax/bin/virtax-control-0.1.19
+8a504f8ba8ae82028502c222b8bb67db0b381d6a2d02e30b16204303398d6c9f  ~/two/ramify/targets/virtax/bin/virtax-control-0.1.20-turn
 virtax-control-0.1.20-turn 1 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 6 ms
 virtax-control-0.1.20-turn 1 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 12 ms
 virtax-control-0.1.20-turn 1 after: after a restart of node 3: every node came to a new change within 6 ms
@@ -101,8 +101,8 @@ virtax-control-0.1.19 1 halfway: node 1 is stopped too, and of the two that are 
 virtax-control-0.1.19 1 halfway: after a restart of node 3: every node came to a new change within 4 ms
 virtax-control-0.1.19 1 2026-12-24T19:45:12.790477Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.005126614s why=its connection was given up
     Finished `release` profile [optimized] target(s) in 10m 37s
-a5b5e193ade22504e3e87fcb91a8950953fae028c985f45eaacf949272a52138  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control-0.1.20-stock
-8a504f8ba8ae82028502c222b8bb67db0b381d6a2d02e30b16204303398d6c9f  /home/Jahan/two/ramify/targets/virtax/bin/virtax-control-0.1.20-turn
+a5b5e193ade22504e3e87fcb91a8950953fae028c985f45eaacf949272a52138  ~/two/ramify/targets/virtax/bin/virtax-control-0.1.20-stock
+8a504f8ba8ae82028502c222b8bb67db0b381d6a2d02e30b16204303398d6c9f  ~/two/ramify/targets/virtax/bin/virtax-control-0.1.20-turn
 virtax-control-0.1.20-stock 1 after: the leader was 2, node 3 was behind at 0 of 5 checks in 30 s; at the end: every node came to a new change within 5 ms
 virtax-control-0.1.20-stock 1 after: node 1 is stopped too, and of the two that are left: every node came to a new change within 3 ms
 virtax-control-0.1.20-stock 1 after: after a restart of node 3: every node came to a new change within 3 ms
