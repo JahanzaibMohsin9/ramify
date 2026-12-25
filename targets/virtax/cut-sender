@@ -36,7 +36,7 @@ ip -n $me-net link add name hub type bridge forward_delay 0
 ip -n $me-net link set hub up
 for n in 1 2 3; do
     mkdir -p "$at/$n"/{up,work,root}
-    mount -t overlay -o lowerdir=/,upperdir="$at/$n/up",workdir="$at/$n/work" $me "$at/$n/root"
+    mount -t overlay -o "lowerdir=/,upperdir=$at/$n/up,workdir=$at/$n/work" $me "$at/$n/root"
     mount -t proc proc "$at/$n/root/proc"
     mount --bind /dev "$at/$n/root/dev"
     mkdir -p "$at/$n/root"/{opt,data,var/log/ramify}
