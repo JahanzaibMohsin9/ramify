@@ -78,6 +78,6 @@ text(1160, 528, "a real run: results/virtax/first.jsonl", 14, SOFT, anchor="end"
 
 alt = "15 futures of a running cluster, two of them broken, and the walk back: 0 of 12 forks broke before the power cut, 12 of 12 after it"
 (here / "picture.svg").write_text(
-    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 556" role="img" aria-label="{alt}" '
+    f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="556" viewBox="0 0 1200 556" role="img" aria-label="{alt}" '
     'font-family="-apple-system, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif">\n'
     f'<rect width="1200" height="556" rx="14" fill="{BACK}"/>\n' + "\n".join(out) + "\n</svg>\n", encoding="utf8", newline="\n")
