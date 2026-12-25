@@ -5,7 +5,7 @@
 # It downloads Virtax's own installer from its release, checks it against the release's sums, and lets the installer
 # reach this machine by ssh with a key made for that. Virtax's licence is its own: see its release.
 set -euo pipefail
-version=${VIRTAX_VERSION:-0.1.20} pool=${2:-40GiB}
+version=${VIRTAX_VERSION:-0.1.21} pool=${2:-40GiB}
 mkdir -p "${1:-virtax}" && cd "${1:-virtax}"
 [ -e /dev/kvm ] || { echo "one-host: this machine has no /dev/kvm" >&2; exit 1; }
 sudo -n true || { echo "one-host: sudo asks for a password" >&2; exit 1; }

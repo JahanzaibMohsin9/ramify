@@ -11,9 +11,9 @@ fastrand = "2"
 tokio.workspace = true
 tokio-stream.workspace = true
 tonic = { workspace = true, features = ["channel"] }
-virtax = "0.1.20"
-virtax-client = "0.1.20"
-virtax-machine = "0.1.20"
+virtax = "0.1.21"
+virtax-client = "0.1.21"
+virtax-machine = "0.1.21"
 
 [lints]
 workspace = true

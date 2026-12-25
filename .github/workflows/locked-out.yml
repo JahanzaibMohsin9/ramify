@@ -1,0 +1,49 @@
+name: locked-out
+# The bug that Ramify found in Virtax 0.1.20 (boxd-sh/virtax#2052), on GitHub's own machine: three virtax-control as plain
+# processes, and a leader that is cut off while it sends its state. It is there in 0.1.20 and must be gone in 0.1.21, and
+# when the leader goes just after, neither has it.
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/locked-out.yml, targets/virtax/cut-sender, "targets/virtax/check/**"]
+permissions:
+  contents: read
+jobs:
+  locked-out:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [0.1.20, 0.1.21]
+    env:
+      VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Virtax's own release, checked against its sums
+        run: |
+          base=https://github.com/boxd-sh/virtax/releases/download/v$VERSION
+          mkdir ~/virtax && cd ~/virtax
+          for file in SHA256SUMS virtax-server-linux-x86_64.tar.gz; do curl -fsSL --retry 5 -O "$base/$file"; done
+          grep -E ' \*?virtax-server-linux-x86_64.tar.gz$' SHA256SUMS | sha256sum -c
+          tar -xzf virtax-server-linux-x86_64.tar.gz
+          install -m 755 "$(find . -type f -name virtax-control | head -1)" ~/virtax-control
+      - name: The checker
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
+          rustup target add x86_64-unknown-linux-musl
+          cargo build --locked --release --target x86_64-unknown-linux-musl -p ctlcheck
+      - name: Cut the leader off, halfway and just after
+        run: |
+          check=$PWD/target/x86_64-unknown-linux-musl/release/ctlcheck
+          for try in 1 2 3; do
+              for when in halfway after; do
+                  sudo targets/virtax/cut-sender ~/virtax-control "$check" 60 $when 2>&1 | sed "s/^/$VERSION, try $try, /"
+              done
+          done | tee locked-out.log
+          { echo '```'; grep 'the leader was' locked-out.log | cut -c1-240; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+      - name: Is it as it should be?
+        run: |
+          [ "$(grep -c 'after: the leader was .* at the end: every node came' locked-out.log)" = 3 ]
+          well=$(grep -c 'halfway: the leader was .* at the end: every node came' locked-out.log || true)
+          case $VERSION in 0.1.20) [ "$well" = 0 ] ;; *) [ "$well" = 3 ] ;; esac
