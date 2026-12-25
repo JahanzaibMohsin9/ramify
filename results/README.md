@@ -17,6 +17,7 @@ All from one 16-core server on Google Cloud, but for `two-servers/` and the file
 | `virtax/cut-power-*` | the same with the load going on. The last line, written over the first, spoils it in places |
 | `virtax/heavy-load-10-minutes.log` | the one cluster in which the leader's restart did not help within a minute |
 | `virtax/0.1.20/` | the second bug: how it was found and walked back, `cut-sender` with every release, the dead connections, and the searches afterwards (`hunt-*`) |
+| `virtax/0.1.21/` | the second bug again, on 0.1.20 and on 0.1.21, which fixes it |
 | `0.1.20/` | on Virtax 0.1.20: the self-test and its control, on one server and across two, and etcd 3.5.5 found |
 | `why/` | the bug of Virtax 0.1.17's control nodes over two servers: found, walked back, and the messages it takes, in two runs, with their reports |
 | `drive/` | the drive that loses what was not flushed: the drive itself, a program that flushes too little on it and beside it, etcd with and without flushes, and what it costs; see [docs/drives.md](../docs/drives.md) |

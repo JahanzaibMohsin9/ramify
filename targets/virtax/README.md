@@ -11,7 +11,7 @@ ramify explore targets/virtax/control.toml
 Virtax's binaries are not in this repository: `build` copies the one that your own Virtax install runs. To see the bug
 below, put the `virtax-control` of 0.1.17 or 0.1.18 in `bin` instead.
 
-## What it found in Virtax 0.1.20
+## What it found in Virtax 0.1.20, fixed in 0.1.21
 
 **A leader that loses its power while it sends its state leaves the node it was sending to behind for good.** A node that
 is far behind gets the whole state from the leader. If the leader's host goes halfway, no later leader can bring that
@@ -47,6 +47,7 @@ the leader's network namespace deleted while it sends its state, or once it has.
 | 0.1.20 as released, 10 minutes | 2 of 2 | none of 2 |
 | 0.1.20 built from its source, 30 s | 3 of 3 | none of 3 |
 | the same with [a limit on the wait](fixed-0.1.20.patch), 30 s | none of 3 | none of 3 |
+| **0.1.21 as released**, 60 s | **none of 3** | none of 3 |
 | 0.1.19 as released, 30 s | 2 of 2 | none of 2 |
 | 0.1.17 as released, 30 s | 2 of 2 | none of 2 |
 
@@ -57,8 +58,12 @@ The logs are in [results/virtax/0.1.20](../../results/virtax/0.1.20).
 
 We reported it on 25 December, and the Virtax team confirmed it with a test of its own and fixed it the same day:
 [boxd-sh/virtax#2052](https://github.com/boxd-sh/virtax/issues/2052), fixed by
-[#2061](https://github.com/boxd-sh/virtax/pull/2061), which is newer than 0.1.20. A node now gives up a state whose next
+[#2061](https://github.com/boxd-sh/virtax/pull/2061), released in 0.1.21. A node now gives up a state whose next
 piece has not come for 20 seconds. Workers and ingress nodes take in the state the same way, so the same held for them.
+
+The workflow [locked-out](../../.github/workflows/locked-out.yml) runs `cut-sender` with both releases on GitHub's own
+machines, for 60 s each. On 0.1.20 the node was behind at every check, in 3 of 3. On 0.1.21 it was behind at one of 10
+checks and up to date at the end, in 3 of 3 ([log](../../results/virtax/0.1.21/cut-sender.log)).
 
 ## What it found in Virtax 0.1.17, fixed in 0.1.19
 

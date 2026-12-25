@@ -1,0 +1,49 @@
+== targets/virtax/cut-sender on GitHub's machines, 25 December 2026: https://github.com/JahanzaibMohsin9/ramify/actions/runs/51792187531
+0.1.20, try 1, halfway: the leader was 2, node 3 was behind at 6 of 6 checks in 60 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+0.1.20, try 1, halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+0.1.20, try 1, halfway: after a restart of node 3: every node came to a new change within 2 ms
+0.1.20, try 1, 2026-12-25T13:29:35.866298Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.00479027s why=its connection was given up
+0.1.20, try 1, after: the leader was 2, node 3 was behind at 0 of 11 checks in 60 s; at the end: every node came to a new change within 3 ms
+0.1.20, try 1, after: node 1 is stopped too, and of the two that are left: every node came to a new change within 1 ms
+0.1.20, try 1, after: after a restart of node 3: every node came to a new change within 2 ms
+0.1.20, try 1, 2026-12-25T13:31:36.227416Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004642598s why=its connection was given up
+0.1.20, try 2, halfway: the leader was 2, node 3 was behind at 6 of 6 checks in 60 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+0.1.20, try 2, halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+0.1.20, try 2, halfway: after a restart of node 3: every node came to a new change within 2 ms
+0.1.20, try 2, 2026-12-25T13:33:11.476579Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004193494s why=its connection was given up
+0.1.20, try 2, after: the leader was 2, node 3 was behind at 0 of 11 checks in 60 s; at the end: every node came to a new change within 3 ms
+0.1.20, try 2, after: node 1 is stopped too, and of the two that are left: every node came to a new change within 2 ms
+0.1.20, try 2, after: after a restart of node 3: every node came to a new change within 2 ms
+0.1.20, try 2, 2026-12-25T13:35:13.774492Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004747703s why=its connection was given up
+0.1.20, try 3, halfway: the leader was 2, node 3 was behind at 6 of 6 checks in 60 s; at the end: 10.200.0.3 answers, but has not come to a change that was agreed 5 s ago
+0.1.20, try 3, halfway: node 1 is stopped too, and of the two that are left: a mark was not answered
+0.1.20, try 3, halfway: after a restart of node 3: every node came to a new change within 2 ms
+0.1.20, try 3, 2026-12-25T13:36:48.993969Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.005948018s why=its connection was given up
+0.1.20, try 3, after: the leader was 2, node 3 was behind at 0 of 11 checks in 60 s; at the end: every node came to a new change within 3 ms
+0.1.20, try 3, after: node 1 is stopped too, and of the two that are left: every node came to a new change within 2 ms
+0.1.20, try 3, after: after a restart of node 3: every node came to a new change within 2 ms
+0.1.20, try 3, 2026-12-25T13:38:51.300881Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004815889s why=its connection was given up
+0.1.21, try 1, halfway: the leader was 2, node 3 was behind at 1 of 10 checks in 60 s; at the end: every node came to a new change within 4 ms
+0.1.21, try 1, halfway: node 1 is stopped too, and of the two that are left: every node came to a new change within 2 ms
+0.1.21, try 1, halfway: after a restart of node 3: every node came to a new change within 2 ms
+0.1.21, try 1, 2026-12-25T13:29:42.247847Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004356803s why=its connection was given up
+0.1.21, try 1, after: the leader was 2, node 3 was behind at 0 of 11 checks in 60 s; at the end: every node came to a new change within 4 ms
+0.1.21, try 1, after: node 1 is stopped too, and of the two that are left: every node came to a new change within 2 ms
+0.1.21, try 1, after: after a restart of node 3: every node came to a new change within 3 ms
+0.1.21, try 1, 2026-12-25T13:31:19.301611Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004347862s why=its connection was given up
+0.1.21, try 2, halfway: the leader was 2, node 3 was behind at 1 of 10 checks in 60 s; at the end: every node came to a new change within 4 ms
+0.1.21, try 2, halfway: node 1 is stopped too, and of the two that are left: every node came to a new change within 2 ms
+0.1.21, try 2, halfway: after a restart of node 3: every node came to a new change within 2 ms
+0.1.21, try 2, 2026-12-25T13:32:54.867012Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004058384s why=its connection was given up
+0.1.21, try 2, after: the leader was 2, node 3 was behind at 0 of 11 checks in 60 s; at the end: every node came to a new change within 4 ms
+0.1.21, try 2, after: node 1 is stopped too, and of the two that are left: every node came to a new change within 2 ms
+0.1.21, try 2, after: after a restart of node 3: every node came to a new change within 2 ms
+0.1.21, try 2, 2026-12-25T13:34:31.991391Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004065959s why=its connection was given up
+0.1.21, try 3, halfway: the leader was 2, node 3 was behind at 1 of 10 checks in 60 s; at the end: every node came to a new change within 4 ms
+0.1.21, try 3, halfway: node 1 is stopped too, and of the two that are left: every node came to a new change within 2 ms
+0.1.21, try 3, halfway: after a restart of node 3: every node came to a new change within 2 ms
+0.1.21, try 3, 2026-12-25T13:36:07.501701Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.004466104s why=its connection was given up
+0.1.21, try 3, after: the leader was 2, node 3 was behind at 0 of 11 checks in 60 s; at the end: every node came to a new change within 4 ms
+0.1.21, try 3, after: node 1 is stopped too, and of the two that are left: every node came to a new change within 2 ms
+0.1.21, try 3, after: after a restart of node 3: every node came to a new change within 2 ms
+0.1.21, try 3, 2026-12-25T13:37:44.615486Z  WARN virtax_cluster::raft::network::answering: the leader cannot bring a node up to date: it is shown as not following, and the leader keeps trying node=10.200.0.1 since=1.00401388s why=its connection was given up

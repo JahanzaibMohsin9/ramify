@@ -2,7 +2,7 @@
 
 **Fork a whole running cluster, break each copy differently, and find the moment it was doomed.**
 
-**[Watch it, 3 minutes](https://jahanzaibmohsin9.github.io/ramify/#video)** · **[Open a real run](https://jahanzaibmohsin9.github.io/ramify/virtax.html)** · **[See it prove itself on GitHub](https://github.com/JahanzaibMohsin9/ramify/actions/runs/51776602883)** · **[Run it](#run-it)** · **[Tutorial](docs/tutorial.md)**
+**[Watch it, 3 minutes](https://jahanzaibmohsin9.github.io/ramify/#video)** · **[Open a real run](https://jahanzaibmohsin9.github.io/ramify/virtax.html)** · **[See it prove itself on GitHub](https://github.com/JahanzaibMohsin9/ramify/actions/runs/51792341992)** · **[Run it](#run-it)** · **[Tutorial](docs/tutorial.md)**
 
 [![Two of 15 futures of a running Virtax control plane break. Forks taken before the power cut are well, 12 of 12. Forks taken after it are broken, 12 of 12.](docs/picture.svg)](https://jahanzaibmohsin9.github.io/ramify/virtax.html)
 
@@ -13,7 +13,7 @@ It found three new bugs. We reported them, and all three are fixed:
 | | What happened | |
 |---|---|---|
 | **Virtax** 0.1.17 | a control node that lost its power comes back, looks healthy, and is sent no more changes | [#1903](https://github.com/boxd-sh/virtax/issues/1903), fixed in 0.1.19 |
-| **Virtax** 0.1.20 | a leader that loses its power while it sends its state leaves the node it was sending to locked out, until that is restarted | [#2052](https://github.com/boxd-sh/virtax/issues/2052), confirmed, and the fix merged the same day |
+| **Virtax** 0.1.20 | a leader that loses its power while it sends its state leaves the node it was sending to locked out, until that is restarted | [#2052](https://github.com/boxd-sh/virtax/issues/2052), fixed in 0.1.21 |
 | **rqlite** 10.11.0 | a node never starts again after a power cut | [#3205](https://github.com/rqlite/rqlite/issues/3205), the fix merged the same day |
 
 It also finds known bugs of etcd and PostgreSQL that it is not told of, and nothing in the releases that fixed them.
@@ -54,21 +54,23 @@ And it gives something back: Virtax's own control nodes, run inside Virtax, are 
 
 [![prove](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml/badge.svg)](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml)
 
-You need no server to check this. [One workflow](https://github.com/JahanzaibMohsin9/ramify/actions/runs/51776602883) starts from nothing on GitHub's own machine, and takes about eight minutes:
+You need no server to check this. [One workflow](https://github.com/JahanzaibMohsin9/ramify/actions/runs/51792341992) starts from nothing on GitHub's own machine, and takes about eight minutes:
 
 1. it makes that machine a Virtax cluster, and builds Ramify;
 2. it captures and forks three machines under load, and their connections carry on;
 3. it does the same with the machines captured one after another, which **must fail**, and does;
 4. it finds a real bug of etcd 3.5.5, and walks back to when it was certain.
 
-Fork this repository, and you can run it yourself, under Actions.
+Another one takes both releases of Virtax and [shows the second bug](https://github.com/JahanzaibMohsin9/ramify/actions/runs/51792187531): the node stays locked out on 0.1.20, 3 of 3, and recovers on 0.1.21, 3 of 3.
+
+Fork this repository, and you can run them yourself, under Actions.
 
 ## What it found
 
 | System | Bug | Broken futures | In the fixed release |
 |---|---|---|---|
 | [Virtax 0.1.17](targets/virtax/README.md#what-it-found-in-virtax-0117-fixed-in-0119) | a node is sent no more changes | the 3rd future | up to date at every check, 4 of 4 clusters |
-| [Virtax 0.1.20](targets/virtax/README.md#what-it-found-in-virtax-0120) | a node is locked out by half a state | 4 of 40, then 2 of 40 | with our trial fix: none of 180 |
+| [Virtax 0.1.20](targets/virtax/README.md#what-it-found-in-virtax-0120-fixed-in-0121) | a node is locked out by half a state | 4 of 40, then 2 of 40 | in 0.1.21: up to date again within 60 s, 3 of 3 |
 | [rqlite 10.11.0](targets/rqlite/README.md) | a node never starts again | 1 of 123; then 120 starts of 120 | with our trial fix: starts at the 2nd try |
 | [etcd 3.5.1](targets/etcd/README.md#what-was-found) | members hold different data, for good | 5 of 240 | none of 240 |
 | [etcd 3.5.5](targets/etcd/README.md#what-was-found) | writes applied twice | 3 of the first 5, in 24 s | none of 80 |
@@ -121,7 +123,7 @@ New to all of this? [The tutorial](docs/tutorial.md) goes from an empty server t
 
 On an empty Ubuntu 26.04 with KVM, `scripts/one-host` makes the server a Virtax cluster first.
 
-You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; the numbers here were measured on 0.1.17, and it is tested on 0.1.20), with `vx` and `virtax-install`.
+You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; the numbers here were measured on 0.1.17, and it is tested on 0.1.21), with `vx` and `virtax-install`.
 
 **Without building anything**, from the [release](https://github.com/JahanzaibMohsin9/ramify/releases/latest). Virtax changes its guest services only while no machine runs, so stop yours first.
 
@@ -212,7 +214,7 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `targets/rqlite` | the same for rqlite, a script that shows its bug without virtual machines, and a trial fix |
 | `targets/drive` | programs that flush too little, or enough, to see what the drive finds |
 | `docs` | [the numbers](docs/measured.md), [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), and [the drive that loses what was not flushed](docs/drives.md) |
-| `.github/workflows` | the proof on GitHub's own machine, and a hunt on several of them at once |
+| `.github/workflows` | the proof on GitHub's own machine, the second bug on 0.1.20 and 0.1.21, and a hunt on several of them at once |
 | `scripts` | setup, the comparison, and scripts that break captures, and what the checks look at, on purpose |
 | `results` | the logs behind every number here, and the [video's recordings](results/video) |
 
