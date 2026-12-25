@@ -55,6 +55,11 @@ With that limit in place, 180 more futures, with every kind of fault, had nothin
 
 The logs are in [results/virtax/0.1.20](../../results/virtax/0.1.20).
 
+We reported it on 25 December, and the Virtax team confirmed it with a test of its own and fixed it the same day:
+[boxd-sh/virtax#2052](https://github.com/boxd-sh/virtax/issues/2052), fixed by
+[#2061](https://github.com/boxd-sh/virtax/pull/2061), which is newer than 0.1.20. A node now gives up a state whose next
+piece has not come for 20 seconds. Workers and ingress nodes take in the state the same way, so the same held for them.
+
 ## What it found in Virtax 0.1.17, fixed in 0.1.19
 
 **A control node whose host loses power may be sent no more changes until the leadership changes.** It comes back, it
@@ -91,6 +96,51 @@ in [results/virtax](../../results/virtax):
   60 s after the leader's restart. The Virtax team did not reproduce it, and puts it down to our test: it purges the log
   every two seconds, so under load a node that needs the whole state keeps coming back to a log already cut past it. We
   have not tested that.
+
+### How Ramify came to it
+
+It was in the third future of the first exploration:
+
+```
+BROKEN  branch 3  at 184 ms cut the power of 3, off 83 ms | run on for 1500 ms | at 320 ms isolate 2 for 477 ms
+        nodes follow (member 1): 10.200.0.3 answers, but has not come to a change that was agreed 30 s ago
+```
+
+Was it the power cut, or the partition? `ramify walkback` says when it was settled:
+
+```
+  9f807b57  ....................  0 of 12 broken (0 to 24%)    the last point known to be well
+  00fdedfc  #################### 12 of 12 broken (76 to 100%)  after: at 184 ms cut the power of 3, off 83 ms
+  8bbdd2ef  #################### 12 of 12 broken (76 to 100%)  after: run on for 1500 ms
+  ccd1f80b  #################### 12 of 12 broken (76 to 100%)  after: at 320 ms isolate 2 for 477 ms
+```
+
+And `ramify blame` takes that future again 64 times, each with a random half of its faults:
+
+```
+   8 of 32 broken (13 to 42%)  with: at 184 ms cut the power of 3, off 83 ms
+   0 of 32 broken (0 to 11%)   without: at 184 ms cut the power of 3, off 83 ms
+   2 of 32 broken (2 to 20%)   with: at 320 ms isolate 2 for 477 ms
+   6 of 32 broken (9 to 35%)   without: at 320 ms isolate 2 for 477 ms
+what matters: at 184 ms cut the power of 3, off 83 ms
+```
+
+Which messages does it take? In another run on 0.1.17, over two servers, it turned when member 2 lost its power. `ramify why` took that step again 224 times. In each it held back what one member sends to another, from 150 ms before the cut to 150 ms after it, and then let it go, so that nothing was lost:
+
+```
+  ####................  7 of 32 broken (11 to 39%)  nothing held back
+  #########........... 14 of 32 broken (28 to 61%)  held back: 1 to 2
+  ########............ 12 of 32 broken (23 to 55%)  held back: 1 to 3
+  #######............. 11 of 32 broken (20 to 52%)  held back: 2 to 1
+  ##..................  3 of 32 broken (3 to 24%)   held back: 2 to 3
+  #######............. 11 of 32 broken (20 to 52%)  held back: 3 to 1
+  ....................  0 of 32 broken (0 to 11%)   held back: 3 to 2   <- without it, less often
+it takes what went from 3 to 2 within 150 ms of it
+```
+
+Member 3 led at that moment. We had asked three forks of it before `why` had answered, and expected this line, because we knew the cause by then: it lies in what a leader has on its way to a follower whose power goes. In a first run, 2 to 1 was the one with none of 32 ([both](../../results/why)).
+
+### What we got wrong at first
 
 We first watched for 30 s only, and took a follower that was late for one that was lost. The check "nodes follow" still
 waits 30 s, so what it reports is a follower that is that late, not that it never comes.

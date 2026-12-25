@@ -2,164 +2,93 @@
 
 **Fork a whole running cluster, break each copy differently, and find the moment it was doomed.**
 
-[Virtax](https://virtax.dev) forks one running machine in well under a second. Ramify does it for a *cluster*: every machine at one consistent instant, with the TCP connections between them still open. On top of that it has four tools:
+**[Watch it, 3 minutes](https://jahanzaibmohsin9.github.io/ramify/#video)** · **[Open a real run](https://jahanzaibmohsin9.github.io/ramify/virtax.html)** · **[See it prove itself on GitHub](https://github.com/JahanzaibMohsin9/ramify/actions/runs/51776602883)** · **[Run it](#run-it)** · **[Tutorial](docs/tutorial.md)**
 
-- **`ramify explore`** grows a tree of futures from one running cluster. Each future gets its own faults (kills, power cuts, partitions, bad networks, stalls, wrong clocks), and at its end the system is asked whether it kept its promises.
-- **`ramify walkback`** takes a broken future and forks every point on its path many times, with nothing more going wrong. The share of those futures that break shows *when* the failure became certain, which can be long before anything notices.
-- **`ramify blame`** takes the future again many times, each time with a random half of its faults, and shows *which* of them did it.
-- **`ramify why`** takes the guilty step again many times, each time with what one member sends to another held back for a moment, and shows *which messages* the failure takes.
+[![Two of 15 futures of a running Virtax control plane break. Forks taken before the power cut are well, 12 of 12. Forks taken after it are broken, 12 of 12.](docs/picture.svg)](https://jahanzaibmohsin9.github.io/ramify/virtax.html)
 
-It runs on a stock Virtax install and changes nothing in Virtax. All of it was built during the Virtax holiday hackathon, by team Splitbrain.
+[Virtax](https://virtax.dev) forks one running machine in well under a second. Ramify does it for a *cluster*: every machine at one consistent instant, with the TCP connections between them still open. Three machines are a running cluster again [0.4 s](results/video/fork-after.cast) after the command.
 
-The forks are quick: a stored group point of three machines is a running cluster again 0.4 s after the command ([recording](results/video/fork-after.cast)).
+It found three new bugs. We reported them, and all three are fixed:
 
-## What it found
+| | What happened | |
+|---|---|---|
+| **Virtax** 0.1.17 | a control node that lost its power comes back, looks healthy, and is sent no more changes | [#1903](https://github.com/boxd-sh/virtax/issues/1903), fixed in 0.1.19 |
+| **Virtax** 0.1.20 | a leader that loses its power while it sends its state leaves the node it was sending to locked out, until that is restarted | [#2052](https://github.com/boxd-sh/virtax/issues/2052), confirmed, and the fix merged the same day |
+| **rqlite** 10.11.0 | a node never starts again after a power cut | [#3205](https://github.com/rqlite/rqlite/issues/3205), the fix merged the same day |
 
-### In Virtax itself
+It also finds known bugs of etcd and PostgreSQL that it is not told of, and nothing in the releases that fixed them.
 
-We ran three of Virtax's own control nodes inside Virtax machines, and pointed Ramify at them. In its third future it found a bug that was not among Virtax's issues: **a control node whose host loses power may be sent no more changes until the leadership changes.** It comes back, answers, and hears the leader's heartbeats, and nothing logs a warning. The cluster looks like three copies and is two. We reported it, and **the Virtax team confirmed it and fixed it in 0.1.19**: [boxd-sh/virtax#1903](https://github.com/boxd-sh/virtax/issues/1903). It reached further than we had seen: workers and ingress nodes get their changes over the same path.
+## What it does
+
+- **`ramify explore`** grows a tree of futures from one running cluster. Each future gets its own faults: kills, power cuts, partitions, bad networks, stalls, wrong clocks. At its end the system is asked whether it kept its promises.
+- **`ramify walkback`** takes a broken future and forks every point on its path many times, with nothing more going wrong. The share that breaks shows *when* the failure became certain, which can be long before anything notices.
+- **`ramify blame`** takes the future again with random halves of its faults, and shows *which* of them did it.
+- **`ramify why`** takes the guilty step again with what one member sends to another held back for a moment, and shows *which messages* the failure takes.
 
 ```
-BROKEN  branch 3  at 184 ms cut the power of 3, off 83 ms | run on for 1500 ms | at 320 ms isolate 2 for 477 ms
-        nodes follow (member 1): 10.200.0.3 answers, but has not come to a change that was agreed 30 s ago
-```
-
-Was it the power cut, or the partition? `ramify walkback` says when it was settled:
-
-```
+$ ramify walkback targets/virtax/control.toml ...
   9f807b57  ....................  0 of 12 broken (0 to 24%)    the last point known to be well
   00fdedfc  #################### 12 of 12 broken (76 to 100%)  after: at 184 ms cut the power of 3, off 83 ms
   8bbdd2ef  #################### 12 of 12 broken (76 to 100%)  after: run on for 1500 ms
   ccd1f80b  #################### 12 of 12 broken (76 to 100%)  after: at 320 ms isolate 2 for 477 ms
 ```
 
-And `ramify blame` takes that future again 64 times, each with a random half of its faults:
+Any of those moments is a live cluster that you can open: `ramify fork 9f807b57`.
 
-```
-   8 of 32 broken (13 to 42%)  with: at 184 ms cut the power of 3, off 83 ms
-   0 of 32 broken (0 to 11%)   without: at 184 ms cut the power of 3, off 83 ms
-   2 of 32 broken (2 to 20%)   with: at 320 ms isolate 2 for 477 ms
-   6 of 32 broken (9 to 35%)   without: at 320 ms isolate 2 for 477 ms
-what matters: at 184 ms cut the power of 3, off 83 ms
-```
+## How it uses Virtax
 
-Which messages does it take? In another run on 0.1.17, over two servers, it turned when member 2 lost its power. `ramify why` took that step again 224 times. In each it held back what one member sends to another, from 150 ms before the cut to 150 ms after it, and then let it go, so that nothing was lost:
+Ramify runs on a stock install, through the Rust SDK, and without Virtax there is nothing left of it.
 
-```
-  ####................  7 of 32 broken (11 to 39%)  nothing held back
-  #########........... 14 of 32 broken (28 to 61%)  held back: 1 to 2
-  ########............ 12 of 32 broken (23 to 55%)  held back: 1 to 3
-  #######............. 11 of 32 broken (20 to 52%)  held back: 2 to 1
-  ##..................  3 of 32 broken (3 to 24%)   held back: 2 to 3
-  #######............. 11 of 32 broken (20 to 52%)  held back: 3 to 1
-  ....................  0 of 32 broken (0 to 11%)   held back: 3 to 2   <- without it, less often
-it takes what went from 3 to 2 within 150 ms of it
-```
+| Virtax gives | Ramify makes of it |
+|---|---|
+| **Forks of running machines** | Every future, and every answer. The walk back above is 48 forks of a whole cluster. |
+| **Guest services** | An agent in each machine freezes the app, closes its network, numbers its packets, and serves it a drive that loses what was not flushed. |
+| **The guest module's log** | It says when a machine's snapshot was taken, so that the cluster goes on without waiting until it is stored. |
+| **Live moves** | A fault like any other: a machine changes servers under load, and all connections carry on. |
+| **Points on several hosts** | Forks start on another server than their original. |
+| **Networks and labels** | Each fork has its own private network. All of Ramify's state is in labels, so there is no database to lose. |
 
-Member 3 led at that moment. We had asked three forks of it before `why` had answered, and expected this line, because we knew the cause by then: it lies in what a leader has on its way to a follower whose power goes. In a first run, 2 to 1 was the one with none of 32 ([both](results/why)).
+And it gives something back: Virtax's own control nodes, run inside Virtax, are one of the systems it tests. That is where both bugs came from.
 
-The leader waits, with no time limit, for an answer on a connection that the other end no longer knows. In calm clusters it was still waiting when we stopped looking: after 10 minutes in 4 of 4 on release 0.1.17, and after 5 minutes in 4 of 4 on 0.1.18. On 0.1.19, which has the fix, the follower was up to date at every check for 5 minutes, in 4 of 4, while 0.1.17 beside it on the same server was stuck in 4 of 4 again. [targets/virtax](targets/virtax) has the cause, the evidence, and the mistakes of our own on the way there.
+## See it prove itself
 
-**On 0.1.20 it found a second one** ([boxd-sh/virtax#2052](https://github.com/boxd-sh/virtax/issues/2052)). A node that is far behind gets the whole state from the leader. If the leader's power goes in the middle of that, the node waits for the rest without end, and no later leader gets through to it. It still answers and votes. The walk back pointed there: the stuck node's own power cut had done nothing (0 of 10), and the leader's had (10 of 10). [Three plain processes and no virtual machine](targets/virtax/README.md#what-it-found-in-virtax-0120) show it too: behind at 60 of 60 checks in 10 minutes, and at none of 116 when the leader goes just after.
+[![prove](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml/badge.svg)](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml)
 
-### In rqlite
+You need no server to check this. [One workflow](https://github.com/JahanzaibMohsin9/ramify/actions/runs/51776602883) starts from nothing on GitHub's own machine, and takes about eight minutes:
 
-**In rqlite 10.10.2, and in 10.11.0 from the day we tested it, a node may never start again after a power cut** ([rqlite/rqlite#3205](https://github.com/rqlite/rqlite/issues/3205)). The drive that loses what was not flushed was what it took. If the power goes while rqlite writes a snapshot into its database, the file can be left half new, with its old size and time. rqlite checks for that with a checksum in the background, and would then restore from the snapshot. But it opens the damaged file meanwhile, and when that fails first, it ends, and the next start does the same.
+1. it makes that machine a Virtax cluster, and builds Ramify;
+2. it captures and forks three machines under load, and their connections carry on;
+3. it does the same with the machines captured one after another, which **must fail**, and does;
+4. it finds a real bug of etcd 3.5.5, and walks back to when it was certain.
 
-```
-  5313c001  ....................  0 of 10 broken (0 to 28%)     after: member 2 lost its power
-  1eb08f68  #################### 10 of 10 broken (72 to 100%)   after: member 3 lost its power
-```
+Fork this repository, and you can run it yourself, under Actions.
 
-With a database of 60 MB we found it in one of 123 futures. Then we opened four forks of that cluster and started the node 30 times in each: it failed 120 times of 120. The data is there: without one small file, it starts and restores. The snapshots were taken far more often than by default, so that a cut often falls into one. [A script](results/rqlite/10.11.0/half-checkpoint.py) shows the same without virtual machines, and [six lines](targets/rqlite/trial-fix.patch) were enough for the second start to work.
+## What it found
 
-### In etcd
+| System | Bug | Broken futures | In the fixed release |
+|---|---|---|---|
+| [Virtax 0.1.17](targets/virtax/README.md#what-it-found-in-virtax-0117-fixed-in-0119) | a node is sent no more changes | the 3rd future | up to date at every check, 4 of 4 clusters |
+| [Virtax 0.1.20](targets/virtax/README.md#what-it-found-in-virtax-0120) | a node is locked out by half a state | 4 of 40, then 2 of 40 | with our trial fix: none of 180 |
+| [rqlite 10.11.0](targets/rqlite/README.md) | a node never starts again | 1 of 123; then 120 starts of 120 | with our trial fix: starts at the 2nd try |
+| [etcd 3.5.1](targets/etcd/README.md#what-was-found) | members hold different data, for good | 5 of 240 | none of 240 |
+| [etcd 3.5.5](targets/etcd/README.md#what-was-found) | writes applied twice | 3 of the first 5, in 24 s | none of 80 |
+| [PostgreSQL 14.0](targets/postgres/README.md) | a replica stops following, for good | 4 of 48 | none of 48 in 14.19 |
+| [PostgreSQL 14.18](targets/postgres/README.md) | replicas leave the end of the log unapplied | 14 of 48 | none of 48 in 14.19 |
 
-These bugs were known, and Ramify is not told of them. It knows only two promises: all members hold the same data, and an acknowledged write is never lost.
-
-| etcd | Known bug | Broken futures |
-|---|---|---|
-| 3.5.1 | [a killed member can end up with different data](https://github.com/etcd-io/etcd/blob/main/Documentation/postmortems/v3.5-data-inconsistency.md), for good, and etcd does not notice | 5 of 240 |
-| 3.5.3 | fixed | none of 240 |
-| 3.5.5, defragmented often | [writes applied twice](https://github.com/etcd-io/etcd/pull/14685) when a member dies around a defragmentation | 3 of the first 5, in 24 s |
-| 3.5.6, defragmented often | fixed | none of 80 |
-| 3.7.5, the newest when this was written | none known | none of 150 |
-
-The same seed, faults and checks are used for each pair. For 3.5.1 and 3.5.3, chance alone would put all five on the side with the bug once in 33 times.
-
-One of the futures of 3.5.1 had six faults, among them a power cut, a clock that jumped back by 39 s, and two kills. The walk back finds the one that did it:
-
-```
-  976c5c95  ....................  0 of 12 broken (0 to 24%)    the last point known to be well
-  a4cf8bbd  #################### 12 of 12 broken (76 to 100%)  after: at 721 ms kill etcd on 1, down 90 ms
-  84f57d58  #################### 12 of 12 broken (76 to 100%)  after: at 731 ms deafen 1 for 403 ms
-  a7d358b0  #################### 12 of 12 broken (76 to 100%)  after: at 421 ms kill etcd on 1, down 408 ms
-```
-
-`walkback --zoom` then takes the guilty step again, with group points *within* it, until it breaks once more:
-
-```
-  5cc96082  ....................  0 of 12 broken (0 to 24%)    just before the fault
-  994ba7c1  #################### 12 of 12 broken (76 to 100%)  while the fault holds
-  7d52b594  #################### 12 of 12 broken (76 to 100%)  just after the fault
-```
-
-"While the fault holds" is a cluster in which etcd is dead and has not been started again. All its futures are broken already, so the damage was in etcd's files the moment it died, and its restart only revealed it. Both sides of that moment are live clusters that you can open with `ramify fork`.
-
-`blame` gave no answer for either etcd bug, and says so. The kill does its harm only at the right instant: taken again, that step broke 1 time in 12, and none of the 64 futures of `blame` broke. It needs a fault that does harm often enough. In a second run on the bug in Virtax it had no answer for the same reason, while the walk back was as sharp as in the first.
-
-### In PostgreSQL
-
-A primary and two replicas, with the primary's power cut under load, over and over, each time in a fork of the same cluster on two servers. Do the replicas follow afterwards, when little is written?
-
-| PostgreSQL | Tries in which a replica did not follow | |
-|---|---|---|
-| 14.0 | 4 of 48 | for good; known, fixed in 14.1 |
-| 14.18 | 14 of 48 | they have the whole log, and leave its end unapplied until enough more arrives |
-| 14.19 | none of 48 | |
-| 18.7 | none of 24 | |
-
-We ran into the second one with a version that was to be our example of one without bugs, and its cause was not where we first looked. By trying the releases in between, Ramify showed that 14.19 ended it. That release has a commit for such a wait, but its notes speak of logical decoding only, not of replicas. [targets/postgres](targets/postgres) has the whole story, a third bug, and the mistakes of our check.
-
-An exploration finds it too: one of 60 futures of 14.18, and none of 60 of 14.19. Member 1 is the primary:
-
-```
-  8ebc800d  ....................  0 of 12 broken (0 to 24%)    the last point known to be well
-  7c06aea4  ....................  0 of 12 broken (0 to 24%)    after: at 258 ms cut the power of 3, off 294 ms
-  53ee3f42  ....................  0 of 12 broken (0 to 24%)    after: at 658 ms kill postgres on 3, down 42 ms
-  b3039f54  #################### 12 of 12 broken (76 to 100%)  after: at 613 ms kill postgres on 1, down 257 ms
-```
-
-"Nothing found" is not a proof that there is no bug, only that these faults did not reach one.
+The etcd and PostgreSQL bugs were known. Ramify knows only the promises: for etcd, that all members hold the same data, and that an acknowledged write is never lost. Both bugs in Virtax were then shown without any fork, and the second one and rqlite's without any virtual machine.
 
 ## Measured
 
-On one 16-core server on Google Cloud (n2-standard-16, nested virtualization). [results/](results) has the logs, and `scripts/reproduce` makes them again.
+Captured under load, over and over, while every machine streams to every other:
 
-**Are group points consistent?** Four clusters of six machines were captured at the same time, over and over, while every machine streamed to every other (`scripts/under-load`):
-
-| | Forks in which every connection carried on | Stood still: median, longest |
+| | Forks in which every connection carried on | Stood still, median |
 |---|---|---|
 | Virtax's captures alone, asked for at the same moment | 38 of 48 | |
-| Virtax's pause: pause all, capture all, resume all | 89 of 96 | 1.2 to 1.4 s, 13 s |
-| The same, resumed only once every point is ready | 48 of 48 | 2.0 to 2.3 s, 16 s |
-| Ramify | 48 of 48 | 0.7 to 0.8 s, 4 s |
+| Pause all, capture all, resume all | 89 of 96 | 1.2 to 1.4 s |
+| The same, resumed only once every point is ready | 48 of 48 | 2.0 to 2.3 s |
+| **Ramify** | **48 of 48** | **0.7 to 0.8 s** |
 
-The second way looks safe, and mostly is. But when the server is busy, a machine can be resumed before its capture was taken, and then its snapshot is from a later moment than the others. Waiting for every point cures that, and holds the cluster about three times as long as Ramify does. Captures taken one after another broke in 5 of 5 (`ramify selftest --control apart`).
-
-**Does it hold across two servers?** With the members spread over two servers of 8 cores, every fork started on another server than its original, and all connections carried on in 20 of 20. In 20 more, a member was moved to the other server just before each capture, while it ran: all connections carried on through every move and in every fork. Virtax took 0.3 to 2.6 s for a move, and the longest silence on a connection during one was 0.18 s. Captures one after another broke in 20 of 20 here too. `move` is a fault like the others when you have a second server: [how to](docs/two-servers.md).
-
-**How long does the app stand still?** On an idle server, 8 of 10 captures of three machines took less than 0.1 s, one 0.6 s and one 1.5 s. When five clusters are explored at once, half of the captures take less than 1.0 s, nine in ten less than 2.2 s, and the longest of 720 took 4.6 s (etcd 3.5.1). The machines share the server's disks then, and Virtax takes longer.
-
-**Does forking find bugs faster than booting a new cluster for every try? Not here.** The same faults, checks and width, taking turns on the server (`scripts/compare`, measured with the first version of Ramify):
-
-| Each branch starts | Branches a minute | Frequent bug (3.5.5) | Rare bug (3.5.1) |
-|---|---|---|---|
-| at the end of an earlier branch (the default) | 20 to 22 | 22 of 60 | 3 of 160 |
-| always at the first group point | 20 to 24 | 34 of 60 | 2 of 160 |
-| at a newly booted cluster | 20 to 22 | 24 of 60 | 0 of 160 |
-
-etcd starts in seconds, so there is little to save, and taking group points costs about as much. For the frequent bug, starting at the first point even did better than growing a tree. The rare bug showed too seldom to tell the three apart. A system that takes minutes to reach an interesting state should gain more, but we have not measured one. What a booted cluster cannot give is the walk back: there is nothing to go back to.
+Across two servers, with a machine moved while it ran before every capture: 20 of 20. [All the numbers](docs/measured.md), what they cost, and the logs behind them.
 
 ## How a cluster is captured at one instant
 
@@ -185,12 +114,6 @@ If the coordinator dies halfway, each agent lets its machine go by itself. If on
 Cutting a virtual machine's power is kinder than cutting a server's: its memory is lost, but its disk keeps every write that the kernel had handed over, flushed or not, and in the order they came. A program that relies on that looks fine there, and loses data on a server. With `drive = "/data"` in a scenario, that directory lies on a drive that behaves as real ones do. Writes stay in its cache until a flush, and a power cut keeps nothing of the cache, its first part, or any of it.
 
 The agent serves the drive to the guest's kernel, which has its own ext4 on it, with its real journal. So what an app finds after a cut is what this kernel leaves on such a drive, and nothing is made up. The cache is part of the machine, so it is captured and forked too: one moment can lose its power in many ways. [How it works, and how we know that it loses nothing that was flushed](docs/drives.md).
-
-## See it prove itself
-
-[![prove](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml/badge.svg)](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml)
-
-You need no server to check what is said here. The workflow [prove](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml) starts from nothing on GitHub's own machine: it makes that a Virtax cluster, builds Ramify, captures and forks three machines under load, shows that the same test fails when they are captured one after another, finds a real bug of etcd 3.5.5, and walks back to when it was certain. That takes eight minutes. Its log is public, and a fork of this repository can run it too, under Actions.
 
 ## Run it
 
@@ -251,11 +174,11 @@ A scenario is one TOML file: what to run on each member, and commands that exit 
 
 ## What it does not do
 
-- **It is not a replay.** Two forks of one point drift apart, as two real clusters would. That is why walk-back reports a share with a confidence interval, and never "the" cause.
-- A finding is only as good as the checks. They are commands you write, and ours were wrong more than once before they were right.
-- **On Virtax 0.1.11 to 0.1.19, a point's disk can now and then be older than its memory** ([boxd-sh/virtax#1987](https://github.com/boxd-sh/virtax/issues/1987), fixed in 0.1.20). In a fork that then loses its power, that can look like a lost write. Every finding here is held against a version without the bug, under the same faults, or was seen in clusters that were never forked. Take a new one of your own as a suspicion until you have done the same.
-- It is for a test network. An agent takes any machine on the cluster's private Virtax network at its word, so do not run forks beside machines you do not trust.
-- The app stands still while it is captured (see the numbers above). Its clocks see that as a pause.
+- **It is not a replay.** Two forks of one point drift apart, as two real clusters would. So walk-back gives a share with a confidence interval, and never "the" cause.
+- **It finds what your checks can see.** "Nothing found" means that these faults did not reach a bug.
+- **It is not a faster way to the first failure.** For etcd, which starts in seconds, booting a new cluster for every try finds bugs [about as fast](docs/measured.md). What that cannot give is the walk back.
+- On Virtax 0.1.11 to 0.1.19, a point's disk can now and then be older than its memory ([#1987](https://github.com/boxd-sh/virtax/issues/1987)). Use 0.1.20 or newer. The findings here were held against a version without the bug, or seen in clusters that were never forked.
+- It is for a test network: an agent trusts any machine on the cluster's private network.
 
 ## What is new, and what is not
 
@@ -288,9 +211,9 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `targets/virtax` | the same for Virtax's own control nodes, and what was found there |
 | `targets/rqlite` | the same for rqlite, a script that shows its bug without virtual machines, and a trial fix |
 | `targets/drive` | programs that flush too little, or enough, to see what the drive finds |
-| `docs` | [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), and [the drive that loses what was not flushed](docs/drives.md) |
+| `docs` | [the numbers](docs/measured.md), [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), and [the drive that loses what was not flushed](docs/drives.md) |
 | `.github/workflows` | the proof on GitHub's own machine, and a hunt on several of them at once |
 | `scripts` | setup, the comparison, and scripts that break captures, and what the checks look at, on purpose |
 | `results` | the logs behind every number here, and the [video's recordings](results/video) |
 
-Apache-2.0.
+Built during the Virtax holiday hackathon by team Splitbrain. Apache-2.0.

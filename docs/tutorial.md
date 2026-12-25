@@ -100,7 +100,7 @@ $ ramify rm b695 c5ee
 
 There is also `ramify blame`, which takes the future again 64 times with a random half of its faults. It works when a fault does harm often enough, as with [the bug we found in Virtax](../targets/virtax). For this one it had no answer, and said so.
 
-And there is `ramify why`, for after a walk back. It takes the step that did it again, each time with what one member sends to another held back around the fault, and says which messages the failure takes. If it breaks as often whatever is held back, then no single one of them matters, and it says that. [The bug in Virtax](../README.md#in-virtax-itself) shows what an answer looks like.
+And there is `ramify why`, for after a walk back. It takes the step that did it again, each time with what one member sends to another held back around the fault, and says which messages the failure takes. If it breaks as often whatever is held back, then no single one of them matters, and it says that. [The bug in Virtax](../targets/virtax/README.md#how-ramify-came-to-it) shows what an answer looks like.
 
 ## 6. Your own system
 
