@@ -38,6 +38,10 @@ jobs:
       - if: always()
         run: |
           { echo '```'; grep -vE '^ok' hunt.log | cut -c1-600 | tail -60; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+      # What Virtax itself says, for a future that could not be made, judged or removed.
+      - if: always()
+        run: |
+          { vx machine list; free -h; df -h; sudo journalctl -p warning --no-pager -n 2000; } >virtax.log 2>&1 || true
       - if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
@@ -45,4 +49,5 @@ jobs:
           path: |
             runs/
             hunt.log
+            virtax.log
           retention-days: 30

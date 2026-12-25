@@ -172,8 +172,14 @@ impl Shared {
         let ran = match fork {
             Ok(fork) => {
                 let ran = self.run(&plan, &fork, &mut points).await;
-                let removed = fork.remove().await;
-                ran.and_then(|verdict| removed.map(|()| verdict))
+                match (ran, fork.remove().await) {
+                    // A finding is worth more than a tidy end.
+                    (Ok(verdict), Err(left)) if verdict.broken() => {
+                        eprintln!("branch {} is broken, and was not removed: {left:#}", plan.branch);
+                        Ok(verdict)
+                    }
+                    (ran, removed) => ran.and_then(|verdict| removed.map(|()| verdict)),
+                }
             }
             Err(error) => Err(error),
         };

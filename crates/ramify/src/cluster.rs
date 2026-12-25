@@ -4,7 +4,7 @@
 //! themselves, so any computer that reaches the Virtax cluster sees the same.
 
 use std::collections::BTreeMap;
-use std::future::Future;
+use std::future::{Future, IntoFuture};
 use std::hash::{BuildHasher, RandomState};
 use std::time::{Duration, Instant};
 
@@ -13,8 +13,8 @@ use futures_util::future::join_all;
 use ramify_wire::SERVICE;
 use ramify_wire::agent::{Flow, PeersRequest, StatusAnswer};
 use virtax::{
-    Arrival, Bytes, Client, DiskId, DiskState, Health, Member as NodeMember, Membership, Net, NetworkId, NodeName,
-    Placement, PointId, PointState, RemoveDisks, Size, UsesService,
+    Arrival, Bytes, Client, DiskId, DiskState, Health, MachineId, Member as NodeMember, Membership, Net, NetworkId,
+    NodeName, Placement, PointId, PointState, RemoveDisks, Size, UsesService,
 };
 
 use crate::member::Member;
@@ -37,6 +37,40 @@ pub const PARENT: &str = "ramify.parent";
 /// capture is thrown away.
 const HOLD_AT_MOST: Duration = Duration::from_secs(20);
 const TAKEN_WITHIN: Duration = Duration::from_secs(8);
+/// How long Virtax has for any one thing it is asked. Its waits have no end of their own, and a machine that does not
+/// stop must not hold up an exploration for ever.
+const DONE_WITHIN: Duration = Duration::from_secs(300);
+/// The same for an image, which comes from a registry.
+const FETCHED_WITHIN: Duration = Duration::from_secs(900);
+
+/// Waits for what Virtax was asked, for so long and no longer. What was asked may still come about later.
+async fn within<T>(
+    limit: Duration,
+    what: &str,
+    asked: impl IntoFuture<Output = Result<T, virtax::Error>>,
+) -> Result<T> {
+    match tokio::time::timeout(limit, asked.into_future()).await {
+        Ok(answer) => Ok(answer?),
+        Err(_) => bail!("{what} was not done within {limit:?}"),
+    }
+}
+
+/// The same for something asked of a machine: when it is not done, what Virtax says of the machine is the only clue.
+async fn within_on<T>(
+    client: &Client,
+    id: &MachineId,
+    what: &str,
+    asked: impl IntoFuture<Output = Result<T, virtax::Error>>,
+) -> Result<T> {
+    let Ok(answer) = tokio::time::timeout(DONE_WITHIN, asked.into_future()).await else {
+        let now = match within(Duration::from_secs(10), "reading it", client.machine(id).get()).await {
+            Ok(now) => format!("it is {}, wanted {}, waiting for {:?}", now.phase, now.wanted, now.waiting),
+            Err(error) => format!("and what became of it is not known: {error:#}"),
+        };
+        bail!("{what} machine {id} was not done within {DONE_WITHIN:?}: {now}");
+    };
+    Ok(answer?)
+}
 
 #[must_use]
 pub fn fresh_id() -> u64 {
@@ -173,7 +207,7 @@ impl Cluster {
             let machines = join_all((1..=spec.members).map(|index| {
                 let (image, network, worker) = (&image, &network, place(&workers, universe, index));
                 async move {
-                    let disk = client.disk(image).copy().wait().await?;
+                    let disk = within(DONE_WITHIN, "copying the image", client.disk(image).copy().wait()).await?;
                     let size = Size::new(spec.cpus, spec.memory);
                     let mut machine = client.machines().create_oci(&disk.id, size);
                     // Without arguments of its own, a command is given those that the image has for another.
@@ -191,7 +225,7 @@ impl Cluster {
                         .label(MEMBER, index.to_string())
                         .service(UsesService::new(SERVICE))
                         .net(Net::new("main", network));
-                    running(client, index, machine.wait().await?)
+                    running(client, index, within(DONE_WITHIN, "making a machine", machine.wait()).await?)
                 }
             }));
             let members = all(machines.await)?;
@@ -207,7 +241,7 @@ impl Cluster {
     /// Tells every member where the others are.
     pub(crate) async fn introduce(&self) -> Result<()> {
         let addresses = each(&self.members, |member| async {
-            let machine = self.client.machine(&member.id).get().await?;
+            let machine = within(DONE_WITHIN, "reading a machine", self.client.machine(&member.id).get()).await?;
             let address = machine.shape.nets().find_map(|net| net.address.clone());
             let address = address.ok_or_else(|| anyhow!("machine {} has no address", member.id))?;
             Ok(ramify_wire::agent::Member { index: member.index, address })
@@ -307,7 +341,8 @@ impl Cluster {
         let started = Instant::now();
         let captured = async {
             let paused = each(&self.members, |member| async {
-                self.client.machine(&member.id).pause().wait().await.map(drop).map_err(anyhow::Error::from)
+                let pause = self.client.machine(&member.id).pause().wait();
+                within_on(&self.client, &member.id, "pausing", pause).await.map(drop)
             });
             all(paused.await)?;
             let points = each(&self.members, |member| async move {
@@ -323,7 +358,8 @@ impl Cluster {
         let accepted = started.elapsed();
         // Whatever happened, everyone runs again.
         let resumed = each(&self.members, |member| async {
-            self.client.machine(&member.id).resume().wait().await.map(drop).map_err(anyhow::Error::from)
+            let resume = self.client.machine(&member.id).resume().wait();
+            within_on(&self.client, &member.id, "resuming", resume).await.map(drop)
         });
         let resumed = all(resumed.await);
         let (points, held) = (captured?, started.elapsed());
@@ -357,7 +393,8 @@ impl Cluster {
             How::Apart => point.label(HOW, "apart"),
             How::Plain | How::Paused | How::PausedReady => point.label(HOW, "plain"),
         };
-        let point = point.await.with_context(|| format!("capturing member {}", member.index))?;
+        let point = within(DONE_WITHIN, "accepting a capture", point).await;
+        let point = point.with_context(|| format!("capturing member {}", member.index))?;
         Ok(point.id)
     }
 
@@ -378,14 +415,14 @@ impl Cluster {
     /// Moves a member to another server while it runs.
     pub async fn move_away(&self, member: &Member) -> Result<()> {
         let machine = self.client.machine(&member.id);
-        let from = machine.get().await?.on;
+        let from = within(DONE_WITHIN, "reading a machine", machine.get()).await?.on;
         let to = workers(&self.client).await?.into_iter().find(|worker| Some(worker) != from.as_ref());
         let to = to.ok_or_else(|| anyhow!("a move needs a second server"))?;
         // Virtax calls a move off when a disk is not let go of in time. The machine then runs on where it was.
-        let mut arrival = machine.move_().to(to.clone()).wait().await?;
+        let mut arrival = within_on(&self.client, &member.id, "moving", machine.move_().to(to.clone()).wait()).await?;
         for _ in 0..2 {
             if matches!(arrival, Arrival::CalledOff { .. }) {
-                arrival = machine.move_().to(to.clone()).wait().await?;
+                arrival = within_on(&self.client, &member.id, "moving", machine.move_().to(to.clone()).wait()).await?;
             }
         }
         running(&self.client, member.index, arrival).map(drop)
@@ -393,13 +430,15 @@ impl Cluster {
 
     /// Cuts a member's power: what its programs had not flushed to disk is gone, as on a real machine.
     pub async fn power_off(&self, member: &Member) -> Result<()> {
-        self.client.machine(&member.id).stop().force().wait().await?;
+        let stop = self.client.machine(&member.id).stop().force().wait();
+        within_on(&self.client, &member.id, "stopping", stop).await?;
         Ok(())
     }
 
     /// Gives a member its power back. Its programs are to be started again after.
     pub async fn power_on(&self, member: &Member) -> Result<()> {
-        self.client.machine(&member.id).start().wait().await?;
+        let start = self.client.machine(&member.id).start().wait();
+        within_on(&self.client, &member.id, "starting", start).await?;
         member.agent_ready().await?;
         member.setup().await?;
         self.introduce().await
@@ -423,14 +462,14 @@ impl Cluster {
     /// Every cluster there is.
     pub async fn list(client: &Client) -> Result<Vec<Self>> {
         let mut members: BTreeMap<u64, Vec<Member>> = BTreeMap::new();
-        for machine in client.machines().list().await? {
+        for machine in within(DONE_WITHIN, "listing machines", client.machines().list()).await? {
             let (universe, index) = (label(&machine.labels, UNIVERSE), machine.labels.get(MEMBER));
             if let (Some(universe), Some(Ok(index))) = (universe, index.map(|index| index.parse())) {
                 members.entry(universe).or_default().push(Member::new(client, index, machine.id));
             }
         }
         let mut clusters = Vec::new();
-        for network in client.networks().list().await? {
+        for network in within(DONE_WITHIN, "listing networks", client.networks().list()).await? {
             let Some(universe) = label(&network.labels, UNIVERSE) else { continue };
             let mut members = members.remove(&universe).unwrap_or_default();
             members.sort_by_key(|member| member.index);
@@ -484,7 +523,7 @@ impl GroupPoint {
             let machines = join_all(self.points.iter().map(|(index, point)| {
                 let (network, worker) = (&network, place(&workers, universe, *index));
                 async move {
-                    let disk = self.client.point(point).boot_disk().await?;
+                    let disk = within(DONE_WITHIN, "a disk from a point", self.client.point(point).boot_disk()).await?;
                     let mut machine = self.client.machines().create_from_point(point, &disk.id);
                     if let Some(worker) = worker {
                         machine = machine.on(worker.clone());
@@ -494,12 +533,12 @@ impl GroupPoint {
                         .label(UNIVERSE, hex(universe))
                         .label(MEMBER, index.to_string())
                         .net(Net::new("main", network));
-                    match machine.wait().await {
+                    match within(DONE_WITHIN, "making a machine from a point", machine.wait()).await {
                         Ok(arrival) => running(&self.client, *index, arrival),
                         Err(error) => {
                             // No machine has the disk, so removing the universe would not find it.
-                            let _ = self.client.disk(&disk.id).remove().await;
-                            Err(error.into())
+                            let _ = within(DONE_WITHIN, "removing a disk", self.client.disk(&disk.id).remove()).await;
+                            Err(error)
                         }
                     }
                 }
@@ -550,19 +589,26 @@ impl GroupPoint {
     }
 
     pub async fn find(client: &Client, id: u64) -> Result<Self> {
-        let found = Self::gather(client, client.points().list().label(GROUP, hex(id)).await?);
+        let found = Self::gather(
+            client,
+            within(DONE_WITHIN, "listing points", client.points().list().label(GROUP, hex(id))).await?,
+        );
         found.into_iter().next().map(|(point, _)| point).ok_or_else(|| anyhow!("no group point {}", hex(id)))
     }
 
     /// Every whole group point there is.
     pub async fn list(client: &Client) -> Result<Vec<Self>> {
         let whole = |(point, members): (Self, usize)| (point.points.len() == members).then_some(point);
-        Ok(Self::gather(client, client.points().list().await?).into_iter().filter_map(whole).collect())
+        Ok(Self::gather(client, within(DONE_WITHIN, "listing points", client.points().list()).await?)
+            .into_iter()
+            .filter_map(whole)
+            .collect())
     }
 
     /// Removes the parts of group points whose capture was cut short, and says how many there were.
     pub async fn prune(client: &Client) -> Result<usize> {
-        let found = Self::gather(client, client.points().list().await?).into_iter();
+        let found =
+            Self::gather(client, within(DONE_WITHIN, "listing points", client.points().list()).await?).into_iter();
         let parts: Vec<Self> =
             found.filter(|(point, members)| point.points.len() != *members).map(|(part, _)| part).collect();
         for part in &parts {
@@ -603,8 +649,8 @@ impl GroupPoint {
     pub async fn remove(&self) -> Result<()> {
         let one = |point| async move {
             // One still being kept cannot be removed yet; one that failed can.
-            let _ = self.client.point(point).ready().await;
-            self.client.point(point).remove().await.map(drop).map_err(anyhow::Error::from)
+            let _ = within(DONE_WITHIN, "keeping a point", self.client.point(point).ready()).await;
+            within(DONE_WITHIN, "removing a point", self.client.point(point).remove()).await.map(drop)
         };
         all(join_all(self.points.iter().map(|(_, point)| one(point))).await)?;
         Ok(())
@@ -631,7 +677,7 @@ pub async fn room(client: &Client) -> Result<()> {
 
 /// The servers that take machines, in the order of their names.
 async fn workers(client: &Client) -> Result<Vec<NodeName>> {
-    let nodes = client.nodes().await?;
+    let nodes = within(DONE_WITHIN, "listing the servers", client.nodes()).await?;
     let mut found: Vec<NodeName> = nodes
         .members
         .into_iter()
@@ -659,7 +705,7 @@ fn place(workers: &[NodeName], universe: u64, index: u32) -> Option<&NodeName> {
 
 /// Waits until a point is in the pool.
 async fn kept(client: &Client, point: &PointId) -> Result<()> {
-    match client.point(point).ready().await?.state {
+    match within(DONE_WITHIN, "keeping a point", client.point(point).ready()).await?.state {
         PointState::Failed { why } => bail!("point {point} could not be kept: {why}"),
         _ => Ok(()),
     }
@@ -688,7 +734,7 @@ async fn network_of(client: &Client, universe: u64, name: &str, parent: Option<u
     if let Some(parent) = parent {
         network = network.label(PARENT, hex(parent));
     }
-    Ok(network.await.context("a network")?.id)
+    Ok(within(DONE_WITHIN, "making a network", network).await?.id)
 }
 
 /// Gives back what was made, or removes what was made of it before it failed.
@@ -703,18 +749,19 @@ async fn cleaned<T>(client: &Client, universe: u64, made: Result<T>) -> Result<T
 /// Removes everything of a universe: its machines with their disks, then its network.
 pub async fn remove_universe(client: &Client, universe: u64) -> Result<()> {
     let of = hex(universe);
-    let machines = client.machines().list().label(UNIVERSE, &of).await?;
+    let machines = within(DONE_WITHIN, "listing machines", client.machines().list().label(UNIVERSE, &of)).await?;
     let removed = join_all(machines.iter().map(|machine| async {
-        client.machine(&machine.id).stop().force().wait().await?;
-        client.machine(&machine.id).remove().disks(RemoveDisks::All).await?;
+        within_on(client, &machine.id, "stopping", client.machine(&machine.id).stop().force().wait()).await?;
+        let gone = client.machine(&machine.id).remove().disks(RemoveDisks::All);
+        within_on(client, &machine.id, "removing", gone).await?;
         anyhow::Ok(())
     }));
     all(removed.await)?;
-    for disk in client.disks().list().label(UNIVERSE, &of).await? {
-        client.disk(&disk.id).remove().await?;
+    for disk in within(DONE_WITHIN, "listing disks", client.disks().list().label(UNIVERSE, &of)).await? {
+        within(DONE_WITHIN, "removing a disk", client.disk(&disk.id).remove()).await?;
     }
-    for network in client.networks().list().label(UNIVERSE, &of).await? {
-        client.network(&network.id).remove().await?;
+    for network in within(DONE_WITHIN, "listing networks", client.networks().list().label(UNIVERSE, &of)).await? {
+        within(DONE_WITHIN, "removing a network", client.network(&network.id).remove()).await?;
     }
     Ok(())
 }
@@ -725,19 +772,24 @@ async fn image_disk(client: &Client, image: &str) -> Result<DiskId> {
     // One at a time, so that clusters made at once share one.
     static FETCHING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     let _alone = FETCHING.lock().await;
-    for disk in client.disks().list().label(IMAGE, image).await? {
+    for disk in within(DONE_WITHIN, "listing disks", client.disks().list().label(IMAGE, image)).await? {
         if matches!(disk.state, DiskState::Ready) {
             return Ok(disk.id);
         }
     }
-    let disk = client.disks().from_image(image).name("ramify-image").label(IMAGE, image).wait().await;
+    let disk = client.disks().from_image(image).name("ramify-image").label(IMAGE, image).wait();
+    let disk = within(FETCHED_WITHIN, "fetching it", disk).await;
     Ok(disk.with_context(|| format!("fetching {image}"))?.id)
 }
 
 /// Forgets the images that were fetched: the next cluster gets them anew.
 pub async fn forget_images(client: &Client) -> Result<()> {
-    for disk in client.disks().list().await?.into_iter().filter(|disk| disk.labels.contains_key(IMAGE)) {
-        client.disk(&disk.id).remove().await?;
+    for disk in within(DONE_WITHIN, "listing disks", client.disks().list())
+        .await?
+        .into_iter()
+        .filter(|disk| disk.labels.contains_key(IMAGE))
+    {
+        within(DONE_WITHIN, "removing a disk", client.disk(&disk.id).remove()).await?;
     }
     Ok(())
 }
@@ -746,7 +798,7 @@ pub async fn forget_images(client: &Client) -> Result<()> {
 /// for what is new, which in a small pool is most of it. When this runs out machines stand still, and cannot even be
 /// stopped, until something is removed.
 pub async fn pool_free(client: &Client) -> Result<f64> {
-    let pool = client.pool().await?;
+    let pool = within(DONE_WITHIN, "reading the storage pool", client.pool()).await?;
     let (size, used) =
         pool.volumes.iter().fold((0, 0), |(size, used), volume| (size + volume.size.get(), used + volume.used.get()));
     let usable = size.saturating_sub(pool.reserve.get());
@@ -780,6 +832,15 @@ mod tests {
             });
         }
         flows
+    }
+
+    #[tokio::test]
+    async fn what_is_never_done_is_not_waited_for_for_ever() {
+        let never = std::future::pending::<Result<(), virtax::Error>>();
+        let error = within(Duration::from_millis(20), "stopping", never).await.unwrap_err();
+        assert_eq!(error.to_string(), "stopping was not done within 20ms");
+        let done = within(Duration::from_secs(5), "stopping", async { Ok::<_, virtax::Error>(7) }).await;
+        assert_eq!(done.unwrap(), 7);
     }
 
     #[test]
