@@ -1,0 +1,13 @@
+[package]
+name = "ramify-trace"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Counts which functions of a running program are called, without changing or stopping it"
+
+[dependencies]
+anyhow.workspace = true
+libc.workspace = true
+
+[lints]
+workspace = true

@@ -1044,6 +1044,14 @@ name = "ramify-mesh"
 version = "0.1.2"
 
 [[package]]
+name = "ramify-trace"
+version = "0.1.2"
+dependencies = [
+ "anyhow",
+ "libc",
+]
+
+[[package]]
 name = "ramify-wire"
 version = "0.1.2"
 dependencies = [

@@ -1,0 +1,141 @@
+//! Counting calls in the kernel: a small BPF program is attached to the first instruction of every function, through the
+//! program's file. So it counts in every process that runs that file, also in one that is started later.
+
+use std::ffi::CString;
+use std::io::Error;
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+use std::path::Path;
+
+use anyhow::{Context, Result};
+
+use crate::symbols::Function;
+
+const MAP_CREATE: libc::c_long = 0;
+const MAP_LOOKUP: libc::c_long = 1;
+const PROG_LOAD: libc::c_long = 5;
+const LINK_CREATE: libc::c_long = 28;
+const ARRAY: u32 = 2;
+const KPROBE: u32 = 2;
+const UPROBE_MULTI: u32 = 48;
+
+/// How often a function was called, and when first, in the nanoseconds of the machine's monotonic clock.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(C)]
+pub struct Calls {
+    pub count: u64,
+    pub first_ns: u64,
+}
+
+pub struct Counter {
+    map: OwnedFd,
+    _links: Vec<OwnedFd>,
+    size: usize,
+}
+
+/// One call to the kernel's BPF, whose argument is the start of a union of 144 bytes.
+fn bpf(command: libc::c_long, words: &[u32]) -> std::io::Result<i32> {
+    let mut argument = [0u32; 36];
+    argument[..words.len()].copy_from_slice(words);
+    // SAFETY: the argument outlives the call, and every address in it is one of the caller's, which outlive it too.
+    let answer = unsafe {
+        libc::syscall(libc::SYS_bpf, command, argument.as_mut_ptr(), std::mem::size_of_val(&argument) as libc::c_ulong)
+    };
+    if answer < 0 { Err(Error::last_os_error()) } else { Ok(answer as i32) }
+}
+
+fn owned(fd: i32) -> OwnedFd {
+    // SAFETY: the kernel has just made it for us, and nobody else knows it.
+    unsafe { OwnedFd::from_raw_fd(fd) }
+}
+
+/// An address, as the two halves the argument takes.
+fn halves<T>(of: *const T) -> [u32; 2] {
+    let address = of as u64;
+    [address as u32, (address >> 32) as u32]
+}
+
+const fn op(code: u8, to: u8, from: u8, offset: i16, value: i32) -> u64 {
+    code as u64 | (to as u64) << 8 | (from as u64) << 12 | (offset as u16 as u64) << 16 | (value as u32 as u64) << 32
+}
+
+/// Adds one to the calls of the function whose number was given with the place, and notes when it is the first.
+fn program(map: i32) -> [u64; 17] {
+    [
+        op(0x85, 0, 0, 0, 174), // r0 = the number that was given with this place
+        op(0x63, 10, 0, -4, 0), // on the stack
+        op(0xbf, 2, 10, 0, 0),
+        op(0x07, 2, 0, 0, -4),  // r2 = where it is
+        op(0x18, 1, 1, 0, map), // r1 = the map
+        op(0x00, 0, 0, 0, 0),
+        op(0x85, 0, 0, 0, 1), // r0 = its entry
+        op(0x15, 0, 0, 7, 0), // none: done
+        op(0xbf, 6, 0, 0, 0),
+        op(0xb7, 1, 0, 0, 1),
+        op(0xdb, 6, 1, 0, 0), // count += 1, whoever else counts too
+        op(0x79, 1, 6, 8, 0),
+        op(0x55, 1, 0, 2, 0), // not the first: done
+        op(0x85, 0, 0, 0, 5), // r0 = now
+        op(0x7b, 6, 0, 8, 0),
+        op(0xb7, 0, 0, 0, 0),
+        op(0x95, 0, 0, 0, 0),
+    ]
+}
+
+impl Counter {
+    pub fn attach(path: &Path, functions: &[Function]) -> Result<Self> {
+        let map = [ARRAY, 4, 16, functions.len() as u32];
+        let map = owned(bpf(MAP_CREATE, &map).context("making the counters")?);
+        let program = program(map.as_raw_fd());
+        let mut log = vec![0u8; 64 << 10];
+        let licence = c"Dual MIT/GPL";
+        let [code, licence] = [halves(program.as_ptr()), halves(licence.as_ptr())];
+        let [log_low, log_high] = halves(log.as_mut_ptr());
+        let mut load = [0u32; 18];
+        load[..12].copy_from_slice(&[
+            KPROBE,
+            program.len() as u32,
+            code[0],
+            code[1],
+            licence[0],
+            licence[1],
+            1,
+            log.len() as u32,
+            log_low,
+            log_high,
+            0,
+            0,
+        ]);
+        load[17] = UPROBE_MULTI;
+        let loaded = bpf(PROG_LOAD, &load).with_context(|| {
+            let end = log.iter().position(|byte| *byte == 0).unwrap_or(log.len());
+            format!("loading the program that counts: {}", String::from_utf8_lossy(&log[..end]).trim())
+        })?;
+        let loaded = owned(loaded);
+
+        let path = CString::new(path.as_os_str().as_encoded_bytes())?;
+        let offsets: Vec<u64> = functions.iter().map(|one| one.offset).collect();
+        let numbers: Vec<u64> = (0..offsets.len() as u64).collect();
+        let [path_at, offsets_at, numbers_at] =
+            [halves(path.as_ptr()), halves(offsets.as_ptr()), halves(numbers.as_ptr())];
+        #[rustfmt::skip]
+        let link = [
+            loaded.as_raw_fd() as u32, 0, UPROBE_MULTI, 0,
+            path_at[0], path_at[1], offsets_at[0], offsets_at[1], 0, 0, numbers_at[0], numbers_at[1],
+            offsets.len() as u32, 0, 0,
+        ];
+        let link = owned(bpf(LINK_CREATE, &link).context("attaching to the program's functions")?);
+        Ok(Self { map, _links: vec![link, loaded], size: functions.len() })
+    }
+
+    /// The calls of every function so far, in the order they were given.
+    pub fn read(&self) -> Result<Vec<Calls>> {
+        let mut all = vec![Calls::default(); self.size];
+        for (number, calls) in all.iter_mut().enumerate() {
+            let number = number as u32;
+            let (key, value) = (halves(&raw const number), halves(&raw mut *calls));
+            let look = [self.map.as_raw_fd() as u32, 0, key[0], key[1], value[0], value[1]];
+            bpf(MAP_LOOKUP, &look).context("reading the counters")?;
+        }
+        Ok(all)
+    }
+}

@@ -1,0 +1,30 @@
+name: trace-try
+on:
+  push:
+    branches: [where]
+permissions:
+  contents: read
+jobs:
+  cost:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with: { go-version-file: targets/etcd/check/go.mod, cache: false }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools && rustup show
+      - run: cargo build --locked --release --target x86_64-unknown-linux-musl -p ramify-trace && targets/etcd/build
+      - name: What it costs
+        run: |
+          uname -r; nproc
+          trace=target/x86_64-unknown-linux-musl/release/ramify-trace; bin=$PWD/targets/etcd/bin; cd /tmp
+          # One processor, as a member of the scenario has.
+          taskset -c 0 $bin/etcd-v3.5.5 --log-level error --data-dir /tmp/data >etcd.log 2>&1 & sleep 3
+          sudo -v
+          turn() { # turn NAME [MOST]
+            rm -f "ack-$1"; taskset -c 1 $bin/etcdcheck load 127.0.0.1:2379 20 "$1" "/tmp/ack-$1" >"load-$1.log" 2>&1 & load=$!
+            sleep 2; [ "$1" = plain ] || sudo $OLDPWD/$trace watch $bin/etcd-v3.5.5 9 $2 >"calls-$1" 2>"trace-$1.log" &
+            sleep 4; a=$(wc -l <"ack-$1"); sleep 5; b=$(wc -l <"ack-$1"); sleep 3; kill $load; wait $load || true
+            echo "$1: $(((b - a) / 5)) writes a second"; cat "trace-$1.log" 2>/dev/null || true; sleep 1; }
+          turn plain; turn all; turn plain; turn some 2000; turn few 200; turn plain
+          wc -l calls-*; sort -rn calls-all | head -30; echo; sort -k2n calls-some | tail -15; tail -5 load-all.log etcd.log
