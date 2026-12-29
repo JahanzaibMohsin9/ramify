@@ -53,6 +53,7 @@ the leader's network namespace deleted while it sends its state, or once it has.
 
 The link of the leader is slowed there, so that there is a "halfway" to hit. The futures of `explore` had no slow link.
 With that limit in place, 180 more futures, with every kind of fault, had nothing wrong. Nor had 1,296 futures of 0.1.20 as released, on GitHub's runners, with every kind of fault but power cuts: it takes one of those.
+0.1.21 as released had nothing wrong in 1,463 futures with kills, power cuts, stalls and partitions, 696 of them with a power cut ([logs](../../results/virtax/0.1.21)). One more never ended: a wait of Ramify's own had no limit, and has one now. Nor had 0.1.26, in 768 futures ([logs](../../results/virtax/0.1.26)), nor the [upgrade to it](../virtax-upgrade/README.md).
 
 The logs are in [results/virtax/0.1.20](../../results/virtax/0.1.20).
 

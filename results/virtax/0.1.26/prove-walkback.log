@@ -1,0 +1,9 @@
+walking back from: members agree (member 1): members differ at the same applied index 4432: member 1 revision 4416 hash 781898fe, member 2 revision 4416 hash 781898fe, member 3 revision 4417 hash f84981b3
+  587a921b67478ef9  ....................  0 of  6 broken (0 to 39%)  after: the last point known to be well
+  d39a6000b309332e  ....................  0 of  6 broken (0 to 39%)  after: at 639 ms kill etcd on 2, down 115 ms
+  eebfe82ba73378a7  ####################  6 of  6 broken (61 to 100%)  after: at 194 ms kill etcd on 3, down 326 ms
+  30bea2abd9091f09  ####################  6 of  6 broken (61 to 100%)  after: at 18 ms kill etcd on 3, down 486 ms
+it turned with: at 194 ms kill etcd on 3, down 326 ms
+  taken again:       #################...  5 of  6 broken (44 to 97%)  from d39a6000b309332e
+open the cluster just before: ramify fork d39a6000b309332e
+open the cluster just after:  ramify fork eebfe82ba73378a7

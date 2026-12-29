@@ -2,7 +2,7 @@
 
 **Fork a whole running cluster, break each copy differently, and find the moment it was doomed.**
 
-**[Watch it, 3 minutes](https://jahanzaibmohsin9.github.io/ramify/#video)** · **[Open a real run](https://jahanzaibmohsin9.github.io/ramify/virtax.html)** · **[See it prove itself on GitHub](https://github.com/JahanzaibMohsin9/ramify/actions/runs/51792341992)** · **[Run it](#run-it)** · **[Tutorial](docs/tutorial.md)**
+**[Watch it, 3 minutes](https://jahanzaibmohsin9.github.io/ramify/#video)** · **[Open a real run](https://jahanzaibmohsin9.github.io/ramify/virtax.html)** · **[See it prove itself on GitHub](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52532950445)** · **[Run it](#run-it)** · **[Tutorial](docs/tutorial.md)**
 
 [![Two of 15 futures of a running Virtax control plane break. Forks taken before the power cut are well, 12 of 12. Forks taken after it are broken, 12 of 12.](docs/picture.svg)](https://jahanzaibmohsin9.github.io/ramify/virtax.html)
 
@@ -54,14 +54,14 @@ And it gives something back: Virtax's own control nodes, run inside Virtax, are 
 
 [![prove](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml/badge.svg)](https://github.com/JahanzaibMohsin9/ramify/actions/workflows/prove.yml)
 
-You need no server to check this. [One workflow](https://github.com/JahanzaibMohsin9/ramify/actions/runs/51792341992) starts from nothing on GitHub's own machine, and takes about eight minutes:
+You need no server to check this. [One workflow](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52532950445) starts from nothing on GitHub's own machine, and takes about eight minutes:
 
 1. it makes that machine a Virtax cluster, and builds Ramify;
 2. it captures and forks three machines under load, and their connections carry on;
 3. it does the same with the machines captured one after another, which **must fail**, and does;
 4. it finds a real bug of etcd 3.5.5, and walks back to when it was certain.
 
-Another one takes both releases of Virtax and [shows the second bug](https://github.com/JahanzaibMohsin9/ramify/actions/runs/51792187531): the node stays locked out on 0.1.20, 3 of 3, and recovers on 0.1.21, 3 of 3.
+Another one takes three releases of Virtax and [shows the second bug](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52532946681): the node stays locked out on 0.1.20, 3 of 3, and recovers on 0.1.21 and 0.1.26, 3 of 3 each.
 
 Fork this repository, and you can run them yourself, under Actions.
 
@@ -78,6 +78,8 @@ Fork this repository, and you can run them yourself, under Actions.
 | [PostgreSQL 14.18](targets/postgres/README.md) | replicas leave the end of the log unapplied | 14 of 48 | none of 48 in 14.19 |
 
 The etcd and PostgreSQL bugs were known. Ramify knows only the promises: for etcd, that all members hold the same data, and that an acknowledged write is never lost. Both bugs in Virtax were then shown without any fork, and the second one and rqlite's without any virtual machine.
+
+**And an upgrade, while things go wrong.** Virtax raises its cluster's rules with a new release, and then there is no way back. Ramify took three control nodes from 0.1.24 to 0.1.25 and from 0.1.25 to 0.1.26, one node after another, under kills, power cuts, stalls and partitions. In 590 of 648 futures the faults left both releases running side by side. Every upgrade could still be finished, and nothing that was acknowledged was missing. [What was tested, and what was not](targets/virtax-upgrade/README.md).
 
 ## Measured
 
@@ -123,7 +125,7 @@ New to all of this? [The tutorial](docs/tutorial.md) goes from an empty server t
 
 On an empty Ubuntu 26.04 with KVM, `scripts/one-host` makes the server a Virtax cluster first.
 
-You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; the numbers here were measured on 0.1.17, and it is tested on 0.1.21), with `vx` and `virtax-install`.
+You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; the numbers here were measured on 0.1.17, and it is tested on 0.1.26), with `vx` and `virtax-install`.
 
 **Without building anything**, from the [release](https://github.com/JahanzaibMohsin9/ramify/releases/latest). Virtax changes its guest services only while no machine runs, so stop yours first.
 
@@ -192,10 +194,12 @@ Forking one machine is Virtax's work. Others have captured groups of machines, a
 - [OpenThesis](https://github.com/openthesis/openthesis) is an open-source explorer that branches from snapshots of a machine.
 - [Multiverse](https://github.com/rhedwan/multiverse), another entry of this hackathon, forks whole running clusters on Virtax too, with their connections open. It also looks through snapshots for the first bad one, and for the smallest set of faults that makes a check fail.
 - [blackout](https://github.com/swiftbotlabs/blackout), another entry, freezes a running cluster at one instant and lives through every combination of power cuts from there. It numbers packets to check that the instant is one, as Ramify does, and it tests Virtax's control nodes too. It takes our bug in Virtax through both releases and sees the repair.
+- [noreturn](https://github.com/17291856/noreturn), another entry, asks the same question as `walkback`: when was it too late? It runs three nodes in the network namespaces of one machine, heals the system in a fork of each moment, and places its forks by a Bayesian search.
+- [splitbrain](https://github.com/satanrayshe/splitbrain), another entry, gives every fork of a running Redis cluster a failure of its own. It has nothing to do with our team, which has the same name.
 - [LazyFS](https://github.com/dsrhaslab/lazyfs) (2024) loses what databases did not flush, by a file system of its own. Ramify's drive does it a layer below, under the kernel's ext4.
 - [Jepsen](https://jepsen.io) set the standard for testing the promises of distributed systems under faults.
 
-What is new here is doing this with ordinary virtual machines. As far as we know, nobody had done these before 22 December 2026, when Ramify did. blackout, begun two days later, now does the last two as well:
+What is new here is doing this with ordinary virtual machines. As far as we know, nobody had done these before 22 December 2026, when Ramify did. blackout and noreturn were begun two days later: blackout now does the last two as well, and noreturn finds the moment of no return within one machine:
 
 - the likelihood of a failure over time, and the fault behind it, measured on separate machines (each with its own kernel, disk and network stack) with no deterministic hypervisor, and so with confidence intervals in place of certainty;
 - group points of a running Virtax cluster that are checked, packet by packet, in every capture and every fork;
@@ -211,10 +215,11 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `targets/etcd` | the etcd scenarios, their load and their checker |
 | `targets/postgres` | the same for PostgreSQL, a primary and two replicas |
 | `targets/virtax` | the same for Virtax's own control nodes, and what was found there |
+| `targets/virtax-upgrade` | the same while they are upgraded from one release to the next |
 | `targets/rqlite` | the same for rqlite, a script that shows its bug without virtual machines, and a trial fix |
 | `targets/drive` | programs that flush too little, or enough, to see what the drive finds |
 | `docs` | [the numbers](docs/measured.md), [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), and [the drive that loses what was not flushed](docs/drives.md) |
-| `.github/workflows` | the proof on GitHub's own machine, the second bug on 0.1.20 and 0.1.21, and a hunt on several of them at once |
+| `.github/workflows` | the proof on GitHub's own machine, the second bug on 0.1.20, 0.1.21 and 0.1.26, and a hunt on several of them at once |
 | `scripts` | setup, the comparison, and scripts that break captures, and what the checks look at, on purpose |
 | `results` | the logs behind every number here, and the [video's recordings](results/video) |
 
