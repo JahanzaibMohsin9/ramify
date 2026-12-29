@@ -8,8 +8,9 @@
 //!                                                SKIP is a file with the functions to leave alone, one a line
 //!   ramify-trace read PROGRAM                    what that has counted: "now NS", then "calls first-ns last-ns function"
 //!   ramify-trace log PROGRAM                     every call in the order they came: "now NS", "lost COUNT", then
-//!                                                "f NUMBER function" for each that was called, and "NS NUMBER" for
-//!                                                each call
+//!                                                for each that was called "f NUMBER function" and, with the
+//!                                                callers of its last call, "l NUMBER caller;its caller;...", then
+//!                                                "NS NUMBER" for each call
 //!
 //! It takes root, x86-64, and a kernel of 6.6 or newer.
 
@@ -60,7 +61,8 @@ fn socket(program: &str) -> std::path::PathBuf {
 fn serve(program: &str, skip: Option<&str>) -> Result<()> {
     use std::io::{BufRead, BufReader, Write};
     let path = std::path::Path::new(program);
-    let mut functions = symbols::functions(&std::fs::read(path)?)?;
+    let all = symbols::functions(&std::fs::read(path)?)?;
+    let mut functions = all.clone();
     let skip = skip.map(std::fs::read_to_string).transpose()?.unwrap_or_default();
     let skip: std::collections::HashSet<&str> = skip.lines().collect();
     functions.retain(|one| symbols::is_of_the_program(&one.name) && !skip.contains(one.name.as_str()));
@@ -75,10 +77,17 @@ fn serve(program: &str, skip: Option<&str>) -> Result<()> {
         let mut text = format!("now {}\n", count::now());
         if what == "log\n" {
             let (log, lost) = counter.log()?;
+            let calls = counter.read()?;
             text += &format!("lost {lost}\n");
             let called: std::collections::BTreeSet<u64> = log.iter().map(|call| call[1]).collect();
             for number in called {
                 text += &format!("f {number} {}\n", functions[number as usize].name);
+                let callers = counter.callers(&calls[number as usize]);
+                // A caller goes on after the call, which may be its last instruction.
+                let callers = callers.iter().filter_map(|on| symbols::at(&all, on.saturating_sub(1)));
+                let callers: Vec<&str> =
+                    callers.map(|one| one.name.as_str()).filter(|name| symbols::is_of_the_program(name)).collect();
+                text += &format!("l {number} {}\n", callers.join(";"));
             }
             for [at, number] in log {
                 text += &format!("{at} {number}\n");

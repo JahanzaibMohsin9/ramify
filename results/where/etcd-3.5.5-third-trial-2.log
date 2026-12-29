@@ -1,0 +1,57 @@
+taking it again from 4c4f0a8e0317ee40: at 427 ms kill etcd on 3, down 414 ms
+  with the fault at other moments within 600 ms, counting the functions of /opt/etcd
+  38457 calls a second counted, with 0 functions left alone
+  21410 calls a second counted, with 79 functions left alone
+  17124 calls a second counted, with 134 functions left alone
+  14911 calls a second counted, with 152 functions left alone
+  14672 calls a second counted, with 155 functions left alone
+  20134 calls a second counted, with 169 functions left alone
+  13476 calls a second counted, with 193 functions left alone
+  16400 calls a second counted, with 194 functions left alone
+  ###.................  5 of 40 broken (5 to 26%)
+  broke with the fault at: 730 761 776 823 1084
+  did not at:              500 515 530 546 561 576 592 607 623 638 653 669 684 700 715 746 792 807 838 853 869 884 900 915 930 946 961 976 992 1007 1023 1038 1053 1069 1100 ms
+when the fault struck, 2 orders of calls tell them apart better than chance would; the first 10:
+  0.45 bits  member 3  in 5 of 5 broken, 1 of 35 others
+      had run once:   go.etcd.io/bbolt.(*freelist).hashmapAllocate
+                    go.etcd.io/bbolt.(*freelist).hashmapAllocate-fm
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.45 bits  member 3  in 5 of 5 broken, 1 of 35 others
+      had run twice:  golang.org/x/net/http2.(*Framer).WriteDataPadded
+                    google.golang.org/grpc/internal/transport.(*http2Server).deleteStream
+                    google.golang.org/grpc/internal/transport.(*http2Server).finishStream.func1
+                    google.golang.org/grpc/internal/transport.(*loopyWriter).cleanupStreamHandler
+                    google.golang.org/grpc/internal/transport.(*loopyWriter).preprocessData
+                    google.golang.org/grpc/internal/transport.(*writeQuota).realReplenish and 1 more
+      since the last go.etcd.io/etcd/pkg/v3/traceutil.Get
+                    go.etcd.io/etcd/server/v3/auth.(*authStore).IsPutPermitted
+                    go.etcd.io/etcd/server/v3/auth.(*authStore).isOpPermitted
+                    go.etcd.io/etcd/server/v3/etcdserver.(*applierV3backend).Put
+                    go.etcd.io/etcd/server/v3/etcdserver.(*authApplierV3).Put
+                    go.etcd.io/etcd/server/v3/etcdserver.(*authApplierV3).checkLeasePuts and 8 more
+by how often they ran, 41 functions tell them apart better than chance would; the first 25:
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   257 ms  github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1
+  0.32 bits  member 3  >= 12    calls in  5 of 5 broken,  4 of 35 others  first   257 ms  github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1.1
+  0.32 bits  member 3  >= 12    calls in  5 of 5 broken,  4 of 35 others  first   257 ms  github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1.1.1
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   257 ms  go.etcd.io/etcd/server/v3/etcdserver/api.IsCapabilityEnabled
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   257 ms  go.etcd.io/etcd/server/v3/etcdserver/api/membership.(*RaftCluster).IsLocalMemberLearner
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   257 ms  go.etcd.io/etcd/server/v3/etcdserver/api/membership.(*RaftCluster).IsMemberExist
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   257 ms  go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.newLogUnaryInterceptor.func1
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   257 ms  go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.newUnaryInterceptor.func1
+  0.32 bits  member 3  >= 8     calls in  5 of 5 broken,  4 of 35 others  first   257 ms  google.golang.org/grpc/metadata.FromIncomingContext
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   257 ms  google.golang.org/protobuf/internal/impl.legacyUnmarshal
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   261 ms  github.com/grpc-ecosystem/go-grpc-prometheus.(*ServerMetrics).UnaryServerInterceptor.func1
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   261 ms  github.com/grpc-ecosystem/go-grpc-prometheus.newServerReporter
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   261 ms  github.com/grpc-ecosystem/go-grpc-prometheus.splitMethodName
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   262 ms  github.com/grpc-ecosystem/go-grpc-prometheus.(*serverReporter).ReceivedMessage
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   262 ms  go.etcd.io/etcd/server/v3/etcdserver.(*EtcdServer).AuthInfoFromCtx
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   263 ms  go.etcd.io/etcd/server/v3/auth.(*authStore).AuthInfoFromCtx
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   285 ms  golang.org/x/net/http2.(*PingFrame).Header
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   285 ms  golang.org/x/net/http2.(*PingFrame).invalidate
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   285 ms  golang.org/x/net/http2.parsePingFrame
+  0.32 bits  member 3  >= 4     calls in  5 of 5 broken,  4 of 35 others  first   285 ms  google.golang.org/grpc/internal/transport.(*http2Server).handlePing
+  0.32 bits  member 3  >= 3     calls in  5 of 5 broken,  4 of 35 others  first   697 ms  golang.org/x/net/http2.(*WindowUpdateFrame).Header
+  0.32 bits  member 3  >= 3     calls in  5 of 5 broken,  4 of 35 others  first   697 ms  golang.org/x/net/http2.(*WindowUpdateFrame).invalidate
+  0.32 bits  member 3  >= 3     calls in  5 of 5 broken,  4 of 35 others  first   697 ms  golang.org/x/net/http2.parseWindowUpdateFrame
+  0.32 bits  member 3  >= 3     calls in  5 of 5 broken,  4 of 35 others  first   697 ms  google.golang.org/grpc/internal/transport.(*http2Server).handlePing.func1
+  0.32 bits  member 3  >= 3     calls in  5 of 5 broken,  4 of 35 others  first   697 ms  google.golang.org/grpc/internal/transport.(*http2Server).handleWindowUpdate

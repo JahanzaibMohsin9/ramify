@@ -16,3 +16,16 @@ It counts as found when one of these is among the first ten that are named:
 
 It counts as near when, among the first ten, there is only something of the defragmentation (`(*backend).Defrag`, `defrag`,
 `defragdb`), or of saving that number (`cindex`). Anything else is not found.
+
+## How the trials went
+
+Written after them. The rule above was not changed.
+
+| Trial | Machines | What it named |
+|---|---|---|
+| 1 | 0 of 1 | functions around the transaction buffer, none of the three |
+| 2 | 1 of 3 | `unsafeCommit` in the first line on one; nothing useful on the others |
+| 3 | 0 of 3 | on all three `hashmapAllocate`, which a commit calls, having run since the last `begin`: the right moment, and not the function |
+
+The recorder and the comparison were changed after each of them, knowing the answer. So etcd shows no more than that the
+method can work. Whether it does has to be tried on another bug.

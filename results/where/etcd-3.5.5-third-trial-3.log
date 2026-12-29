@@ -1,0 +1,115 @@
+taking it again from ed689f69f9a52ffd: at 338 ms kill etcd on 2, down 577 ms
+  with the fault at other moments within 600 ms, counting the functions of /opt/etcd
+  50510 calls a second counted, with 0 functions left alone
+  47376 calls a second counted, with 73 functions left alone
+  26449 calls a second counted, with 126 functions left alone
+  19671 calls a second counted, with 234 functions left alone
+  12658 calls a second counted, with 287 functions left alone
+  15277 calls a second counted, with 292 functions left alone
+  11533 calls a second counted, with 300 functions left alone
+  12409 calls a second counted, with 301 functions left alone
+  #######............. 14 of 40 broken (22 to 50%)
+  broke with the fault at: 500 515 530 576 592 607 653 715 776 838 884 992 1038 1069
+  did not at:              546 561 623 638 669 684 700 730 746 761 792 807 823 853 869 900 915 930 946 961 976 1007 1023 1053 1084 1100 ms
+when the fault struck, 21 orders of calls tell them apart better than chance would; the first 10:
+  0.65 bits  member 2  in 14 of 14 broken, 3 of 26 others
+      had run once:   go.etcd.io/bbolt.(*freelist).hashmapAllocate
+                    go.etcd.io/bbolt.(*freelist).hashmapAllocate-fm
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.59 bits  member 2  in 14 of 14 broken, 4 of 26 others
+      had run twice:  go.etcd.io/bbolt.(*Bucket).ForEach
+                    go.etcd.io/bbolt.(*Bucket).write
+                    go.etcd.io/bbolt.(*Cursor).First
+                    go.etcd.io/bbolt.(*DB).Begin
+                    go.etcd.io/bbolt.(*DB).beginTx
+                    go.etcd.io/bbolt.(*Tx).init and 1 more
+      since the last go.etcd.io/bbolt.(*Tx).write
+                    go.etcd.io/bbolt.(*Tx).writeMeta
+                    go.etcd.io/bbolt.(*freelist).count
+                    go.etcd.io/bbolt.(*freelist).pending_count
+                    go.etcd.io/bbolt.(*meta).write
+                    go.etcd.io/bbolt.(*pages).Len and 2 more
+  0.59 bits  member 2  in 14 of 14 broken, 4 of 26 others
+      had run once:   github.com/dustin/go-humanize.humanateBytes
+                    github.com/dustin/go-humanize.logn
+                    go.etcd.io/bbolt.(*Bucket).CreateBucket
+                    go.etcd.io/bbolt.(*Bucket).CreateBucketIfNotExists
+                    go.etcd.io/bbolt.(*DB).beginRWTx
+                    go.etcd.io/bbolt.(*DB).freePages and 31 more
+      since the last go.etcd.io/bbolt.(*DB).Stats
+                    go.etcd.io/bbolt.(*Tx).write
+                    go.etcd.io/bbolt.(*Tx).writeMeta
+                    go.etcd.io/bbolt.(*freelist).count
+                    go.etcd.io/bbolt.(*freelist).hashmapFreeCount
+                    go.etcd.io/bbolt.(*freelist).hashmapFreeCount-fm and 8 more
+  0.54 bits  member 2  in 14 of 14 broken, 5 of 26 others
+      had run once:   go.etcd.io/bbolt.(*Tx).writeMeta
+                    go.etcd.io/bbolt.(*meta).write
+                    go.etcd.io/bbolt.fdatasync
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.54 bits  member 2  in 14 of 14 broken, 5 of 26 others
+      had run once:   go.etcd.io/bbolt.(*Bucket).ForEach
+                    go.etcd.io/bbolt.(*Cursor).First
+      since the last go.etcd.io/bbolt.(*Tx).write
+                    go.etcd.io/bbolt.(*Tx).writeMeta
+                    go.etcd.io/bbolt.(*freelist).count
+                    go.etcd.io/bbolt.(*freelist).pending_count
+                    go.etcd.io/bbolt.(*meta).write
+                    go.etcd.io/bbolt.(*pages).Len and 2 more
+  0.51 bits  member 2  in 13 of 14 broken, 3 of 26 others
+      had run once:   golang.org/x/net/http2.(*Framer).WriteSettingsAck
+                    golang.org/x/net/http2/hpack.NewEncoder
+                    google.golang.org/grpc/internal/transport.(*http2Server).keepalive
+                    google.golang.org/grpc/internal/transport.(*loopyWriter).applySettings
+                    google.golang.org/grpc/internal/transport.(*loopyWriter).incomingSettingsHandler
+                    google.golang.org/grpc/internal/transport.(*loopyWriter).run and 2 more
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.49 bits  member 2  in 14 of 14 broken, 6 of 26 others
+      had run once:   go.etcd.io/bbolt.(*Tx).write
+                    go.etcd.io/bbolt.(*pages).Len
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.49 bits  member 2  in 14 of 14 broken, 6 of 26 others
+      had run twice:  go.etcd.io/bbolt.(*Bucket).rebalance
+                    go.etcd.io/bbolt.(*Bucket).spill
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.49 bits  member 2  in 14 of 14 broken, 6 of 26 others
+      had run once:   go.etcd.io/bbolt.(*Bucket).inlineable
+                    go.etcd.io/bbolt.(*freelist).free
+                    go.etcd.io/bbolt.(*node).rebalance
+                    go.etcd.io/bbolt.(*node).split
+                    go.etcd.io/bbolt.(*nodes).Len
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.47 bits  member 2  in 12 of 14 broken, 2 of 26 others
+      had run twice:  github.com/soheilhy/cmux.(*cMux).serve
+                    github.com/soheilhy/cmux.hasHTTP2Preface
+                    go.etcd.io/etcd/raft/v3.(*node).Tick
+                    go.etcd.io/etcd/raft/v3.(*raft).bcastHeartbeat
+                    go.etcd.io/etcd/raft/v3.(*raft).bcastHeartbeatWithCtx
+                    go.etcd.io/etcd/raft/v3.(*raft).tickHeartbeat and 2 more
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+by how often they ran, 26 functions tell them apart better than chance would; the first 25:
+  0.41 bits  member 2  <  4     calls in 12 of 14 broken,  3 of 26 others  first   628 ms  go.etcd.io/bbolt.(*freelist).init.func1
+  0.41 bits  member 2  <  4     calls in 12 of 14 broken,  3 of 26 others  first   628 ms  go.etcd.io/bbolt.(*pgids).Less
+  0.39 bits  member 2  <  18    calls in 11 of 14 broken,  2 of 26 others  first    74 ms  go.etcd.io/bbolt.(*freelist).pending_count
+  0.39 bits  member 2  <  9     calls in 11 of 14 broken,  2 of 26 others  first    75 ms  go.etcd.io/bbolt.(*freelist).count
+  0.39 bits  member 2  <  16    calls in 11 of 14 broken,  2 of 26 others  first    77 ms  go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.39 bits  member 2  <  16    calls in 11 of 14 broken,  2 of 26 others  first    95 ms  go.etcd.io/bbolt.(*DB).Stats
+  0.39 bits  member 2  <  8     calls in 11 of 14 broken,  2 of 26 others  first   195 ms  go.etcd.io/bbolt.(*Tx).write
+  0.39 bits  member 2  <  8     calls in 11 of 14 broken,  2 of 26 others  first   195 ms  go.etcd.io/bbolt.(*pages).Len
+  0.39 bits  member 2  <  17    calls in 11 of 14 broken,  2 of 26 others  first   196 ms  go.etcd.io/bbolt.fdatasync
+  0.39 bits  member 2  <  8     calls in 11 of 14 broken,  2 of 26 others  first   198 ms  go.etcd.io/bbolt.(*Tx).writeMeta
+  0.39 bits  member 2  <  8     calls in 11 of 14 broken,  2 of 26 others  first   198 ms  go.etcd.io/bbolt.(*meta).write
+  0.34 bits  member 2  <  20    calls in 11 of 14 broken,  3 of 26 others  first    74 ms  go.etcd.io/bbolt.(*freelist).hashmapFreeCount
+  0.34 bits  member 2  <  20    calls in 11 of 14 broken,  3 of 26 others  first    74 ms  go.etcd.io/bbolt.(*freelist).hashmapFreeCount-fm
+  0.34 bits  member 2  <  18    calls in 11 of 14 broken,  3 of 26 others  first    77 ms  go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).unsafeBegin
+  0.34 bits  member 2  <  20    calls in 11 of 14 broken,  3 of 26 others  first    78 ms  go.etcd.io/bbolt.(*DB).Begin
+  0.34 bits  member 2  <  10    calls in 11 of 14 broken,  3 of 26 others  first    78 ms  go.etcd.io/bbolt.(*DB).beginRWTx
+  0.34 bits  member 2  <  22    calls in 11 of 14 broken,  3 of 26 others  first    78 ms  go.etcd.io/bbolt.(*Tx).init
+  0.34 bits  member 2  <  10    calls in 11 of 14 broken,  3 of 26 others  first    81 ms  go.etcd.io/bbolt.(*DB).freePages
+  0.34 bits  member 2  <  10    calls in 11 of 14 broken,  3 of 26 others  first    81 ms  go.etcd.io/bbolt.(*freelist).release
+  0.34 bits  member 2  <  10    calls in 11 of 14 broken,  3 of 26 others  first    81 ms  go.etcd.io/bbolt.(*txsById).Len
+  0.34 bits  member 2  <  18    calls in 11 of 14 broken,  3 of 26 others  first    83 ms  go.etcd.io/bbolt.(*freelist).hashmapMergeSpans-fm
+  0.34 bits  member 2  <  18    calls in 11 of 14 broken,  3 of 26 others  first    84 ms  go.etcd.io/bbolt.(*freelist).hashmapMergeSpans
+  0.34 bits  member 2  <  12    calls in 11 of 14 broken,  3 of 26 others  first    95 ms  go.etcd.io/bbolt.(*DB).beginTx
+  0.32 bits  member 2  <  18    calls in 10 of 14 broken,  2 of 26 others  first    74 ms  go.etcd.io/bbolt.(*Tx).close
+  0.32 bits  member 2  <  18    calls in 10 of 14 broken,  2 of 26 others  first   207 ms  go.etcd.io/bbolt.(*Bucket).write

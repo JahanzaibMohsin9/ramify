@@ -1,0 +1,65 @@
+taking it again from 53f8cb04e775ab72: at 240 ms kill etcd on 3, down 146 ms
+  with the fault at other moments within 600 ms, counting the functions of /opt/etcd
+  33030 calls a second counted, with 0 functions left alone
+  23210 calls a second counted, with 81 functions left alone
+  19288 calls a second counted, with 134 functions left alone
+  14810 calls a second counted, with 161 functions left alone
+  15969 calls a second counted, with 164 functions left alone
+  18460 calls a second counted, with 173 functions left alone
+  16630 calls a second counted, with 176 functions left alone
+  ######.............. 12 of 40 broken (18 to 45%)
+  broke with the fault at: 546 576 607 684 715 730 746 761 792 807 884 961
+  did not at:              500 515 530 561 592 623 638 653 669 700 776 823 838 853 869 900 915 930 946 976 992 1007 1023 1038 1053 1069 1084 1100 ms
+when the fault struck, 18 orders of calls tell them apart better than chance would; the first 10:
+  0.88 bits  member 3  in 12 of 12 broken, 0 of 28 others
+      had run once:   go.etcd.io/bbolt.(*freelist).hashmapAllocate
+                    go.etcd.io/bbolt.(*freelist).hashmapAllocate-fm
+      since the last go.etcd.io/bbolt.(*freelist).hashmapMergeSpans
+                    go.etcd.io/bbolt.(*freelist).hashmapMergeSpans-fm
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).unsafeBegin
+  0.75 bits  member 3  in 12 of 12 broken, 1 of 28 others
+      had run twice:  go.etcd.io/etcd/server/v3/mvcc/backend.(*txBuffer).reset
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).Unlock
+  0.75 bits  member 3  in 12 of 12 broken, 1 of 28 others
+      had run once:   go.etcd.io/bbolt.(*freelist).hashmapAllocate
+                    go.etcd.io/bbolt.(*freelist).hashmapAllocate-fm
+      since the last go.etcd.io/bbolt.(*DB).Stats
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTx).Unlock
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).Unlock
+  0.67 bits  member 3  in 12 of 12 broken, 2 of 28 others
+      had run once:   go.etcd.io/bbolt.(*freelist).hashmapAllocate
+                    go.etcd.io/bbolt.(*freelist).hashmapAllocate-fm
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*txBuffer).reset
+  0.56 bits  member 3  in 12 of 12 broken, 4 of 28 others
+      had run twice:  go.etcd.io/bbolt.(*freelist).hashmapAllocate
+                    go.etcd.io/bbolt.(*freelist).hashmapAllocate-fm
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.verifyLockEnabled
+  0.56 bits  member 3  in 12 of 12 broken, 4 of 28 others
+      had run once:   go.etcd.io/bbolt.(*freelist).free
+      since the last go.etcd.io/bbolt.(*freelist).hashmapMergeSpans
+                    go.etcd.io/bbolt.(*freelist).hashmapMergeSpans-fm
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).unsafeBegin
+  0.56 bits  member 3  in 12 of 12 broken, 4 of 28 others
+      had run twice:  go.etcd.io/bbolt.(*node).split
+                    go.etcd.io/bbolt.(*nodes).Len
+      since the last go.etcd.io/bbolt.(*freelist).hashmapMergeSpans
+                    go.etcd.io/bbolt.(*freelist).hashmapMergeSpans-fm
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).unsafeBegin
+  0.51 bits  member 3  in 12 of 12 broken, 5 of 28 others
+      had run once:   go.etcd.io/bbolt.(*freelist).hashmapAllocate
+                    go.etcd.io/bbolt.(*freelist).hashmapAllocate-fm
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.verifyLockEnabled
+  0.51 bits  member 3  in 12 of 12 broken, 5 of 28 others
+      had run once:   go.etcd.io/bbolt.(*freelist).free
+      since the last go.etcd.io/bbolt.(*DB).Stats
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTx).Unlock
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).Unlock
+  0.51 bits  member 3  in 12 of 12 broken, 5 of 28 others
+      had run twice:  go.etcd.io/bbolt.(*node).split
+                    go.etcd.io/bbolt.(*nodes).Len
+      since the last go.etcd.io/bbolt.(*DB).Stats
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTx).Unlock
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).Unlock
+by how often they ran, 1 functions tell them apart better than chance would; the first 1:
+  0.37 bits  member 3  >= 2     calls in 11 of 12 broken,  5 of 28 others  first  1593 ms  go.etcd.io/etcd/server/v3/etcdserver.NewServer.func1

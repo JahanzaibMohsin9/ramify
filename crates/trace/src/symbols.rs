@@ -8,6 +8,8 @@ pub struct Function {
     pub name: String,
     /// Its first instruction, as an offset into the file.
     pub offset: u64,
+    /// The same, where it is in memory; nothing when that is decided at each start.
+    pub address: Option<u64>,
 }
 
 struct Section {
@@ -85,9 +87,10 @@ pub fn functions(file: &[u8]) -> Result<Vec<Function>> {
     }
     found.sort_by_key(|(address, _)| *address);
     found.dedup_by_key(|(address, _)| *address);
+    let fixed = u16_at(file, 16)? == 2;
     let to_offset = |(address, name): (u64, String)| {
         let (start, offset, _) = loaded.iter().find(|(start, _, size)| (*start..start + size).contains(&address))?;
-        Some(Function { name, offset: address - start + offset })
+        Some(Function { name, offset: address - start + offset, address: fixed.then_some(address) })
     };
     Ok(found.into_iter().filter_map(to_offset).collect())
 }
@@ -133,6 +136,13 @@ fn of_go(table: &[u8], text: u64) -> Result<Vec<(u64, String)>> {
     Ok(found)
 }
 
+/// The function that the code at an address belongs to.
+#[must_use]
+pub fn at(functions: &[Function], address: u64) -> Option<&Function> {
+    let after = functions.partition_point(|one| one.address.is_some_and(|start| start <= address));
+    functions[..after].last()
+}
+
 /// Whether a function belongs to the program or to what it is built from, and not to its language: those are called
 /// all the time, by everything.
 #[must_use]
@@ -160,6 +170,18 @@ mod tests {
         assert!(!is_of_the_program("encoding/json.Marshal"));
         assert!(!is_of_the_program("type:.eq.go.uber.org/zap.Field"));
         assert!(!is_of_the_program("type..eq.go.uber.org/zap.Field"));
+    }
+
+    #[test]
+    fn code_belongs_to_the_function_that_began_last() {
+        let function = |name: &str, at| Function { name: name.into(), offset: at, address: Some(at) };
+        let all = [function("a", 10), function("b", 20)];
+        let name = |address| at(&all, address).map(|one| one.name.as_str());
+        assert_eq!(
+            (name(9), name(10), name(19), name(20), name(99)),
+            (None, Some("a"), Some("a"), Some("b"), Some("b"))
+        );
+        assert_eq!(at(&[Function { name: "a".into(), offset: 1, address: None }], 5), None);
     }
 
     #[test]

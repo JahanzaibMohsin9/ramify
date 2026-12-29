@@ -15,6 +15,9 @@ const MAP_LOOKUP: libc::c_long = 1;
 const PROG_LOAD: libc::c_long = 5;
 const LINK_CREATE: libc::c_long = 28;
 const ARRAY: u32 = 2;
+const STACKS: u32 = 7;
+/// How many callers are looked at.
+const DEEP: usize = 64;
 const KPROBE: u32 = 2;
 const UPROBE_MULTI: u32 = 48;
 
@@ -25,10 +28,14 @@ pub struct Calls {
     pub count: u64,
     pub first_ns: u64,
     pub last_ns: u64,
+    /// The stack of the last call, or an error, and the address that call returns to.
+    pub stack: i64,
+    pub caller: u64,
 }
 
 pub struct Counter {
     map: OwnedFd,
+    stacks: OwnedFd,
     next: OwnedFd,
     log: OwnedFd,
     _links: Vec<OwnedFd>,
@@ -78,8 +85,9 @@ pub const KEPT: usize = 1 << 17;
 /// Adds one to the calls of the function whose number was given with the place, notes when that was, and writes both
 /// down as the next line of the log, while there is room in it.
 #[rustfmt::skip]
-fn program(map: i32, next: i32, log: i32) -> [u64; 38] {
+fn program(map: i32, stacks: i32, next: i32, log: i32) -> [u64; 53] {
     [
+        op(0xbf, 6, 1, 0, 0),    // r6 = the registers of the program that made the call
         op(0x85, 0, 0, 0, 174),  // r0 = the number that was given with this place
         op(0xbf, 7, 0, 0, 0),
         op(0x63, 10, 0, -4, 0),
@@ -90,13 +98,27 @@ fn program(map: i32, next: i32, log: i32) -> [u64; 38] {
         op(0x18, 1, 1, 0, map),
         op(0x00, 0, 0, 0, 0),
         op(0x85, 0, 0, 0, 1),    // r0 = the function's entry
-        op(0x15, 0, 0, 25, 0),
+        op(0x15, 0, 0, 39, 0),
         op(0xb7, 1, 0, 0, 1),
         op(0xdb, 0, 1, 0, 0),    // count += 1, whoever else counts too
         op(0x7b, 0, 8, 16, 0),   // the last
         op(0x79, 1, 0, 8, 0),
         op(0x55, 1, 0, 1, 0),
         op(0x7b, 0, 8, 8, 0),    // the first
+        op(0xbf, 9, 0, 0, 0),
+        op(0xbf, 1, 6, 0, 0),
+        op(0x18, 2, 1, 0, stacks),
+        op(0x00, 0, 0, 0, 0),
+        op(0xb7, 3, 0, 0, 256),  // the program's own stack, and not the kernel's
+        op(0x85, 0, 0, 0, 27),   // r0 = its number
+        op(0x7b, 9, 0, 24, 0),
+        op(0x79, 3, 6, 152, 0),  // the function has made no frame yet, so its caller is only on top of the stack
+        op(0xbf, 1, 10, 0, 0),
+        op(0x07, 1, 0, 0, -16),
+        op(0xb7, 2, 0, 0, 8),
+        op(0x85, 0, 0, 0, 112),
+        op(0x79, 1, 10, -16, 0),
+        op(0x7b, 9, 1, 32, 0),
         op(0x62, 10, 0, -4, 0),
         op(0xbf, 2, 10, 0, 0),
         op(0x07, 2, 0, 0, -4),
@@ -134,8 +156,10 @@ impl Counter {
         let array = |size: u32, count: usize| {
             bpf(MAP_CREATE, &[ARRAY, 4, size, count as u32]).map(owned).context("making the counters")
         };
-        let (map, next, calls) = (array(24, functions.len())?, array(8, 1)?, array(16, KEPT)?);
-        let program = program(map.as_raw_fd(), next.as_raw_fd(), calls.as_raw_fd());
+        let (map, next, calls) = (array(40, functions.len())?, array(8, 1)?, array(16, KEPT)?);
+        let stacks = [STACKS, 4, 8 * DEEP as u32, 1 << 14];
+        let stacks = owned(bpf(MAP_CREATE, &stacks).context("making room for the stacks")?);
+        let program = program(map.as_raw_fd(), stacks.as_raw_fd(), next.as_raw_fd(), calls.as_raw_fd());
         let mut log = vec![0u8; 64 << 10];
         let licence = c"Dual MIT/GPL";
         let [code, licence] = [halves(program.as_ptr()), halves(licence.as_ptr())];
@@ -174,7 +198,7 @@ impl Counter {
             offsets.len() as u32, 0, 0,
         ];
         let link = owned(bpf(LINK_CREATE, &link).context("attaching to the program's functions")?);
-        Ok(Self { map, next, log: calls, _links: vec![link, loaded], size: functions.len() })
+        Ok(Self { map, stacks, next, log: calls, _links: vec![link, loaded], size: functions.len() })
     }
 
     /// The calls of every function so far, in the order they were given.
@@ -184,6 +208,19 @@ impl Counter {
             look_up(&self.map, number as u32, calls)?;
         }
         Ok(all)
+    }
+
+    /// Where the last call of a function came from: the addresses its callers go on at, the nearest first.
+    pub fn callers(&self, calls: &Calls) -> Vec<u64> {
+        let mut stack = [0u64; DEEP];
+        if let Ok(number) = u32::try_from(calls.stack) {
+            let _ = look_up(&self.stacks, number, &mut stack);
+        }
+        // The first is the function itself. Some kernels find the caller by themselves.
+        let others = stack.iter().skip(1).copied().take_while(|at| *at != 0);
+        let mut all = vec![calls.caller];
+        all.extend(others.skip_while(|at| *at == calls.caller));
+        all
     }
 
     /// Every call that was kept, as its time and the number of its function, and how many were not kept.

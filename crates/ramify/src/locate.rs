@@ -65,6 +65,11 @@ pub struct Calls {
 type Counted = BTreeMap<String, Calls>;
 /// When each function was called, in microseconds since the fork was let go.
 type Log = BTreeMap<String, Vec<u64>>;
+/// The callers of each function when it was last called, the nearest first.
+type Callers = BTreeMap<String, Vec<String>>;
+/// Two functions by what they have in common: the member, how often the one had run at least since the last call of the
+/// other, and the futures in which it had, as bits.
+type Pairs<'a> = BTreeMap<(u32, usize, u128), Vec<(&'a str, &'a str)>>;
 
 /// One future: when its fault came, how it ended, and what ran in each member.
 #[derive(Clone, Debug, Serialize)]
@@ -76,6 +81,7 @@ pub struct Seen {
     pub members: BTreeMap<u32, Counted>,
     /// Every call until the fault struck.
     pub struck: BTreeMap<u32, Log>,
+    pub callers: BTreeMap<u32, Callers>,
 }
 
 /// The step with its fault moved, spread evenly over the tries, and never before `lead`. All last equally long.
@@ -127,7 +133,7 @@ async fn read(member: &Member, program: &str) -> Result<Option<(u64, Counted)>> 
 }
 
 /// Every call so far; nothing when nobody counts there any more.
-async fn log(member: &Member, program: &str, begun: u64) -> Result<Option<Log>> {
+async fn log(member: &Member, program: &str, begun: u64) -> Result<Option<(Log, Callers)>> {
     let answer = member.exec(&command("log", program), Duration::from_secs(20)).await?;
     if answer.code != 0 {
         return Ok(None);
@@ -135,9 +141,14 @@ async fn log(member: &Member, program: &str, begun: u64) -> Result<Option<Log>> 
     let text = String::from_utf8_lossy(&answer.stdout);
     let mut names: HashMap<&str, &str> = HashMap::new();
     let mut calls = Log::new();
+    let mut callers = Callers::new();
     for line in text.lines() {
         if let Some((number, name)) = line.strip_prefix("f ").and_then(|line| line.split_once(' ')) {
             names.insert(number, name);
+        } else if let Some((number, by)) = line.strip_prefix("l ").and_then(|line| line.split_once(' ')) {
+            let name = names.get(number).context("the recorder names no such function")?;
+            callers
+                .insert((*name).to_owned(), by.split(';').filter(|one| !one.is_empty()).map(str::to_owned).collect());
         } else if let Some(lost) = line.strip_prefix("lost ") {
             if lost != "0" {
                 bail!("member {} made {lost} calls too many to keep: give a lower --busy", member.index);
@@ -148,11 +159,11 @@ async fn log(member: &Member, program: &str, begun: u64) -> Result<Option<Log>> 
             calls.entry((*name).to_owned()).or_default().push(at.saturating_sub(begun) / 1000);
         }
     }
-    Ok(Some(calls))
+    Ok(Some((calls, callers)))
 }
 
 /// The calls of every member. One that nobody counts in any more is not there.
-async fn logs(cluster: &Cluster, program: &str, begun: &[u64]) -> Result<BTreeMap<u32, Log>> {
+async fn logs(cluster: &Cluster, program: &str, begun: &[u64]) -> Result<BTreeMap<u32, (Log, Callers)>> {
     let asked = cluster.members.iter().zip(begun).map(|(member, begun)| log(member, program, *begun));
     let mut all = BTreeMap::new();
     for (member, log) in cluster.members.iter().zip(futures_util::future::join_all(asked).await) {
@@ -237,7 +248,7 @@ async fn one(scenario: &Scenario, from: &GroupPoint, step: &Step, number: u32, t
     let seen = async {
         let begun = counting(scenario, &fork, tool).await?;
         let look = logs(&fork, &tool.program, &begun);
-        let struck = match step.run_seen(scenario, &fork, look).await {
+        let seen = match step.run_seen(scenario, &fork, look).await {
             Err(error) if error.downcast_ref::<EndedByItself>().is_some() => None,
             ran => ran?,
         };
@@ -246,8 +257,13 @@ async fn one(scenario: &Scenario, from: &GroupPoint, step: &Step, number: u32, t
         if verdict.unsure() {
             return Ok(None);
         }
-        let struck = struck.unwrap_or_default();
-        Ok(Some(Seen { at: step.at, broken: verdict.broken(), words: verdict.to_string(), members, struck }))
+        let (mut struck, mut callers) = (BTreeMap::new(), BTreeMap::new());
+        for (member, (log, by)) in seen.unwrap_or_default() {
+            struck.insert(member, log);
+            callers.insert(member, by);
+        }
+        let words = verdict.to_string();
+        Ok(Some(Seen { at: step.at, broken: verdict.broken(), words, members, struck, callers }))
     };
     let seen: Result<Option<Seen>> = seen.await;
     let removed = fork.remove().await;
@@ -373,6 +389,8 @@ pub struct Order {
     pub kept: (u32, u32),
     pub since: Vec<String>,
     pub last: Vec<String>,
+    /// Who mostly called the first of `since` then, in the futures that broke: the nearest first.
+    pub called_by: Vec<String>,
 }
 
 /// What is learnt, in bits, from splitting `all` futures, `bad` of them broken, into two parts, one with `part` futures
@@ -394,7 +412,7 @@ pub fn orders(seen: &[Seen]) -> Vec<Order> {
     let bad = broken.count_ones();
     // By member, by how often at least, and by the futures in which the one had run so often since the last call of the
     // other.
-    let mut pairs: BTreeMap<(u32, usize, u128), Vec<(&str, &str)>> = BTreeMap::new();
+    let mut pairs = Pairs::new();
     let members: BTreeSet<u32> = seen.iter().flat_map(|one| one.struck.keys().copied()).collect();
     for member in members {
         if seen.iter().any(|one| !one.struck.contains_key(&member)) {
@@ -454,7 +472,17 @@ pub fn orders(seen: &[Seen]) -> Vec<Order> {
             kept: (without, all - bad),
             since: names(|pair| pair.0.to_owned()).into_iter().collect(),
             last: names(|pair| pair.1.to_owned()).into_iter().collect(),
+            called_by: Vec::new(),
         });
+    }
+    for one in &mut found {
+        let mut ways: BTreeMap<&Vec<String>, usize> = BTreeMap::new();
+        for future in seen.iter().filter(|future| future.broken) {
+            if let Some(by) = future.callers.get(&one.member).and_then(|callers| callers.get(&one.since[0])) {
+                *ways.entry(by).or_default() += 1;
+            }
+        }
+        one.called_by = ways.into_iter().max_by_key(|(_, often)| *often).map(|(by, _)| by.clone()).unwrap_or_default();
     }
     // Of those that do as well, first the ones that say the least: they are the most exact.
     found.sort_by(|a, b| {
@@ -464,8 +492,8 @@ pub fn orders(seen: &[Seen]) -> Vec<Order> {
 }
 
 fn few(names: &[String]) -> String {
-    let more = if names.len() > 6 { format!(" and {} more", names.len() - 6) } else { String::new() };
-    names.iter().take(6).map(String::as_str).collect::<Vec<_>>().join("\n                    ") + &more
+    let more = if names.len() > 4 { format!(" and {} more", names.len() - 4) } else { String::new() };
+    names.iter().take(4).map(String::as_str).collect::<Vec<_>>().join("\n                     ") + &more
 }
 
 pub async fn locate(client: &Client, scenario: Scenario, run: &Path, options: Options) -> Result<()> {
@@ -536,18 +564,17 @@ pub async fn locate(client: &Client, scenario: Scenario, run: &Path, options: Op
         );
     }
     for one in ordered.iter().take(10) {
+        let often = if one.times == 1 { "had run:       " } else { "had run twice: " };
+        let (broken, kept) = (one.broken, one.kept);
         println!(
-            "  {:.2} bits  member {}  in {} of {} broken, {} of {} others\n      had run {}  {}\n      since the last {}",
-            one.bits,
-            one.member,
-            one.broken.0,
-            one.broken.1,
-            one.kept.0,
-            one.kept.1,
-            if one.times == 1 { "once: " } else { "twice:" },
-            few(&one.since),
-            few(&one.last)
+            "  {:.2} bits  member {}  in {} of {} broken, {} of {} others",
+            one.bits, one.member, broken.0, broken.1, kept.0, kept.1
         );
+        println!("      {often} {}", few(&one.since));
+        for by in one.called_by.iter().take(10) {
+            println!("        called by    {by}");
+        }
+        println!("      since the last {}", few(&one.last));
     }
     let found = suspects(&seen);
     std::fs::write(run.join("suspects.json"), serde_json::to_vec_pretty(&found)?)?;
@@ -621,7 +648,14 @@ mod tests {
             functions.insert("save".into(), calls(saved));
             functions.insert("write".into(), calls(written));
             let struck = BTreeMap::from([(2, functions)]);
-            Seen { at, broken: written > saved, words: String::new(), members: BTreeMap::new(), struck }
+            Seen {
+                at,
+                broken: written > saved,
+                words: String::new(),
+                members: BTreeMap::new(),
+                struck,
+                callers: BTreeMap::new(),
+            }
         };
         let seen: Vec<Seen> = (0..40).map(one).collect();
         let found = orders(&seen);
@@ -640,7 +674,14 @@ mod tests {
             let (commit, broken) = (random.u64(100..1000), random.bool());
             let write = if broken { vec![commit + 1, commit + 30] } else { vec![commit + 1] };
             let struck = Log::from([("commit".to_owned(), vec![commit]), ("write".to_owned(), write)]);
-            Seen { at, broken, words: String::new(), members: BTreeMap::new(), struck: BTreeMap::from([(1, struck)]) }
+            Seen {
+                at,
+                broken,
+                words: String::new(),
+                members: BTreeMap::new(),
+                struck: BTreeMap::from([(1, struck)]),
+                callers: BTreeMap::new(),
+            }
         };
         let found = orders(&(0..40).map(one).collect::<Vec<_>>());
         assert_eq!((found[0].times, found[0].since[0].as_str(), found[0].last[0].as_str()), (2, "write", "commit"));
