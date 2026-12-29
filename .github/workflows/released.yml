@@ -1,0 +1,49 @@
+name: released
+# The published release as its user gets it, on GitHub's own machine: makes that a Virtax cluster, unpacks the archive,
+# registers the public image, and finds the bug of etcd. Nothing of Ramify is built. Start it under Actions.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: The release of Ramify, such as v0.1.2, or latest
+        default: latest
+permissions:
+  contents: read
+jobs:
+  released:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    env:
+      RELEASE: ${{ inputs.release }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Virtax, from nothing
+        run: |
+          systemctl is-active ssh || sudo systemctl start ssh
+          sudo chmod 666 /dev/kvm
+          scripts/one-host ~/virtax 24GiB
+          echo "::add-mask::$(cat ~/virtax/.virtax-state/api-key)"
+          sed 's/^export //' ~/virtax/env | tr ' ' '\n' | grep ^VIRTAX_API >>"$GITHUB_ENV"
+          echo "$HOME/virtax" >>"$GITHUB_PATH"
+      - name: Ramify, as it is published
+        run: |
+          case $RELEASE in latest) from=latest/download ;; *) from=download/$RELEASE ;; esac
+          mkdir ~/released && cd ~/released
+          curl -fsSL --retry 5 "https://github.com/JahanzaibMohsin9/ramify/releases/$from/ramify-x86_64.tar.gz" | tar -xz
+          cd ramify && cat agent.toml && scripts/setup ~/virtax/cluster.toml
+          bin/ramify --version | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Are its captures of one instant, and would the test notice if not?
+        working-directory: /home/runner/released/ramify
+        run: |
+          bin/ramify selftest --rounds 3
+          bin/ramify selftest --rounds 3 --control apart
+      - name: Find a real bug of etcd 3.5.5, and when it was certain
+        working-directory: /home/runner/released/ramify
+        run: |
+          bin/ramify explore targets/etcd/defrag-3.5.5.toml --faults kill --width 1 --branches 20 | tee explore.log
+          grep -q ^BROKEN explore.log
+          bin/ramify walkback targets/etcd/defrag-3.5.5.toml "$(ls -d runs/etcd-defrag-3.5.5-*)" --tries 6 --width 1 | tee walkback.log
+          grep -q "^it turned with" walkback.log
+          { echo '```'; cat walkback.log; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        run: vx machine list; free -h; df -h; sudo journalctl -p warning --no-pager -n 80

@@ -135,7 +135,7 @@ scripts/setup path/to/cluster.toml     # registers the agent, a public image, wi
 bin/ramify selftest
 ```
 
-The checkers for etcd, PostgreSQL and rqlite are in it, built. **From the source**, you also need:
+The checkers for etcd, PostgreSQL and rqlite are in it, built. The workflow `released` does all this on GitHub's own machine, with the published archive. **From the source**, you also need:
 
 - a Linux machine to build on, with Rust 1.100 or newer and a C compiler for musl (`musl-tools` on Debian and Ubuntu);
 - [`crane`](https://github.com/google/go-containerregistry), and an image registry that the Virtax hosts reach without a password.
@@ -219,7 +219,7 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `targets/rqlite` | the same for rqlite, a script that shows its bug without virtual machines, and a trial fix |
 | `targets/drive` | programs that flush too little, or enough, to see what the drive finds |
 | `docs` | [the numbers](docs/measured.md), [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), and [the drive that loses what was not flushed](docs/drives.md) |
-| `.github/workflows` | the proof on GitHub's own machine, the second bug on 0.1.20, 0.1.21 and 0.1.26, and a hunt on several of them at once |
+| `.github/workflows` | the proof on GitHub's own machine, the same with the published release, the second bug on 0.1.20, 0.1.21 and 0.1.26, and a hunt on several of them at once |
 | `scripts` | setup, the comparison, and scripts that break captures, and what the checks look at, on purpose |
 | `results` | the logs behind every number here, and the [video's recordings](results/video) |
 
