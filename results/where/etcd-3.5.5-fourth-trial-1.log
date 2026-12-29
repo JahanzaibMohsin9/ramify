@@ -1,0 +1,13 @@
+taking it again from e44a299a55eae43e: at 584 ms kill etcd on 3, down 339 ms
+  with the fault at other moments within 600 ms, counting the functions of /opt/etcd
+  35541 calls a second counted, with 0 functions left alone
+  21404 calls a second counted, with 73 functions left alone
+  21319 calls a second counted, with 134 functions left alone
+  20189 calls a second counted, with 170 functions left alone
+  16026 calls a second counted, with 183 functions left alone
+  15314 calls a second counted, with 186 functions left alone
+  14664 calls a second counted, with 187 functions left alone
+  #...................  2 of 40 broken (1 to 17%)
+  broke with the fault at: 500 530
+  did not at:              515 546 561 576 592 607 623 638 653 669 684 700 715 730 746 761 776 792 807 823 838 853 869 884 900 915 930 946 961 976 992 1007 1023 1038 1053 1069 1084 1100 ms
+there are too few of one kind to compare: give another --spread, or more with --tries

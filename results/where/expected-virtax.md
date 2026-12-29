@@ -1,7 +1,8 @@
 # What `ramify where` should name in Virtax's two bugs
 
 Written on 29 December 2026, before it was tried on either of them, and committed before the first run. The method was
-made on etcd 3.5.5, with the answer known. It was not made on these. The programs are `virtax-control` as released, and
+made on etcd 3.5.5, with the answer known. It was not made on these, and is not changed for them: the first
+run is with the commit that adds this sentence. The programs are `virtax-control` as released, and
 nothing is built for the test.
 
 ## The rule
