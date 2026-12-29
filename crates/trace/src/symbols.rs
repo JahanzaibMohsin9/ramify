@@ -8,8 +8,20 @@ pub struct Function {
     pub name: String,
     /// Its first instruction, as an offset into the file.
     pub offset: u64,
-    /// The same, where it is in memory; nothing when that is decided at each start.
-    pub address: Option<u64>,
+    /// The same, where it is in memory. A program may be put anywhere: then it is counted from its beginning.
+    pub address: u64,
+    /// It belongs to the program or to what it is built from, and not to its language.
+    pub own: bool,
+}
+
+/// What can be told of a program from its file.
+pub struct Program {
+    /// Every function, by address.
+    pub functions: Vec<Function>,
+    /// Each function leaves word of where its caller's own frame is, so that all callers can be told, not only one.
+    pub framed: bool,
+    /// It is put anywhere in memory.
+    pub moves: bool,
 }
 
 struct Section {
@@ -45,8 +57,7 @@ fn part(of: &[u8], offset: u64, size: u64) -> Result<&[u8]> {
     of.get(usize::try_from(offset)?..usize::try_from(end)?).context("a section is out of range")
 }
 
-/// Every function of the program, by address.
-pub fn functions(file: &[u8]) -> Result<Vec<Function>> {
+pub fn program(file: &[u8]) -> Result<Program> {
     if file.get(..6) != Some(b"\x7fELF\x02\x01") {
         bail!("not a 64-bit little-endian ELF program");
     }
@@ -67,7 +78,8 @@ pub fn functions(file: &[u8]) -> Result<Vec<Function>> {
     let named = |name: &str| {
         sections.iter().find(|one| text_at(file, names + u64::from(one.name)).is_ok_and(|found| found == name))
     };
-    let mut found = if let Some(table) = named(".gopclntab") {
+    let go = named(".gopclntab");
+    let mut found = if let Some(table) = go {
         let text = named(".text").context("the program has no .text")?.address;
         of_go(part(file, table.offset, table.size)?, text)?
     } else if let Some(symbols) = sections.iter().find(|one| one.kind == 2) {
@@ -87,12 +99,15 @@ pub fn functions(file: &[u8]) -> Result<Vec<Function>> {
     }
     found.sort_by_key(|(address, _)| *address);
     found.dedup_by_key(|(address, _)| *address);
-    let fixed = u16_at(file, 16)? == 2;
     let to_offset = |(address, name): (u64, String)| {
         let (start, offset, _) = loaded.iter().find(|(start, _, size)| (*start..start + size).contains(&address))?;
-        Some(Function { name, offset: address - start + offset, address: fixed.then_some(address) })
+        // As it is in the source, without the mark that tells two builds of it apart.
+        let name = if go.is_some() { name } else { format!("{:#}", rustc_demangle::demangle(&name)) };
+        let own = if go.is_some() { is_not_of_go(&name) } else { is_not_of_rust(&name) };
+        Some(Function { name, offset: address - start + offset, address, own })
     };
-    Ok(found.into_iter().filter_map(to_offset).collect())
+    let functions = found.into_iter().filter_map(to_offset).collect();
+    Ok(Program { functions, framed: go.is_some(), moves: u16_at(file, 16)? != 2 })
 }
 
 fn of_symbols(file: &[u8], symbols: &[u8], names: u64) -> Result<Vec<(u64, String)>> {
@@ -139,23 +154,27 @@ fn of_go(table: &[u8], text: u64) -> Result<Vec<(u64, String)>> {
 /// The function that the code at an address belongs to.
 #[must_use]
 pub fn at(functions: &[Function], address: u64) -> Option<&Function> {
-    let after = functions.partition_point(|one| one.address.is_some_and(|start| start <= address));
+    let after = functions.partition_point(|one| one.address <= address);
     functions[..after].last()
 }
 
-/// Whether a function belongs to the program or to what it is built from, and not to its language: those are called
-/// all the time, by everything.
-#[must_use]
-pub fn is_of_the_program(name: &str) -> bool {
+/// Whether a function of a Go program belongs to it or to what it is built from, and not to Go: those are called all the
+/// time, by everything.
+fn is_not_of_go(name: &str) -> bool {
     // Made by Go's compiler, to compare values: "type:." since Go 1.20, "type.." before.
     if name.starts_with("type:") || name.starts_with("type..") || name.starts_with("go:") {
         return false;
     }
     let package = name.split_once('/').map_or_else(|| name.split('.').next().unwrap_or(name), |(first, _)| first);
-    name.starts_with("main.")
-        || (name.contains('/') && package.contains('.'))
-        || name.starts_with("_ZN")
-        || name.starts_with("_R")
+    name.starts_with("main.") || (name.contains('/') && package.contains('.'))
+}
+
+/// The same for a program that is not Go's, with the name as it is in the source.
+fn is_not_of_rust(name: &str) -> bool {
+    let from = name.trim_start_matches(['<', '&', '*', '[', '(']);
+    let from = from.trim_start_matches("dyn ").trim_start_matches("mut ").trim_start_matches("const ");
+    let own = !["core", "alloc", "std"].iter().any(|one| from.strip_prefix(one).is_some_and(|on| on.starts_with("::")));
+    own && !name.starts_with('_')
 }
 
 #[cfg(test)]
@@ -164,29 +183,40 @@ mod tests {
 
     #[test]
     fn the_language_is_not_the_program() {
-        assert!(is_of_the_program("main.main"));
-        assert!(is_of_the_program("go.etcd.io/etcd/server/v3/mvcc.(*store).Hash"));
-        assert!(!is_of_the_program("runtime.mallocgc"));
-        assert!(!is_of_the_program("encoding/json.Marshal"));
-        assert!(!is_of_the_program("type:.eq.go.uber.org/zap.Field"));
-        assert!(!is_of_the_program("type..eq.go.uber.org/zap.Field"));
+        assert!(is_not_of_go("main.main"));
+        assert!(is_not_of_go("go.etcd.io/etcd/server/v3/mvcc.(*store).Hash"));
+        assert!(!is_not_of_go("runtime.mallocgc"));
+        assert!(!is_not_of_go("encoding/json.Marshal"));
+        assert!(!is_not_of_go("type:.eq.go.uber.org/zap.Field"));
+        assert!(!is_not_of_go("type..eq.go.uber.org/zap.Field"));
+    }
+
+    #[test]
+    fn nor_is_it_in_rust() {
+        for own in ["virtax_cluster::state::Keeper::receive", "<virtax::Replica as proto::Replica>::learn", "main"] {
+            assert!(is_not_of_rust(own), "{own}");
+        }
+        let language =
+            ["core::ptr::drop_glue::<virtax::A>", "<alloc::vec::Vec<virtax::A> as core::ops::Drop>::drop", "_start"];
+        for one in language.into_iter().chain(["<&mut core::fmt::Formatter as core::fmt::Write>::write_str"]) {
+            assert!(!is_not_of_rust(one), "{one}");
+        }
     }
 
     #[test]
     fn code_belongs_to_the_function_that_began_last() {
-        let function = |name: &str, at| Function { name: name.into(), offset: at, address: Some(at) };
+        let function = |name: &str, at| Function { name: name.into(), offset: at, address: at, own: true };
         let all = [function("a", 10), function("b", 20)];
         let name = |address| at(&all, address).map(|one| one.name.as_str());
         assert_eq!(
             (name(9), name(10), name(19), name(20), name(99)),
             (None, Some("a"), Some("a"), Some("b"), Some("b"))
         );
-        assert_eq!(at(&[Function { name: "a".into(), offset: 1, address: None }], 5), None);
     }
 
     #[test]
     fn what_is_no_program_is_refused() {
-        assert!(functions(b"#!/bin/sh\n").is_err());
-        assert!(functions(b"\x7fELF\x02\x01").is_err());
+        assert!(program(b"#!/bin/sh\n").is_err());
+        assert!(program(b"\x7fELF\x02\x01").is_err());
     }
 }

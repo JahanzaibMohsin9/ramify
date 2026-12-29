@@ -9,7 +9,7 @@
 //!   ramify-trace read PROGRAM                    what that has counted: "now NS", then "calls first-ns last-ns function"
 //!   ramify-trace log PROGRAM                     every call in the order they came: "now NS", "lost COUNT", then
 //!                                                for each that was called "f NUMBER function" and, with the
-//!                                                callers of its last call, "l NUMBER caller;its caller;...", then
+//!                                                callers of its last call, "l NUMBER caller<tab>its caller...", then
 //!                                                "NS NUMBER" for each call
 //!
 //! It takes root, x86-64, and a kernel of 6.6 or newer.
@@ -24,8 +24,8 @@ use anyhow::Result;
 fn watch(program: &str, seconds: &str, most: Option<&str>) -> Result<()> {
     use std::time::{Duration, Instant};
     let path = std::path::Path::new(program);
-    let all = symbols::functions(&std::fs::read(path)?)?;
-    let mut functions: Vec<_> = all.into_iter().filter(|one| symbols::is_of_the_program(&one.name)).collect();
+    let all = symbols::program(&std::fs::read(path)?)?.functions;
+    let mut functions: Vec<_> = all.into_iter().filter(|one| one.own).collect();
     if let Some(most) = most {
         let most: u64 = most.parse()?;
         let first = count::Counter::attach(path, &functions)?;
@@ -61,11 +61,12 @@ fn socket(program: &str) -> std::path::PathBuf {
 fn serve(program: &str, skip: Option<&str>) -> Result<()> {
     use std::io::{BufRead, BufReader, Write};
     let path = std::path::Path::new(program);
-    let all = symbols::functions(&std::fs::read(path)?)?;
+    let whole = symbols::program(&std::fs::read(path)?)?;
+    let all = &whole.functions;
     let mut functions = all.clone();
     let skip = skip.map(std::fs::read_to_string).transpose()?.unwrap_or_default();
     let skip: std::collections::HashSet<&str> = skip.lines().collect();
-    functions.retain(|one| symbols::is_of_the_program(&one.name) && !skip.contains(one.name.as_str()));
+    functions.retain(|one| one.own && !skip.contains(one.name.as_str()));
     let counter = count::Counter::attach(path, &functions)?;
     let socket = socket(program);
     let _ = std::fs::remove_file(&socket);
@@ -82,12 +83,11 @@ fn serve(program: &str, skip: Option<&str>) -> Result<()> {
             let called: std::collections::BTreeSet<u64> = log.iter().map(|call| call[1]).collect();
             for number in called {
                 text += &format!("f {number} {}\n", functions[number as usize].name);
-                let callers = counter.callers(&calls[number as usize]);
+                let callers = counter.callers(&calls[number as usize], &functions[number as usize], &whole);
                 // A caller goes on after the call, which may be its last instruction.
-                let callers = callers.iter().filter_map(|on| symbols::at(&all, on.saturating_sub(1)));
-                let callers: Vec<&str> =
-                    callers.map(|one| one.name.as_str()).filter(|name| symbols::is_of_the_program(name)).collect();
-                text += &format!("l {number} {}\n", callers.join(";"));
+                let callers = callers.iter().filter_map(|on| symbols::at(all, on.saturating_sub(1)));
+                let callers: Vec<&str> = callers.filter(|one| one.own).map(|one| one.name.as_str()).collect();
+                text += &format!("l {number} {}\n", callers.join("\t"));
             }
             for [at, number] in log {
                 text += &format!("{at} {number}\n");
@@ -139,8 +139,8 @@ fn main() -> Result<()> {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         ["list", program] => {
-            let all = symbols::functions(&std::fs::read(program)?)?;
-            for one in all.iter().filter(|one| symbols::is_of_the_program(&one.name)) {
+            let all = symbols::program(&std::fs::read(program)?)?.functions;
+            for one in all.iter().filter(|one| one.own) {
                 println!("{:#x} {}", one.offset, one.name);
             }
             Ok(())

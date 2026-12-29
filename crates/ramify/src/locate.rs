@@ -126,8 +126,16 @@ async fn read(member: &Member, program: &str) -> Result<Option<(u64, Counted)>> 
         else {
             bail!("the recorder says {line:?}");
         };
+        let (count, first_us, last_us) = (count.parse()?, first.parse()?, last.parse()?);
+        // A program can hold several builds of one function.
         calls
-            .insert(name.to_owned(), Calls { count: count.parse()?, first_us: first.parse()?, last_us: last.parse()? });
+            .entry(name.to_owned())
+            .and_modify(|all: &mut Calls| {
+                all.count += count;
+                all.first_us = all.first_us.min(first_us);
+                all.last_us = all.last_us.max(last_us);
+            })
+            .or_insert(Calls { count, first_us, last_us });
     }
     Ok(Some((now, calls)))
 }
@@ -148,7 +156,7 @@ async fn log(member: &Member, program: &str, begun: u64) -> Result<Option<(Log, 
         } else if let Some((number, by)) = line.strip_prefix("l ").and_then(|line| line.split_once(' ')) {
             let name = names.get(number).context("the recorder names no such function")?;
             callers
-                .insert((*name).to_owned(), by.split(';').filter(|one| !one.is_empty()).map(str::to_owned).collect());
+                .insert((*name).to_owned(), by.split('\t').filter(|one| !one.is_empty()).map(str::to_owned).collect());
         } else if let Some(lost) = line.strip_prefix("lost ") {
             if lost != "0" {
                 bail!("member {} made {lost} calls too many to keep: give a lower --busy", member.index);
@@ -491,9 +499,27 @@ pub fn orders(seen: &[Seen]) -> Vec<Order> {
     found
 }
 
+/// A name without the types that a function was built for, which can be longer than all the rest. Only the outermost
+/// `<A as B>` at the beginning says whose it is, and stays.
+fn short(name: &str) -> String {
+    let mut all = String::new();
+    let (mut depth, mut before) = (0u32, ' ');
+    for letter in name.chars() {
+        let of_a_name = before.is_alphanumeric() || before == '_' || before == ':';
+        match letter {
+            '<' if depth > 0 || of_a_name => depth += 1,
+            '>' if depth > 0 && before != '-' => depth -= 1,
+            _ if depth == 0 => all.push(letter),
+            _ => {}
+        }
+        before = letter;
+    }
+    all.replace("::::", "::").trim_end_matches("::").to_owned()
+}
+
 fn few(names: &[String]) -> String {
     let more = if names.len() > 4 { format!(" and {} more", names.len() - 4) } else { String::new() };
-    names.iter().take(4).map(String::as_str).collect::<Vec<_>>().join("\n                     ") + &more
+    names.iter().take(4).map(|name| short(name)).collect::<Vec<_>>().join("\n                     ") + &more
 }
 
 pub async fn locate(client: &Client, scenario: Scenario, run: &Path, options: Options) -> Result<()> {
@@ -572,7 +598,7 @@ pub async fn locate(client: &Client, scenario: Scenario, run: &Path, options: Op
         );
         println!("      {often} {}", few(&one.since));
         for by in one.called_by.iter().take(10) {
-            println!("        called by    {by}");
+            println!("        called by    {}", short(by));
         }
         println!("      since the last {}", few(&one.last));
     }
@@ -597,7 +623,13 @@ pub async fn locate(client: &Client, scenario: Scenario, run: &Path, options: Op
         };
         println!(
             "  {:.2} bits  member {}  {sign} {:<5} calls in {b:>2} of {} broken, {k:>2} of {} others  first {:>5} ms  {}",
-            one.bits, one.member, one.calls, one.broken.1, one.kept.1, one.first_ms, one.function
+            one.bits,
+            one.member,
+            one.calls,
+            one.broken.1,
+            one.kept.1,
+            one.first_ms,
+            short(&one.function)
         );
     }
     Ok(())
@@ -664,6 +696,14 @@ mod tests {
             (&["write".to_owned()][..], &["save".to_owned()][..])
         );
         assert_eq!((found[0].broken.0, found[0].kept.0), (found[0].broken.1, 0));
+    }
+
+    #[test]
+    fn names_are_shown_without_the_types_they_were_built_for() {
+        let name = "<virtax::Raft<A<B>, C> as proto::Replica>::learn::<D>::{closure#0}";
+        assert_eq!(short(name), "<virtax::Raft as proto::Replica>::learn::{closure#0}");
+        assert_eq!(short("a::b::<fn(C) -> D<E>>"), "a::b");
+        assert_eq!(short("go.etcd.io/bbolt.(*DB).Begin"), "go.etcd.io/bbolt.(*DB).Begin");
     }
 
     #[test]

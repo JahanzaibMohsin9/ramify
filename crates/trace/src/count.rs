@@ -8,7 +8,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 
-use crate::symbols::Function;
+use crate::symbols::{Function, Program};
 
 const MAP_CREATE: libc::c_long = 0;
 const MAP_LOOKUP: libc::c_long = 1;
@@ -210,17 +210,25 @@ impl Counter {
         Ok(all)
     }
 
-    /// Where the last call of a function came from: the addresses its callers go on at, the nearest first.
-    pub fn callers(&self, calls: &Calls) -> Vec<u64> {
+    /// Where the last call of a function came from: the addresses its callers go on at, the nearest first, as they are
+    /// in the program's file. Nothing when that cannot be told.
+    pub fn callers(&self, calls: &Calls, function: &Function, program: &Program) -> Vec<u64> {
         let mut stack = [0u64; DEEP];
         if let Ok(number) = u32::try_from(calls.stack) {
             let _ = look_up(&self.stacks, number, &mut stack);
         }
-        // The first is the function itself. Some kernels find the caller by themselves.
-        let others = stack.iter().skip(1).copied().take_while(|at| *at != 0);
+        // The first is the function itself, which tells where the program was put: always at the start of a page.
+        let put = if program.moves { stack[0].checked_sub(function.address) } else { Some(0) };
+        let Some(put) = put.filter(|put| put % 4096 == 0) else {
+            return Vec::new();
+        };
         let mut all = vec![calls.caller];
-        all.extend(others.skip_while(|at| *at == calls.caller));
-        all
+        if program.framed {
+            // Some kernels find the caller by themselves.
+            let others = stack.iter().skip(1).copied().take_while(|at| *at != 0);
+            all.extend(others.skip_while(|at| *at == calls.caller));
+        }
+        all.into_iter().filter_map(|at| at.checked_sub(put)).collect()
     }
 
     /// Every call that was kept, as its time and the number of its function, and how many were not kept.
