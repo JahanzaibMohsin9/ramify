@@ -1,0 +1,75 @@
+# An upgrade of Virtax's control nodes from 0.1.24 to 0.1.25 while things go wrong. One node after another is given the
+# newer build, as the installer does it, and once all have it the leader raises the cluster's rules, after which there is
+# no way back. A future may end anywhere on that way. Then nothing goes wrong any more, and the upgrade must come to its
+# end with nothing lost.
+name = "virtax-upgrade-0.1.25"
+image = "mirror.gcr.io/library/ubuntu:26.04"
+members = 3
+cpus = 1
+memory_mib = 512
+warm_up_ms = 500
+ready = ["/opt/ctlcheck", "kept", "{ip}"]
+
+[files]
+"/opt/virtax-control" = "bin/virtax-control"
+"/opt/virtax-control-newer" = "bin/virtax-control-newer"
+"/opt/ctlcheck" = "bin/ctlcheck"
+"/etc/ssl/certs/ca-certificates.crt" = "bin/ca-certificates.crt"
+
+[[programs]]
+name = "control"
+argv = ["/opt/ctlcheck", "rolling", "{index}", "{each:{ip}}", "3"]
+
+[[programs]]
+name = "load"
+load = true
+argv = ["/opt/ctlcheck", "load", "{index}", "{ip}", "8"]
+
+[[programs]]
+name = "compact"
+load = true
+argv = ["/opt/ctlcheck", "compact", "2000"]
+
+[[programs]]
+name = "upgrade"
+load = true
+argv = ["/opt/ctlcheck", "upgrade", "{index}", "{ip}"]
+
+# As the faults left it, mostly with nodes of both builds.
+[[checks]]
+name = "nodes follow"
+on = 1
+argv = ["/opt/ctlcheck", "follows", "{each:{ip}}"]
+
+[[checks]]
+name = "nodes agree"
+on = 1
+argv = ["/opt/ctlcheck", "same", "{each:{ip}}"]
+
+[[checks]]
+name = "acknowledged changes are kept"
+argv = ["/opt/ctlcheck", "kept", "{ip}"]
+
+# And at the end of the upgrade.
+[[checks]]
+name = "the upgrade can be finished"
+argv = ["/opt/ctlcheck", "finish", "{ip}", "13"]
+seconds = 130
+
+[[checks]]
+name = "upgraded nodes follow"
+on = 1
+argv = ["/opt/ctlcheck", "follows", "{each:{ip}}"]
+
+[[checks]]
+name = "upgraded nodes agree"
+on = 1
+argv = ["/opt/ctlcheck", "same", "{each:{ip}}"]
+
+[[checks]]
+name = "acknowledged changes outlive the upgrade"
+argv = ["/opt/ctlcheck", "kept", "{ip}"]
+
+[[checks]]
+name = "no node finds itself wrong"
+argv = ["/opt/ctlcheck", "said"]

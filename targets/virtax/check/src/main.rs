@@ -2,6 +2,10 @@
 //! promises.
 //!
 //!   ctlcheck node INDEX ADDRESSES           become a control node: writes its configuration and runs virtax-control
+//!   ctlcheck rolling INDEX ADDRESSES WAIT   the same, and goes over to the newer build next to it once that is asked for;
+//!                                           the leader raises the rules WAIT seconds after the last node has
+//!   ctlcheck upgrade INDEX ADDRESS          ask for that, once every member before this one runs the newer build
+//!   ctlcheck finish ADDRESS RULES           ask for it now: do all nodes come to the newer build, and to its rules?
 //!   ctlcheck load INDEX ADDRESS WRITERS     make, change and remove networks through one node until ended
 //!   ctlcheck compact PAUSE_MS               have this member's node snapshot its state and purge its log, over and over
 //!   ctlcheck same ADDRESSES                 do all nodes hold the same?
@@ -35,6 +39,10 @@ use virtax_machine::proto::Network;
 use note::{Journal, Known, Word};
 
 const CONTROL: &str = "/opt/virtax-control";
+/// The build that an upgrade goes over to, and the file that says that this node is to run it. The file is on the disk
+/// before the node is ended, so that a power cut never takes a node back to the older build.
+const NEWER: &str = "/opt/virtax-control-newer";
+const UPGRADED: &str = "/data/upgraded";
 const CONFIG: &str = "/etc/virtax-control.toml";
 const KEY: &str = "/data/check-key";
 const NOTE: &str = "/data/check-note";
@@ -46,6 +54,11 @@ const FOLLOWS_WITHIN: Duration = Duration::from_secs(30);
 const ANSWERED_WITHIN: Duration = Duration::from_secs(3);
 /// Between two changes of a writer, so that many clusters share a host without starving each other.
 const PAUSE: Duration = Duration::from_millis(20);
+/// How long a node that is upgraded has to end by itself, as its service manager would give it.
+const ENDS_WITHIN: Duration = Duration::from_secs(10);
+/// How long an upgrade may take to be finished once nothing goes wrong any more. The leader alone waits 30 s before it
+/// raises the rules to the fourteenth.
+const FINISHES_WITHIN: Duration = Duration::from_secs(90);
 /// How many networks a writer keeps at a time.
 const HELD: usize = 12;
 /// The label the load changes.
@@ -57,14 +70,26 @@ enum Answer {
     Unsure(String),
 }
 
-fn configuration(index: usize, addresses: &[&str]) -> Result<String> {
+/// The build that this member's node is to run now.
+fn control() -> &'static str {
+    if std::path::Path::new(UPGRADED).exists() { NEWER } else { CONTROL }
+}
+
+/// Has this member's node go over to the newer build.
+fn ask_for_upgrade() -> Result<()> {
+    File::create(UPGRADED)?.sync_all()?;
+    File::open("/data")?.sync_all()?;
+    Ok(())
+}
+
+fn configuration(index: usize, addresses: &[&str], common: &str) -> Result<String> {
     let own = addresses.get(index.wrapping_sub(1)).context("there is no such member")?;
     let mut controls = String::new();
     for (at, address) in addresses.iter().enumerate() {
         write!(controls, "{{ name = \"ctl-{}\", at = \"{address}\" }}, ", at + 1)?;
     }
     Ok(format!(
-        "[common]\ncontrols = [{controls}]\nkek = \"kek\"\nnode_key = \"node-key\"\n\n[own]\nname = \"ctl-{index}\"\n\
+        "[common]\ncontrols = [{controls}]\nkek = \"kek\"\nnode_key = \"node-key\"\n{common}\n[own]\nname = \"ctl-{index}\"\n\
          at = \"{own}\"\nlisten = \"{own}\"\nkeep = \"/data/control\"\n"
     ))
 }
@@ -76,7 +101,7 @@ fn key() -> Result<String> {
     {
         return Ok(key);
     }
-    let made = Command::new(CONTROL).args(["--config", CONFIG, "key", "--name", "check"]).output()?;
+    let made = Command::new(control()).args(["--config", CONFIG, "key", "--name", "check"]).output()?;
     if !made.status.success() {
         bail!("no key yet: {}", String::from_utf8_lossy(&made.stderr).trim());
     }
@@ -219,11 +244,99 @@ async fn load(index: &str, address: &str, writers: usize) -> Result<Answer> {
     bail!("a writer ended")
 }
 
+/// Runs a node, and starts the newer build in its place once that is asked for. A node that ends for any other reason
+/// ends this too, and that is a finding.
+fn rolling() -> Result<Answer> {
+    loop {
+        let build = control();
+        let mut node = Command::new(build).args(["--config", CONFIG]).spawn()?;
+        let ended = loop {
+            if let Some(ended) = node.try_wait()? {
+                break ended;
+            }
+            if build != control() {
+                Command::new("sh").args(["-c", &format!("kill -TERM {}", node.id())]).status()?;
+                let asked = Instant::now();
+                while node.try_wait()?.is_none() {
+                    if asked.elapsed() > ENDS_WITHIN {
+                        eprintln!(
+                            "ctlcheck: the node had not ended {ENDS_WITHIN:?} after it was asked to, and is killed"
+                        );
+                        node.kill()?;
+                    }
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                break node.wait()?;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        };
+        if build == control() {
+            bail!("the node ended by itself: {ended}");
+        }
+        eprintln!("ctlcheck: the older build has ended ({ended}), and the newer one starts");
+    }
+}
+
+/// One node after another, as an installer does it: a member's turn comes when the cluster knows of every member before
+/// it that its build applies the newer rules.
+async fn upgrade(index: usize, address: &str) -> Result<Answer> {
+    let before: Vec<String> = (1..index).map(|member| format!("ctl-{member}")).collect();
+    while control() != NEWER {
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+        if !before.is_empty() {
+            let Ok(key) = key() else { continue };
+            let Ok(client) = connect(address, &key).await else { continue };
+            let Ok(Ok(now)) = tokio::time::timeout(ANSWERED_WITHIN, client.version()).await else { continue };
+            // With no raise ahead, no node runs the newer build yet.
+            let Some(raise) = now.raise else { continue };
+            if raise.waits_for.iter().any(|one| before.contains(&one.node)) {
+                continue;
+            }
+        }
+        ask_for_upgrade()?;
+    }
+    // A load that ends would be missed.
+    std::future::pending().await
+}
+
+/// An upgrade that was under way when things went wrong can be brought to its end.
+async fn finish(address: &str, rules: u32) -> Result<Answer> {
+    let already = control() == NEWER;
+    ask_for_upgrade()?;
+    let started = Instant::now();
+    let key = key_until(started + PATIENT).await?;
+    let mut last = Answer::Unsure("the cluster does not say which rules it is at".to_owned());
+    while started.elapsed() < FINISHES_WITHIN {
+        let client = connect(address, &key).await?;
+        if let Ok(Ok(now)) = tokio::time::timeout(ANSWERED_WITHIN, client.version()).await {
+            if now.rules >= rules && now.differing.is_empty() {
+                let when = if already { "was upgraded already" } else { "was not upgraded yet" };
+                return Ok(Answer::Kept(format!(
+                    "this node {when}; all nodes run {} at rules {} after {} s",
+                    now.build,
+                    now.rules,
+                    started.elapsed().as_secs()
+                )));
+            }
+            last = Answer::Broken(format!(
+                "{} s after the last node was given the newer build the cluster is at rules {}, not {rules}; other builds \
+                 run on {:?}, and the raise is {:?}",
+                started.elapsed().as_secs(),
+                now.rules,
+                now.differing,
+                now.raise
+            ));
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    Ok(last)
+}
+
 fn compact(pause: Duration) -> ! {
     loop {
         std::thread::sleep(pause);
         // It fails while the node is down, which is no concern of this program.
-        let _ = Command::new(CONTROL).args(["--config", CONFIG, "compact"]).output();
+        let _ = Command::new(control()).args(["--config", CONFIG, "compact"]).output();
     }
 }
 
@@ -355,10 +468,19 @@ async fn answer(args: &[&str]) -> Result<Answer> {
         ["node", index, addresses] => {
             let addresses: Vec<&str> = addresses.split(',').collect();
             std::fs::create_dir_all("/data")?;
-            std::fs::write(CONFIG, configuration(index.parse()?, &addresses)?)?;
+            std::fs::write(CONFIG, configuration(index.parse()?, &addresses, "")?)?;
             // Becomes the node, so that a fault that names the program strikes the node itself.
             Err(Command::new(CONTROL).args(["--config", CONFIG]).exec().into())
         }
+        ["rolling", index, addresses, wait] => {
+            let addresses: Vec<&str> = addresses.split(',').collect();
+            std::fs::create_dir_all("/data")?;
+            let common = format!("raise_after = {}\n", wait.parse::<u32>()?);
+            std::fs::write(CONFIG, configuration(index.parse()?, &addresses, &common)?)?;
+            rolling()
+        }
+        ["upgrade", index, address] => upgrade(index.parse()?, address).await,
+        ["finish", address, rules] => finish(address, rules.parse()?).await,
         ["load", index, address, writers] => load(index, address, writers.parse()?).await,
         ["compact", pause] => compact(Duration::from_millis(pause.parse()?)),
         ["same", addresses] => same(&addresses.split(',').collect::<Vec<_>>()).await,

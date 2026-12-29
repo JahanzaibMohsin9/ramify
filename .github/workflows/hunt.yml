@@ -13,6 +13,9 @@ on:
       minutes:
         description: For how long each machine explores
         default: "30"
+      versions:
+        description: For targets/virtax-upgrade, the older and the newer release
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -28,10 +31,11 @@ jobs:
       FAULTS: ${{ inputs.faults }}
       MINUTES: ${{ inputs.minutes }}
       SEED: ${{ matrix.seed }}
+      VERSIONS: ${{ inputs.versions }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: ./.github/actions/cluster
-      - run: '"$(dirname "$SCENARIO")/build"'
+      - run: '"$(dirname "$SCENARIO")/build" $VERSIONS'
       - name: Explore
         shell: bash
         run: scripts/hunt "$SCENARIO" "$MINUTES" "$SEED" 1 "$FAULTS" | tee hunt.log

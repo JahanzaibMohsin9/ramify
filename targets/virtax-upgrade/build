@@ -1,0 +1,20 @@
+#!/bin/bash
+# Builds the checker, and fetches the control servers of two releases of Virtax, checked against each release's sums:
+#   targets/virtax-upgrade/build [OLDER] [NEWER]
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p bin
+(cd ../.. && cargo build --release --locked --target x86_64-unknown-linux-musl -p ctlcheck)
+cp ../../target/x86_64-unknown-linux-musl/release/ctlcheck bin/
+cp /etc/ssl/certs/ca-certificates.crt bin/
+fetch() { # fetch VERSION NAME
+    local at base=https://github.com/boxd-sh/virtax/releases/download/v$1 file=virtax-server-linux-x86_64.tar.gz
+    at=$(mktemp -d)
+    curl -fsSL --retry 5 --output-dir "$at" -O "$base/SHA256SUMS" -O "$base/$file"
+    (cd "$at" && grep -E " \*?$file\$" SHA256SUMS | sha256sum -c --quiet && tar -xzf "$file")
+    install -m 755 "$(find "$at" -type f -name virtax-control | head -1)" "bin/$2"
+    rm -r "$at"
+}
+fetch "${1:-${OLDER:-0.1.25}}" virtax-control
+fetch "${2:-${NEWER:-0.1.26}}" virtax-control-newer
+ls -l bin
