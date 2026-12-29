@@ -1,0 +1,13 @@
+taking it again from 016c983f26d2dd1b: at 732 ms kill etcd on 2, down 232 ms
+  with the fault up to 300 ms earlier or later, counting the functions of /opt/etcd
+  55116 calls a second counted, with 0 functions left alone
+  43706 calls a second counted, with 333 functions left alone
+  16624 calls a second counted, with 573 functions left alone
+  12120 calls a second counted, with 692 functions left alone
+  743 calls a second counted, with 797 functions left alone
+  ########............ 16 of 40 broken (26 to 55%)
+  broke with the fault at: 508 570 601 693 724 770 785 801 832 878 908 924 939 955 1016 1032
+  did not at:              432 447 462 478 493 524 539 555 585 616 632 647 662 678 708 739 755 816 847 862 893 970 985 1001 ms
+no order of calls at the fault tells them apart better than chance would
+by how often they ran, 1 functions tell them apart better than chance would; the first 1:
+  0.26 bits  member 1  <  2     calls in 12 of 16 broken,  4 of 24 others  first  1856 ms  go.etcd.io/etcd/pkg/v3/httputil.GracefulClose

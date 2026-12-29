@@ -1,0 +1,118 @@
+taking it again from 007772f95f1a6be3: at 515 ms kill etcd on 2, down 107 ms
+  with the fault up to 300 ms earlier or later, counting the functions of /opt/etcd
+  78296 calls a second counted, with 0 functions left alone
+  39067 calls a second counted, with 401 functions left alone
+  1461 calls a second counted, with 593 functions left alone
+  #######............. 14 of 40 broken (22 to 50%)
+  broke with the fault at: 215 230 245 261 291 338 353 368 384 399 491 645 738 753
+  did not at:              276 307 322 415 430 445 461 476 507 522 538 553 568 584 599 615 630 661 676 691 707 722 768 784 799 815 ms
+when the fault struck, 27 orders of calls tell them apart better than chance would; the first 10:
+  0.72 bits  member 2  in 14 of 14 broken, 2 of 26 others
+      had run:      go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTx).commit
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).unsafeCommit
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*readTx).reset
+      since the last go.etcd.io/bbolt.(*freelist).hashmapMergeSpans
+                    go.etcd.io/bbolt.(*freelist).hashmapMergeSpans-fm
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.65 bits  member 2  in 13 of 14 broken, 1 of 26 others
+      had run:      github.com/soheilhy/cmux.matchersToMatchWriters.func1
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.57 bits  member 2  in 13 of 14 broken, 2 of 26 others
+      had run:      go.etcd.io/bbolt.(*Tx).Commit
+                    go.etcd.io/bbolt.(*Tx).write
+                    go.etcd.io/bbolt.(*Tx).writeMeta
+                    go.etcd.io/bbolt.(*freelist).count
+                    go.etcd.io/bbolt.(*freelist).hashmapFreeCount
+                    go.etcd.io/bbolt.(*freelist).hashmapFreeCount-fm and 11 more
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.51 bits  member 2  in 10 of 14 broken, 0 of 26 others
+      had run:      github.com/soheilhy/cmux.matchersToMatchWriters.func1
+      since the last go.etcd.io/bbolt.(*DB).Stats
+                    go.etcd.io/bbolt.(*freelist).hashmapMergeSpans
+                    go.etcd.io/bbolt.(*freelist).hashmapMergeSpans-fm
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).unsafeBegin
+  0.51 bits  member 2  in 13 of 14 broken, 3 of 26 others
+      had run:      github.com/soheilhy/cmux.(*cMux).serve
+                    github.com/soheilhy/cmux.(*muxListener).Accept
+                    github.com/soheilhy/cmux.(*muxListener).Addr
+                    github.com/soheilhy/cmux.hasHTTP2Preface
+                    github.com/soheilhy/cmux.matchersToMatchWriters.func1
+                    github.com/soheilhy/cmux.muxListener.Accept and 5 more
+      since the last go.etcd.io/etcd/server/v3/etcdserver.(*backendHooks).OnPreCommitUnsafe
+                    go.etcd.io/etcd/server/v3/etcdserver/cindex.(*consistentIndex).UnsafeSave
+                    go.etcd.io/etcd/server/v3/etcdserver/cindex.UnsafeUpdateConsistentIndex
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).Commit
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).UnsafePut
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).commit and 1 more
+  0.47 bits  member 2  in 12 of 14 broken, 2 of 26 others
+      had run:      go.etcd.io/etcd/api/v3/etcdserverpb.(*DefragmentRequest).Reset
+                    go.etcd.io/etcd/api/v3/etcdserverpb.(*DefragmentRequest).Unmarshal
+                    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler
+                    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler.func1
+                    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*authMaintenanceServer).Defragment
+                    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*authMaintenanceServer).isAuthenticated
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).begin
+  0.47 bits  member 2  in 12 of 14 broken, 2 of 26 others
+      had run:      google.golang.org/grpc.(*Server).addConn
+                    google.golang.org/grpc/internal/transport.NewServerTransport.func1
+      since the last go.etcd.io/etcd/server/v3/etcdserver.(*backendHooks).OnPreCommitUnsafe
+                    go.etcd.io/etcd/server/v3/etcdserver/cindex.(*consistentIndex).UnsafeSave
+                    go.etcd.io/etcd/server/v3/etcdserver/cindex.UnsafeUpdateConsistentIndex
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).Commit
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).UnsafePut
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).commit and 1 more
+  0.47 bits  member 2  in 12 of 14 broken, 2 of 26 others
+      had run:      go.etcd.io/etcd/api/v3/etcdserverpb.(*DefragmentRequest).Reset
+                    go.etcd.io/etcd/api/v3/etcdserverpb.(*DefragmentRequest).Unmarshal
+                    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler
+                    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler.func1
+                    go.etcd.io/etcd/server/v3/auth.(*authStore).IsAdminPermitted
+                    go.etcd.io/etcd/server/v3/etcdserver.(*EtcdServer).AuthStore and 16 more
+      since the last go.etcd.io/etcd/server/v3/etcdserver.(*backendHooks).OnPreCommitUnsafe
+                    go.etcd.io/etcd/server/v3/etcdserver/cindex.(*consistentIndex).UnsafeSave
+                    go.etcd.io/etcd/server/v3/etcdserver/cindex.UnsafeUpdateConsistentIndex
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).Commit
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).UnsafePut
+                    go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).commit and 1 more
+  0.47 bits  member 2  in 12 of 14 broken, 2 of 26 others
+      had run:      github.com/dustin/go-humanize.humanateBytes
+                    github.com/dustin/go-humanize.logn
+                    go.etcd.io/bbolt.(*DB).beginRWTx
+                    go.etcd.io/bbolt.(*DB).freePages
+                    go.etcd.io/bbolt.(*DB).init
+                    go.etcd.io/bbolt.(*DB).loadFreelist and 21 more
+      since the last go.etcd.io/bbolt.(*DB).Stats
+                    go.etcd.io/bbolt.(*Tx).writeMeta
+                    go.etcd.io/bbolt.(*freelist).count
+                    go.etcd.io/bbolt.(*freelist).hashmapFreeCount
+                    go.etcd.io/bbolt.(*freelist).hashmapFreeCount-fm
+                    go.etcd.io/bbolt.(*freelist).hashmapMergeSpans and 5 more
+  0.47 bits  member 2  in 11 of 14 broken, 1 of 26 others
+      had run:      go.etcd.io/etcd/server/v3/mvcc/backend.(*readTx).reset
+      since the last go.etcd.io/bbolt.(*Bucket).free
+by how often they ran, 60 functions tell them apart better than chance would; the first 25:
+  0.41 bits  member 2  >= 39    calls in 12 of 14 broken,  3 of 26 others  first  1794 ms  github.com/google/btree.(*FreeList).newNode
+  0.41 bits  member 2  >= 37    calls in 12 of 14 broken,  3 of 26 others  first  1798 ms  github.com/google/btree.(*node).split
+  0.38 bits  member 2  >= 6     calls in 14 of 14 broken,  9 of 26 others  first   249 ms  github.com/soheilhy/cmux.(*cMux).serve
+  0.38 bits  member 2  >= 6     calls in 14 of 14 broken,  9 of 26 others  first   249 ms  github.com/soheilhy/cmux.hasHTTP2Preface
+  0.38 bits  member 2  >= 10    calls in 14 of 14 broken,  9 of 26 others  first   249 ms  github.com/soheilhy/cmux.matchersToMatchWriters.func1
+  0.38 bits  member 2  >= 6     calls in 14 of 14 broken,  9 of 26 others  first   249 ms  go.etcd.io/etcd/client/pkg/v3/transport.(*keepaliveListener).Accept
+  0.38 bits  member 2  >= 6     calls in 14 of 14 broken,  9 of 26 others  first   252 ms  github.com/soheilhy/cmux.(*muxListener).Accept
+  0.38 bits  member 2  >= 6     calls in 14 of 14 broken,  9 of 26 others  first   252 ms  github.com/soheilhy/cmux.muxListener.Accept
+  0.38 bits  member 2  >= 6     calls in 14 of 14 broken,  9 of 26 others  first   264 ms  github.com/soheilhy/cmux.(*MuxConn).LocalAddr
+  0.38 bits  member 2  >= 10    calls in 14 of 14 broken,  9 of 26 others  first   264 ms  github.com/soheilhy/cmux.(*MuxConn).RemoteAddr
+  0.38 bits  member 2  >= 6     calls in 14 of 14 broken,  9 of 26 others  first   264 ms  go.etcd.io/etcd/client/pkg/v3/transport.(*keepAliveConn).LocalAddr
+  0.38 bits  member 2  >= 6     calls in 14 of 14 broken,  9 of 26 others  first   264 ms  go.etcd.io/etcd/client/pkg/v3/transport.(*keepAliveConn).RemoteAddr
+  0.34 bits  member 2  >= 41    calls in 11 of 14 broken,  3 of 26 others  first   972 ms  github.com/coreos/go-semver/semver.(*Version).Set
+  0.34 bits  member 2  >= 41    calls in 11 of 14 broken,  3 of 26 others  first   972 ms  github.com/coreos/go-semver/semver.NewVersion
+  0.34 bits  member 2  >= 82    calls in 11 of 14 broken,  3 of 26 others  first   972 ms  github.com/coreos/go-semver/semver.splitOff
+  0.34 bits  member 2  >= 82    calls in 11 of 14 broken,  3 of 26 others  first   972 ms  github.com/coreos/go-semver/semver.validateIdentifier
+  0.34 bits  member 2  >= 1035  calls in 11 of 14 broken,  3 of 26 others  first  1083 ms  github.com/prometheus/client_golang/prometheus.(*labelPairSorter).Len
+  0.34 bits  member 2  >= 906   calls in 11 of 14 broken,  3 of 26 others  first  1091 ms  github.com/prometheus/client_golang/prometheus.MakeLabelPairs
+  0.34 bits  member 2  >= 872   calls in 11 of 14 broken,  3 of 26 others  first  1728 ms  github.com/prometheus/client_golang/prometheus.NewCounterVec.func1
+  0.34 bits  member 2  >= 877   calls in 11 of 14 broken,  3 of 26 others  first  1728 ms  github.com/prometheus/client_golang/prometheus.inlineLabelValues
+  0.34 bits  member 3  >= 12    calls in 11 of 14 broken,  3 of 26 others  first  1773 ms  github.com/coreos/go-semver/semver.(*Version).Set
+  0.34 bits  member 3  >= 12    calls in 11 of 14 broken,  3 of 26 others  first  1773 ms  github.com/coreos/go-semver/semver.NewVersion
+  0.34 bits  member 3  >= 24    calls in 11 of 14 broken,  3 of 26 others  first  1773 ms  github.com/coreos/go-semver/semver.splitOff
+  0.34 bits  member 3  >= 24    calls in 11 of 14 broken,  3 of 26 others  first  1774 ms  github.com/coreos/go-semver/semver.validateIdentifier
+  0.34 bits  member 1  >= 20    calls in 11 of 14 broken,  3 of 26 others  first  1784 ms  github.com/coreos/go-semver/semver.NewVersion

@@ -29,6 +29,8 @@ pub struct Calls {
 
 pub struct Counter {
     map: OwnedFd,
+    next: OwnedFd,
+    log: OwnedFd,
     _links: Vec<OwnedFd>,
     size: usize,
 }
@@ -70,36 +72,70 @@ const fn op(code: u8, to: u8, from: u8, offset: i16, value: i32) -> u64 {
     code as u64 | (to as u64) << 8 | (from as u64) << 12 | (offset as u16 as u64) << 16 | (value as u32 as u64) << 32
 }
 
-/// Adds one to the calls of the function whose number was given with the place, and notes when that was.
+/// How many calls are kept with their time. Those after them are only counted.
+pub const KEPT: usize = 1 << 17;
+
+/// Adds one to the calls of the function whose number was given with the place, notes when that was, and writes both
+/// down as the next line of the log, while there is room in it.
 #[rustfmt::skip]
-fn program(map: i32) -> [u64; 18] {
+fn program(map: i32, next: i32, log: i32) -> [u64; 38] {
     [
         op(0x85, 0, 0, 0, 174),  // r0 = the number that was given with this place
-        op(0x63, 10, 0, -4, 0),  // on the stack
-        op(0xbf, 2, 10, 0, 0),
-        op(0x07, 2, 0, 0, -4),   // r2 = where it is
-        op(0x18, 1, 1, 0, map),  // r1 = the map
-        op(0x00, 0, 0, 0, 0),
-        op(0x85, 0, 0, 0, 1),    // r0 = its entry
-        op(0x15, 0, 0, 8, 0),    // none: done
-        op(0xbf, 6, 0, 0, 0),
-        op(0xb7, 1, 0, 0, 1),
-        op(0xdb, 6, 1, 0, 0),    // count += 1, whoever else counts too
+        op(0xbf, 7, 0, 0, 0),
+        op(0x63, 10, 0, -4, 0),
         op(0x85, 0, 0, 0, 5),    // r0 = now
-        op(0x7b, 6, 0, 16, 0),   // the last
-        op(0x79, 1, 6, 8, 0),
-        op(0x55, 1, 0, 1, 0),    // not the first: done
-        op(0x7b, 6, 0, 8, 0),
+        op(0xbf, 8, 0, 0, 0),
+        op(0xbf, 2, 10, 0, 0),
+        op(0x07, 2, 0, 0, -4),
+        op(0x18, 1, 1, 0, map),
+        op(0x00, 0, 0, 0, 0),
+        op(0x85, 0, 0, 0, 1),    // r0 = the function's entry
+        op(0x15, 0, 0, 25, 0),
+        op(0xb7, 1, 0, 0, 1),
+        op(0xdb, 0, 1, 0, 0),    // count += 1, whoever else counts too
+        op(0x7b, 0, 8, 16, 0),   // the last
+        op(0x79, 1, 0, 8, 0),
+        op(0x55, 1, 0, 1, 0),
+        op(0x7b, 0, 8, 8, 0),    // the first
+        op(0x62, 10, 0, -4, 0),
+        op(0xbf, 2, 10, 0, 0),
+        op(0x07, 2, 0, 0, -4),
+        op(0x18, 1, 1, 0, next),
+        op(0x00, 0, 0, 0, 0),
+        op(0x85, 0, 0, 0, 1),    // r0 = how many lines the log has
+        op(0x15, 0, 0, 12, 0),
+        op(0xb7, 1, 0, 0, 1),
+        op(0xdb, 0, 1, 0, 1),    // r1 = that, and one more from now on
+        op(0x35, 1, 0, 9, KEPT as i32),
+        op(0x63, 10, 1, -4, 0),
+        op(0xbf, 2, 10, 0, 0),
+        op(0x07, 2, 0, 0, -4),
+        op(0x18, 1, 1, 0, log),
+        op(0x00, 0, 0, 0, 0),
+        op(0x85, 0, 0, 0, 1),    // r0 = the line
+        op(0x15, 0, 0, 2, 0),
+        op(0x7b, 0, 8, 0, 0),
+        op(0x7b, 0, 7, 8, 0),
         op(0xb7, 0, 0, 0, 0),
         op(0x95, 0, 0, 0, 0),
     ]
 }
 
+/// One value of an array in the kernel.
+fn look_up<T>(map: &OwnedFd, number: u32, value: &mut T) -> Result<()> {
+    let (key, value) = (halves(&raw const number), halves(&raw mut *value));
+    bpf(MAP_LOOKUP, &[map.as_raw_fd() as u32, 0, key[0], key[1], value[0], value[1]])
+        .context("reading the counters")?;
+    Ok(())
+}
+
 impl Counter {
     pub fn attach(path: &Path, functions: &[Function]) -> Result<Self> {
-        let map = [ARRAY, 4, 24, functions.len() as u32];
-        let map = owned(bpf(MAP_CREATE, &map).context("making the counters")?);
-        let program = program(map.as_raw_fd());
+        let array = |size: u32, count: usize| {
+            bpf(MAP_CREATE, &[ARRAY, 4, size, count as u32]).map(owned).context("making the counters")
+        };
+        let (map, next, calls) = (array(24, functions.len())?, array(8, 1)?, array(16, KEPT)?);
+        let program = program(map.as_raw_fd(), next.as_raw_fd(), calls.as_raw_fd());
         let mut log = vec![0u8; 64 << 10];
         let licence = c"Dual MIT/GPL";
         let [code, licence] = [halves(program.as_ptr()), halves(licence.as_ptr())];
@@ -138,18 +174,29 @@ impl Counter {
             offsets.len() as u32, 0, 0,
         ];
         let link = owned(bpf(LINK_CREATE, &link).context("attaching to the program's functions")?);
-        Ok(Self { map, _links: vec![link, loaded], size: functions.len() })
+        Ok(Self { map, next, log: calls, _links: vec![link, loaded], size: functions.len() })
     }
 
     /// The calls of every function so far, in the order they were given.
     pub fn read(&self) -> Result<Vec<Calls>> {
         let mut all = vec![Calls::default(); self.size];
         for (number, calls) in all.iter_mut().enumerate() {
-            let number = number as u32;
-            let (key, value) = (halves(&raw const number), halves(&raw mut *calls));
-            let look = [self.map.as_raw_fd() as u32, 0, key[0], key[1], value[0], value[1]];
-            bpf(MAP_LOOKUP, &look).context("reading the counters")?;
+            look_up(&self.map, number as u32, calls)?;
         }
         Ok(all)
+    }
+
+    /// Every call that was kept, as its time and the number of its function, and how many were not kept.
+    pub fn log(&self) -> Result<(Vec<[u64; 2]>, u64)> {
+        let mut lines = 0u64;
+        look_up(&self.next, 0, &mut lines)?;
+        let mut all = vec![[0; 2]; KEPT.min(lines as usize)];
+        for (number, call) in all.iter_mut().enumerate() {
+            look_up(&self.log, number as u32, call)?;
+        }
+        // One that is being written just now has no time yet.
+        all.retain(|call| call[0] != 0);
+        all.sort_unstable();
+        Ok((all, lines.saturating_sub(KEPT as u64)))
     }
 }

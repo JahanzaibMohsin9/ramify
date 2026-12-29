@@ -7,6 +7,9 @@
 //!   ramify-trace start PROGRAM [SKIP]            counts from now on, and comes back once it does; again is no harm.
 //!                                                SKIP is a file with the functions to leave alone, one a line
 //!   ramify-trace read PROGRAM                    what that has counted: "now NS", then "calls first-ns last-ns function"
+//!   ramify-trace log PROGRAM                     every call in the order they came: "now NS", "lost COUNT", then
+//!                                                "f NUMBER function" for each that was called, and "NS NUMBER" for
+//!                                                each call
 //!
 //! It takes root, x86-64, and a kernel of 6.6 or newer.
 
@@ -55,7 +58,7 @@ fn socket(program: &str) -> std::path::PathBuf {
 /// Counts until it is ended, and tells whoever connects.
 #[cfg(target_os = "linux")]
 fn serve(program: &str, skip: Option<&str>) -> Result<()> {
-    use std::io::Write;
+    use std::io::{BufRead, BufReader, Write};
     let path = std::path::Path::new(program);
     let mut functions = symbols::functions(&std::fs::read(path)?)?;
     let skip = skip.map(std::fs::read_to_string).transpose()?.unwrap_or_default();
@@ -66,19 +69,37 @@ fn serve(program: &str, skip: Option<&str>) -> Result<()> {
     let _ = std::fs::remove_file(&socket);
     // Whoever sees the socket can take it that everything is counted.
     for asked in std::os::unix::net::UnixListener::bind(&socket)?.incoming() {
+        let mut asked = asked?;
+        let mut what = String::new();
+        let _ = BufReader::new(&asked).read_line(&mut what);
         let mut text = format!("now {}\n", count::now());
+        if what == "log\n" {
+            let (log, lost) = counter.log()?;
+            text += &format!("lost {lost}\n");
+            let called: std::collections::BTreeSet<u64> = log.iter().map(|call| call[1]).collect();
+            for number in called {
+                text += &format!("f {number} {}\n", functions[number as usize].name);
+            }
+            for [at, number] in log {
+                text += &format!("{at} {number}\n");
+            }
+            let _ = asked.write_all(text.as_bytes());
+            continue;
+        }
         for (function, calls) in functions.iter().zip(counter.read()?).filter(|(_, calls)| calls.count > 0) {
             text += &format!("{} {} {} {}\n", calls.count, calls.first_ns, calls.last_ns, function.name);
         }
-        let _ = asked?.write_all(text.as_bytes());
+        let _ = asked.write_all(text.as_bytes());
     }
     Ok(())
 }
 
 #[cfg(target_os = "linux")]
-fn read(program: &str) -> Result<String> {
+fn read(program: &str, what: &str) -> Result<String> {
     let mut text = String::new();
-    std::io::Read::read_to_string(&mut std::os::unix::net::UnixStream::connect(socket(program))?, &mut text)?;
+    let mut stream = std::os::unix::net::UnixStream::connect(socket(program))?;
+    std::io::Write::write_all(&mut stream, format!("{what}\n").as_bytes())?;
+    std::io::Read::read_to_string(&mut stream, &mut text)?;
     Ok(text)
 }
 
@@ -87,7 +108,7 @@ fn start(program: &str, skip: Option<&str>) -> Result<()> {
     use std::os::unix::process::CommandExt;
     use std::process::{Command, Stdio};
     use std::time::{Duration, Instant};
-    if read(program).is_ok() {
+    if read(program, "counts").is_ok() {
         return Ok(());
     }
     let log = std::fs::File::create("/run/ramify-trace.log")?;
@@ -95,7 +116,7 @@ fn start(program: &str, skip: Option<&str>) -> Result<()> {
     serving.args(["serve", program]).args(skip).stdin(Stdio::null()).stdout(Stdio::null()).stderr(log).process_group(0);
     let mut serving = serving.spawn()?;
     let started = Instant::now();
-    while read(program).is_err() {
+    while read(program, "counts").is_err() {
         if serving.try_wait()?.is_some() || started.elapsed() > Duration::from_secs(20) {
             anyhow::bail!("it does not count: {}", std::fs::read_to_string("/run/ramify-trace.log")?.trim());
         }
@@ -129,7 +150,12 @@ fn main() -> Result<()> {
         ["serve", program, skip] => serve(program, Some(skip)),
         #[cfg(target_os = "linux")]
         ["read", program] => {
-            print!("{}", read(program)?);
+            print!("{}", read(program, "counts")?);
+            Ok(())
+        }
+        #[cfg(target_os = "linux")]
+        ["log", program] => {
+            print!("{}", read(program, "log")?);
             Ok(())
         }
         _ => anyhow::bail!("see the head of its source for how to use it"),

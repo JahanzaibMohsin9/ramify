@@ -175,9 +175,12 @@ enum Do {
         /// By how much the fault comes earlier or later at most, in milliseconds
         #[arg(long, default_value_t = 300)]
         spread: u64,
-        /// How many calls a second may be counted in one member. The busiest functions are left alone until it is so
-        #[arg(long, default_value_t = 2000)]
-        budget: u64,
+        /// How long a future runs before the fault may come, in milliseconds
+        #[arg(long, default_value_t = 500)]
+        lead: u64,
+        /// Functions that are called more often than this in a second are left alone: counting them slows the system
+        #[arg(long, default_value_t = 100)]
+        busy: u64,
         /// The program's file in the machines [default: what the scenario's tested programs start]
         #[arg(long)]
         program: Option<String>,
@@ -314,8 +317,8 @@ async fn main() -> Result<()> {
             let options = blame::Options { futures, width, from, branch, seed };
             blame::blame(&client, Scenario::read(&scenario)?, &run, options).await?;
         }
-        Do::Where { scenario, run, tries, width, spread, budget, program, most } => {
-            let options = locate::Options { tries, width, spread, budget, program, most };
+        Do::Where { scenario, run, tries, width, spread, lead, busy, program, most } => {
+            let options = locate::Options { tries, width, spread, lead, busy, program, most };
             locate::locate(&client, Scenario::read(&scenario)?, &run, options).await?;
         }
         Do::Report { .. } => {}
