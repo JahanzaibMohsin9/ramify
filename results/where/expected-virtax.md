@@ -2,7 +2,8 @@
 
 Written on 29 December 2026, before it was tried on either of them, and committed before the first run. The method was
 made on etcd 3.5.5, with the answer known. It was not made on these, and is not changed for them: the first
-run is with the commit that adds this sentence. The programs are `virtax-control` as released, and
+run is with the commit that adds this sentence. (Two starts ended before anything was compared: the recorder could not be
+attached, and the storage was full. What was changed for that is in the commits after it, and the comparison is not.) The programs are `virtax-control` as released, and
 nothing is built for the test.
 
 ## The rule

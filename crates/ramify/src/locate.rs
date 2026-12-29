@@ -102,7 +102,8 @@ async fn start(member: &Member, tool: &Tool) -> Result<Vec<String>> {
     member.put(SKIPPED, tool.skipped.iter().map(|name| format!("{name}\n")).collect::<String>().as_bytes()).await?;
     let mut argv = command("start", &tool.program);
     argv.push(SKIPPED.to_owned());
-    let answer = member.exec(&argv, Duration::from_secs(30)).await?;
+    // The first time it has to find out what the kernel cannot watch.
+    let answer = member.exec(&argv, Duration::from_secs(90)).await?;
     if answer.code != 0 {
         bail!("counting on member {}: {}", member.index, String::from_utf8_lossy(&answer.stderr).trim());
     }

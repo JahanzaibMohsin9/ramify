@@ -134,7 +134,7 @@ fn start(program: &str, skip: Option<&str>) -> Result<()> {
     let mut serving = serving.spawn()?;
     let started = Instant::now();
     while read(program, "counts").is_err() {
-        if serving.try_wait()?.is_some() || started.elapsed() > Duration::from_secs(20) {
+        if serving.try_wait()?.is_some() || started.elapsed() > Duration::from_secs(80) {
             anyhow::bail!("it does not count: {}", std::fs::read_to_string("/run/ramify-trace.log")?.trim());
         }
         std::thread::sleep(Duration::from_millis(5));
