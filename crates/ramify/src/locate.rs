@@ -651,6 +651,7 @@ mod tests {
             words: String::new(),
             members: BTreeMap::from([(1, functions)]),
             struck: BTreeMap::new(),
+            callers: BTreeMap::new(),
         }
     }
 
