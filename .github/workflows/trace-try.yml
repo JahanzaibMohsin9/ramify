@@ -8,29 +8,12 @@ concurrency:
   group: trace-try
   cancel-in-progress: true
 jobs:
-  cost:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
-        with: { go-version-file: targets/etcd/check/go.mod, cache: false }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools && rustup show
-      - run: cargo build --locked --release --target x86_64-unknown-linux-musl -p ramify-trace && targets/etcd/build
-      - name: What it costs
-        run: |
-          trace=$PWD/target/x86_64-unknown-linux-musl/release/ramify-trace; bin=$PWD/targets/etcd/bin; cd /tmp
-          taskset -c 0 $bin/etcd-v3.5.5 --log-level error --data-dir /tmp/data >etcd.log 2>&1 & etcd=$!; sleep 3
-          taskset -c 1 $bin/etcdcheck load 127.0.0.1:2379 20 w /tmp/ack >load.log 2>&1 & sleep 3
-          used() { awk '{print $14 + $15}' /proc/$etcd/stat; }
-          puts() { curl -s 127.0.0.1:2379/metrics | awk '/^etcd_mvcc_put_total/{print int($2)}'; }
-          turn() { local u p; u=$(used); p=$(puts); sleep 6; echo "$1: $(((($(used) - u) * 10) / 6)) ms of processor a second, $((($(puts) - p) / 6)) puts a second"; }
-          turn plain; turn plain
-          sudo $trace start $bin/etcd-v3.5.5; turn counted; turn counted
-          sudo pkill -f 'ramify-trace serve'; sleep 1; turn plain
   where:
+    strategy:
+      fail-fast: false
+      matrix: { machine: [1, 2, 3] }
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: ./.github/actions/cluster
@@ -40,9 +23,11 @@ jobs:
           ramify explore targets/etcd/defrag-3.5.5.toml --faults kill --width 1 --branches 20
           ramify walkback targets/etcd/defrag-3.5.5.toml "$(ls -d runs/etcd-defrag-3.5.5-*)" --tries 6 --width 1
       - name: Which code
-        run: time ramify where targets/etcd/defrag-3.5.5.toml "$(ls -d runs/etcd-defrag-3.5.5-*)" --tries 40 --width 1 --most 60
+        run: |
+          run=$(ls -d runs/etcd-defrag-3.5.5-*)
+          time ramify where targets/etcd/defrag-3.5.5.toml "$run" --tries 40 --width 1 | tee "$run/where.log"
       - if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
-        with: { name: where, path: runs/, retention-days: 14 }
+        with: { name: "where-${{ matrix.machine }}", path: runs/, retention-days: 14 }
       - if: failure()
         run: vx machine list; free -h; df -h; sudo journalctl -p warning --no-pager -n 60

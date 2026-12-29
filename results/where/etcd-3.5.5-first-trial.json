@@ -1,0 +1,2008 @@
+[
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*txBuffer).reset",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 3,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 229
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Bucket).rebalance",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 5,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 238
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*node).rebalance",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 7,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 241
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Bucket).inlineable",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 3,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 242
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Bucket).spill",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 4,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 242
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*node).spill",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 9,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 243
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*nodes).Len",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 8,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 243
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*freelist).free",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 8,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 244
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*node).split",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 8,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 244
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*node).splitTwo",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 9,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 244
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*DB).allocate",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 9,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 245
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Tx).allocate",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 9,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 245
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*freelist).hashmapAllocate",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 9,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 247
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*freelist).hashmapAllocate-fm",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 9,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 247
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*node).root",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 4,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 258
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTx).Unlock",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 320
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*bucketBuffer).Len",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 338
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*bucketBuffer).Less",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 338
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*bucketBuffer).merge",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 338
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*txWriteBuffer).reset",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 338
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*txWriteBuffer).writeback",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 338
+  },
+  {
+    "member": 2,
+    "function": "github.com/prometheus/client_golang/prometheus.(*HistogramVec).WithLabelValues",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 339
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*applierV3backend).Apply.func1",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 339
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.warnOfExpensiveRequest",
+    "bits": 0.8485481782946158,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 354
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Bucket).node",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 7,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 134
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*node).read",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 8,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 134
+  },
+  {
+    "member": 2,
+    "function": "go.uber.org/zap.(*Logger).check",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 14,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 261
+  },
+  {
+    "member": 2,
+    "function": "go.uber.org/zap.AtomicLevel.Enabled",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 14,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 261
+  },
+  {
+    "member": 2,
+    "function": "go.uber.org/zap/zapcore.(*ioCore).Enabled",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 14,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 261
+  },
+  {
+    "member": 2,
+    "function": "go.uber.org/zap/zapcore.(*sampler).Enabled",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 14,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 261
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/auth.(*authStore).IsAuthEnabled",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 3,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 264
+  },
+  {
+    "member": 2,
+    "function": "go.uber.org/zap.(*Logger).Debug",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 7,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 264
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/api/v3/etcdserverpb.(*InternalRaftRequest).Unmarshal",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 265
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/api/v3/etcdserverpb.(*RequestHeader).Unmarshal",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 265
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*EtcdServer).applyEntryNormal",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 265
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver/cindex.(*consistentIndex).ConsistentIndex",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 3,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 265
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver/cindex.(*consistentIndex).SetConsistentApplyingIndex",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 265
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/pkg/v3/traceutil.Get",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/pkg/v3/wait.(*list).IsRegistered",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/auth.(*authStore).IsPutPermitted",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/auth.(*authStore).isOpPermitted",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*applierV3backend).Apply",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*applierV3backend).Put",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*authApplierV3).Apply",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*authApplierV3).Put",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*authApplierV3).checkLeasePuts",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*quotaApplierV3).Apply",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*quotaApplierV3).Put",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.needAdminPermission",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/lease.(*lessor).Lookup",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*store).Write",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*watchableStore).Write",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).BatchTx",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTx).LockInsideApply",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).LockInsideApply",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 266
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/pkg/v3/wait.(*list).Trigger",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 354
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*EtcdServer).applyEntryNormal.func1",
+    "bits": 0.7244031232035257,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      28,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 354
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTx).unsafePut",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 3,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 129
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/buckets.(*bucket).Name",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 3,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 129
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*txWriteBuffer).putInternal",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 3,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 142
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/buckets.(*bucket).ID",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 6,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 142
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.verifyLockEnabled",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 303
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).Unlock",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 320
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver.(*EtcdServer).getTxPostLockInsideApplyHook.func1",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 328
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver/cindex.(*consistentIndex).ConsistentApplyingIndex",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 328
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver/cindex.(*consistentIndex).SetConsistentIndex",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 328
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/etcdserver/cindex.(*consistentIndex).UnsafeConsistentIndex",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 328
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.ValidateCalledInsideApply",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 328
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*metricsTxnWrite).Put",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 329
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*storeTxnWrite).Put",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 329
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*storeTxnWrite).put",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 329
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*treeIndex).Get",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 329
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*watchableStoreTxnWrite).Put",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 329
+  },
+  {
+    "member": 2,
+    "function": "github.com/google/btree.(*node).get",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 4,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 330
+  },
+  {
+    "member": 2,
+    "function": "github.com/google/btree.items.find",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 4,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 330
+  },
+  {
+    "member": 2,
+    "function": "github.com/google/btree.items.find.func1",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 24,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 330
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*keyIndex).Less",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 28,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 330
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*treeIndex).keyIndex",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 330
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/api/v3/mvccpb.(*KeyValue).Marshal",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 331
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/api/v3/mvccpb.(*KeyValue).MarshalToSizedBuffer",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 331
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/api/v3/mvccpb.(*KeyValue).Size",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 331
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/lease.(*lessor).GetLease",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 331
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*generation).walk",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 331
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*keyIndex).findGeneration",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 331
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*keyIndex).get",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 331
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*keyIndex).get.func1",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 331
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.revToBytes",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 331
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).UnsafeSeqPut",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 331
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*node).childAt",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 2,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 334
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*treeIndex).Put",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 335
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*keyIndex).put",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 336
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/pkg/v3/traceutil.(*Trace).AddField",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 337
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/pkg/v3/traceutil.(*Trace).updateFieldIfExist",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 337
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*metricsTxnWrite).Changes",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 337
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*metricsTxnWrite).Rev",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 337
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*storeTxnWrite).Changes",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 337
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*storeTxnWrite).Rev",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 337
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*watchableStore).notify",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 337
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*watchableStoreTxnWrite).End",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 337
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.newWatcherBatch",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 337
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*metricsTxnWrite).End",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 338
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*watchableStore).addVictim",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 338
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc.(*storeTxnWrite).End",
+    "bits": 0.6904164530557168,
+    "chance": 0.0,
+    "calls": 1,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      1,
+      11
+    ],
+    "first_ms": 339
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Bucket).openBucket",
+    "bits": 0.6472489650240176,
+    "chance": 0.0,
+    "calls": 20,
+    "at_least": true,
+    "broken": [
+      27,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 132
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*node).write",
+    "bits": 0.6472489650240176,
+    "chance": 0.0,
+    "calls": 16,
+    "at_least": true,
+    "broken": [
+      27,
+      29
+    ],
+    "kept": [
+      0,
+      11
+    ],
+    "first_ms": 248
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Cursor).Next",
+    "bits": 0.3527546223476729,
+    "chance": 0.015,
+    "calls": 1380,
+    "at_least": false,
+    "broken": [
+      5,
+      29
+    ],
+    "kept": [
+      10,
+      11
+    ],
+    "first_ms": 362
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Bucket).Put",
+    "bits": 0.3364819965602375,
+    "chance": 0.0375,
+    "calls": 704,
+    "at_least": false,
+    "broken": [
+      0,
+      29
+    ],
+    "kept": [
+      6,
+      11
+    ],
+    "first_ms": 133
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Cursor).node",
+    "bits": 0.3364819965602375,
+    "chance": 0.0375,
+    "calls": 712,
+    "at_least": false,
+    "broken": [
+      0,
+      29
+    ],
+    "kept": [
+      6,
+      11
+    ],
+    "first_ms": 134
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*node).put",
+    "bits": 0.3364819965602375,
+    "chance": 0.0375,
+    "calls": 715,
+    "at_least": false,
+    "broken": [
+      0,
+      29
+    ],
+    "kept": [
+      6,
+      11
+    ],
+    "first_ms": 136
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*node).put.func1",
+    "bits": 0.3364819965602375,
+    "chance": 0.0375,
+    "calls": 5308,
+    "at_least": false,
+    "broken": [
+      0,
+      29
+    ],
+    "kept": [
+      6,
+      11
+    ],
+    "first_ms": 137
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Cursor).nsearch.func1",
+    "bits": 0.3364819965602375,
+    "chance": 0.0375,
+    "calls": 5314,
+    "at_least": false,
+    "broken": [
+      0,
+      29
+    ],
+    "kept": [
+      6,
+      11
+    ],
+    "first_ms": 218
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*pages).Less",
+    "bits": 0.3364819965602375,
+    "chance": 0.0375,
+    "calls": 7,
+    "at_least": true,
+    "broken": [
+      29,
+      29
+    ],
+    "kept": [
+      5,
+      11
+    ],
+    "first_ms": 289
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/etcd/server/v3/mvcc/backend.defragdb.func2",
+    "bits": 0.3364819965602375,
+    "chance": 0.0375,
+    "calls": 702,
+    "at_least": false,
+    "broken": [
+      0,
+      29
+    ],
+    "kept": [
+      6,
+      11
+    ],
+    "first_ms": 361
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Cursor).seek",
+    "bits": 0.3168452014247185,
+    "chance": 0.05,
+    "calls": 1389,
+    "at_least": false,
+    "broken": [
+      6,
+      29
+    ],
+    "kept": [
+      10,
+      11
+    ],
+    "first_ms": 129
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Cursor).keyValue",
+    "bits": 0.3168452014247185,
+    "chance": 0.05,
+    "calls": 2770,
+    "at_least": false,
+    "broken": [
+      6,
+      29
+    ],
+    "kept": [
+      10,
+      11
+    ],
+    "first_ms": 132
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Cursor).nsearch",
+    "bits": 0.3168452014247185,
+    "chance": 0.05,
+    "calls": 1389,
+    "at_least": false,
+    "broken": [
+      6,
+      29
+    ],
+    "kept": [
+      10,
+      11
+    ],
+    "first_ms": 132
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Cursor).first",
+    "bits": 0.3168452014247185,
+    "chance": 0.05,
+    "calls": 1382,
+    "at_least": false,
+    "broken": [
+      6,
+      29
+    ],
+    "kept": [
+      10,
+      11
+    ],
+    "first_ms": 362
+  },
+  {
+    "member": 2,
+    "function": "go.etcd.io/bbolt.(*Cursor).next",
+    "bits": 0.3168452014247185,
+    "chance": 0.05,
+    "calls": 1380,
+    "at_least": false,
+    "broken": [
+      6,
+      29
+    ],
+    "kept": [
+      10,
+      11
+    ],
+    "first_ms": 362
+  }
+]

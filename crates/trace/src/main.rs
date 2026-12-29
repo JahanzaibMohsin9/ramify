@@ -4,8 +4,9 @@
 //!   ramify-trace watch PROGRAM SECONDS [MOST]    counts for a while, and says "calls first-at-ms function" of each that
 //!                                                was called; MOST leaves out what is called more often than that a
 //!                                                second in a first look
-//!   ramify-trace start PROGRAM                   counts from now on, and comes back once it does; again is no harm
-//!   ramify-trace read PROGRAM                    what that has counted: "now NS", then "calls first-ns function"
+//!   ramify-trace start PROGRAM [SKIP]            counts from now on, and comes back once it does; again is no harm.
+//!                                                SKIP is a file with the functions to leave alone, one a line
+//!   ramify-trace read PROGRAM                    what that has counted: "now NS", then "calls first-ns last-ns function"
 //!
 //! It takes root, x86-64, and a kernel of 6.6 or newer.
 
@@ -53,11 +54,13 @@ fn socket(program: &str) -> std::path::PathBuf {
 
 /// Counts until it is ended, and tells whoever connects.
 #[cfg(target_os = "linux")]
-fn serve(program: &str) -> Result<()> {
+fn serve(program: &str, skip: Option<&str>) -> Result<()> {
     use std::io::Write;
     let path = std::path::Path::new(program);
     let mut functions = symbols::functions(&std::fs::read(path)?)?;
-    functions.retain(|one| symbols::is_of_the_program(&one.name));
+    let skip = skip.map(std::fs::read_to_string).transpose()?.unwrap_or_default();
+    let skip: std::collections::HashSet<&str> = skip.lines().collect();
+    functions.retain(|one| symbols::is_of_the_program(&one.name) && !skip.contains(one.name.as_str()));
     let counter = count::Counter::attach(path, &functions)?;
     let socket = socket(program);
     let _ = std::fs::remove_file(&socket);
@@ -65,7 +68,7 @@ fn serve(program: &str) -> Result<()> {
     for asked in std::os::unix::net::UnixListener::bind(&socket)?.incoming() {
         let mut text = format!("now {}\n", count::now());
         for (function, calls) in functions.iter().zip(counter.read()?).filter(|(_, calls)| calls.count > 0) {
-            text += &format!("{} {} {}\n", calls.count, calls.first_ns, function.name);
+            text += &format!("{} {} {} {}\n", calls.count, calls.first_ns, calls.last_ns, function.name);
         }
         let _ = asked?.write_all(text.as_bytes());
     }
@@ -80,7 +83,7 @@ fn read(program: &str) -> Result<String> {
 }
 
 #[cfg(target_os = "linux")]
-fn start(program: &str) -> Result<()> {
+fn start(program: &str, skip: Option<&str>) -> Result<()> {
     use std::os::unix::process::CommandExt;
     use std::process::{Command, Stdio};
     use std::time::{Duration, Instant};
@@ -89,7 +92,7 @@ fn start(program: &str) -> Result<()> {
     }
     let log = std::fs::File::create("/run/ramify-trace.log")?;
     let mut serving = Command::new(std::env::current_exe()?);
-    serving.args(["serve", program]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(log).process_group(0);
+    serving.args(["serve", program]).args(skip).stdin(Stdio::null()).stdout(Stdio::null()).stderr(log).process_group(0);
     let mut serving = serving.spawn()?;
     let started = Instant::now();
     while read(program).is_err() {
@@ -117,9 +120,13 @@ fn main() -> Result<()> {
         #[cfg(target_os = "linux")]
         ["watch", program, seconds, most] => watch(program, seconds, Some(most)),
         #[cfg(target_os = "linux")]
-        ["start", program] => start(program),
+        ["start", program] => start(program, None),
         #[cfg(target_os = "linux")]
-        ["serve", program] => serve(program),
+        ["start", program, skip] => start(program, Some(skip)),
+        #[cfg(target_os = "linux")]
+        ["serve", program] => serve(program, None),
+        #[cfg(target_os = "linux")]
+        ["serve", program, skip] => serve(program, Some(skip)),
         #[cfg(target_os = "linux")]
         ["read", program] => {
             print!("{}", read(program)?);

@@ -185,6 +185,35 @@ impl Step {
         Ok(())
     }
 
+    /// Runs it as [`Self::run`] does, and looks at the cluster at the instant of the fault: once it has struck, or just
+    /// before when the power goes, which leaves nothing to look at. Answers what was seen; nothing without a fault.
+    pub async fn run_seen<T>(
+        &self,
+        scenario: &Scenario,
+        cluster: &Cluster,
+        look: impl Future<Output = Result<T>>,
+    ) -> Result<Option<T>> {
+        let until = tokio::time::Instant::now() + Duration::from_millis(self.lasts);
+        let mut seen = None;
+        if let Some(fault) = &self.fault {
+            pass(self.at).await;
+            let struck = if matches!(fault, Fault::PowerCut { .. }) {
+                seen = Some(look.await?);
+                fault.strike(scenario, cluster).await?;
+                tokio::time::Instant::now()
+            } else {
+                fault.strike(scenario, cluster).await?;
+                let struck = tokio::time::Instant::now();
+                seen = Some(look.await?);
+                struck
+            };
+            tokio::time::sleep_until(struck + Duration::from_millis(fault.lasts())).await;
+            fault.undo(scenario, cluster).await?;
+        }
+        tokio::time::sleep_until(until).await;
+        Ok(seen)
+    }
+
     /// Runs it as [`Self::run`] does, and takes a group point before the fault, while it holds, once it is undone, and
     /// at the end. What that takes is not counted as the cluster's time.
     pub async fn run_captured(

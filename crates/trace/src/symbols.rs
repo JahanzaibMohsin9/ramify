@@ -94,7 +94,7 @@ pub fn functions(file: &[u8]) -> Result<Vec<Function>> {
 
 fn of_symbols(file: &[u8], symbols: &[u8], names: u64) -> Result<Vec<(u64, String)>> {
     let mut found = Vec::new();
-    for symbol in symbols.chunks_exact(24) {
+    for symbol in symbols.as_chunks::<24>().0 {
         let (address, size) = (u64_at(symbol, 8)?, u64_at(symbol, 16)?);
         // A function that is defined here.
         if symbol[4] & 0xf == 2 && u16_at(symbol, 6)? != 0 && size > 0 {

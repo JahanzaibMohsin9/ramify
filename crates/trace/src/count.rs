@@ -18,12 +18,13 @@ const ARRAY: u32 = 2;
 const KPROBE: u32 = 2;
 const UPROBE_MULTI: u32 = 48;
 
-/// How often a function was called, and when first, in the nanoseconds of the machine's monotonic clock.
+/// How often a function was called, and when first and last, in the nanoseconds of the machine's monotonic clock.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[repr(C)]
 pub struct Calls {
     pub count: u64,
     pub first_ns: u64,
+    pub last_ns: u64,
 }
 
 pub struct Counter {
@@ -69,23 +70,25 @@ const fn op(code: u8, to: u8, from: u8, offset: i16, value: i32) -> u64 {
     code as u64 | (to as u64) << 8 | (from as u64) << 12 | (offset as u16 as u64) << 16 | (value as u32 as u64) << 32
 }
 
-/// Adds one to the calls of the function whose number was given with the place, and notes when it is the first.
-fn program(map: i32) -> [u64; 17] {
+/// Adds one to the calls of the function whose number was given with the place, and notes when that was.
+#[rustfmt::skip]
+fn program(map: i32) -> [u64; 18] {
     [
-        op(0x85, 0, 0, 0, 174), // r0 = the number that was given with this place
-        op(0x63, 10, 0, -4, 0), // on the stack
+        op(0x85, 0, 0, 0, 174),  // r0 = the number that was given with this place
+        op(0x63, 10, 0, -4, 0),  // on the stack
         op(0xbf, 2, 10, 0, 0),
-        op(0x07, 2, 0, 0, -4),  // r2 = where it is
-        op(0x18, 1, 1, 0, map), // r1 = the map
+        op(0x07, 2, 0, 0, -4),   // r2 = where it is
+        op(0x18, 1, 1, 0, map),  // r1 = the map
         op(0x00, 0, 0, 0, 0),
-        op(0x85, 0, 0, 0, 1), // r0 = its entry
-        op(0x15, 0, 0, 7, 0), // none: done
+        op(0x85, 0, 0, 0, 1),    // r0 = its entry
+        op(0x15, 0, 0, 8, 0),    // none: done
         op(0xbf, 6, 0, 0, 0),
         op(0xb7, 1, 0, 0, 1),
-        op(0xdb, 6, 1, 0, 0), // count += 1, whoever else counts too
+        op(0xdb, 6, 1, 0, 0),    // count += 1, whoever else counts too
+        op(0x85, 0, 0, 0, 5),    // r0 = now
+        op(0x7b, 6, 0, 16, 0),   // the last
         op(0x79, 1, 6, 8, 0),
-        op(0x55, 1, 0, 2, 0), // not the first: done
-        op(0x85, 0, 0, 0, 5), // r0 = now
+        op(0x55, 1, 0, 1, 0),    // not the first: done
         op(0x7b, 6, 0, 8, 0),
         op(0xb7, 0, 0, 0, 0),
         op(0x95, 0, 0, 0, 0),
@@ -94,7 +97,7 @@ fn program(map: i32) -> [u64; 17] {
 
 impl Counter {
     pub fn attach(path: &Path, functions: &[Function]) -> Result<Self> {
-        let map = [ARRAY, 4, 16, functions.len() as u32];
+        let map = [ARRAY, 4, 24, functions.len() as u32];
         let map = owned(bpf(MAP_CREATE, &map).context("making the counters")?);
         let program = program(map.as_raw_fd());
         let mut log = vec![0u8; 64 << 10];
