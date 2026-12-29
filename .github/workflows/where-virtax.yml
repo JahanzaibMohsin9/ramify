@@ -1,0 +1,46 @@
+name: where-virtax
+# From a failure to the code: `ramify where` on the two bugs that Ramify found in Virtax's own control nodes, with the
+# control program as released. What it should name was written down first, in results/where/expected-virtax.md.
+on:
+  workflow_dispatch:
+  push:
+    branches: [fair]
+permissions:
+  contents: read
+jobs:
+  where:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [0.1.17, 0.1.20]
+        machine: [1, 2, 3, 4]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 170
+    env:
+      VERSION: ${{ matrix.version }}
+      SEED: ${{ matrix.machine }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/cluster
+      - name: The control program with the bug, as released
+        run: |
+          targets/virtax/build
+          base=https://github.com/boxd-sh/virtax/releases/download/v$VERSION
+          mkdir ~/older && cd ~/older
+          for file in SHA256SUMS virtax-server-linux-x86_64.tar.gz; do curl -fsSL --retry 5 -O "$base/$file"; done
+          grep -E ' \*?virtax-server-linux-x86_64.tar.gz$' SHA256SUMS | sha256sum -c
+          tar -xzf virtax-server-linux-x86_64.tar.gz
+          install -m 755 "$(find . -type f -name virtax-control | head -1)" "$GITHUB_WORKSPACE/targets/virtax/bin/virtax-control"
+          "$GITHUB_WORKSPACE/targets/virtax/bin/virtax-control" --version
+      - name: Find it, and when it was certain
+        run: |
+          ramify explore targets/virtax/control.toml --faults power --width 3 --branches 90 --seed "$SEED$SEED"
+          ramify walkback targets/virtax/control.toml "$(ls -d runs/virtax-control-*)" --tries 6 --width 3
+      - name: Which code
+        run: |
+          run=$(ls -d runs/virtax-control-*)
+          tries=48; [ "$VERSION" = 0.1.17 ] || tries=120
+          time ramify where targets/virtax/control.toml "$run" --program /opt/virtax-control --tries "$tries" --width 3 | tee "$run/where.log"
+      - if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with: { name: "where-${{ matrix.version }}-${{ matrix.machine }}", path: runs/, retention-days: 14 }
