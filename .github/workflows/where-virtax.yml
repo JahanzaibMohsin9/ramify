@@ -22,6 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: ./.github/actions/cluster
+        # Three machines of 512 MiB take twice the room of etcd's in every point.
+        with: { pool: 64GiB }
       - name: The control program with the bug, as released
         run: |
           targets/virtax/build
@@ -34,10 +36,11 @@ jobs:
           sha256sum "$GITHUB_WORKSPACE/targets/virtax/bin/virtax-control"
       - name: Find it, and when it was certain
         run: |
-          ramify explore targets/virtax/control.toml --faults power --width 3 --branches 90 --seed "$SEED$SEED"
+          ramify explore targets/virtax/control.toml --faults power --width 2 --branches 90 --seed "$SEED$SEED"
           ramify walkback targets/virtax/control.toml "$(ls -d runs/virtax-control-*)" --tries 6 --width 3
       - name: Which code
         run: |
+          set -o pipefail
           run=$(ls -d runs/virtax-control-*)
           tries=48; [ "$VERSION" = 0.1.17 ] || tries=120
           time ramify where targets/virtax/control.toml "$run" --program /opt/virtax-control --tries "$tries" --width 3 | tee "$run/where.log"

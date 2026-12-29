@@ -1,8 +1,9 @@
 //! Counting calls in the kernel: a small BPF program is attached to the first instruction of every function, through the
 //! program's file. So it counts in every process that runs that file, also in one that is started later.
 
-use std::ffi::CString;
+use std::ffi::{CStr, CString};
 use std::io::Error;
+use std::ops::Range;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::path::Path;
 
@@ -16,6 +17,10 @@ const PROG_LOAD: libc::c_long = 5;
 const LINK_CREATE: libc::c_long = 28;
 const ARRAY: u32 = 2;
 const STACKS: u32 = 7;
+/// What the kernel says of an instruction that it cannot stand in for. It has no name outside the kernel.
+const NOT_SUPPORTED: i32 = 524;
+/// With more of them than this, something else is wrong.
+const MOST_LEFT: usize = 200;
 /// How many callers are looked at.
 const DEEP: usize = 64;
 const KPROBE: u32 = 2;
@@ -36,6 +41,8 @@ pub struct Calls {
 pub struct Counter {
     map: OwnedFd,
     stacks: OwnedFd,
+    /// The functions that the kernel cannot watch, by their place among those given.
+    pub left: Vec<usize>,
     next: OwnedFd,
     log: OwnedFd,
     _links: Vec<OwnedFd>,
@@ -151,6 +158,20 @@ fn look_up<T>(map: &OwnedFd, number: u32, value: &mut T) -> Result<()> {
     Ok(())
 }
 
+/// Has the kernel run the program at the beginning of some of the functions.
+fn link(program: &OwnedFd, path: &CStr, functions: &[Function], part: Range<usize>) -> std::io::Result<OwnedFd> {
+    let offsets: Vec<u64> = functions[part.clone()].iter().map(|one| one.offset).collect();
+    let numbers: Vec<u64> = part.map(|number| number as u64).collect();
+    let [path, offsets_at, numbers_at] = [halves(path.as_ptr()), halves(offsets.as_ptr()), halves(numbers.as_ptr())];
+    #[rustfmt::skip]
+    let link = [
+        program.as_raw_fd() as u32, 0, UPROBE_MULTI, 0,
+        path[0], path[1], offsets_at[0], offsets_at[1], 0, 0, numbers_at[0], numbers_at[1],
+        offsets.len() as u32, 0, 0,
+    ];
+    bpf(LINK_CREATE, &link).map(owned)
+}
+
 impl Counter {
     pub fn attach(path: &Path, functions: &[Function]) -> Result<Self> {
         let array = |size: u32, count: usize| {
@@ -187,18 +208,26 @@ impl Counter {
         let loaded = owned(loaded);
 
         let path = CString::new(path.as_os_str().as_encoded_bytes())?;
-        let offsets: Vec<u64> = functions.iter().map(|one| one.offset).collect();
-        let numbers: Vec<u64> = (0..offsets.len() as u64).collect();
-        let [path_at, offsets_at, numbers_at] =
-            [halves(path.as_ptr()), halves(offsets.as_ptr()), halves(numbers.as_ptr())];
-        #[rustfmt::skip]
-        let link = [
-            loaded.as_raw_fd() as u32, 0, UPROBE_MULTI, 0,
-            path_at[0], path_at[1], offsets_at[0], offsets_at[1], 0, 0, numbers_at[0], numbers_at[1],
-            offsets.len() as u32, 0, 0,
-        ];
-        let link = owned(bpf(LINK_CREATE, &link).context("attaching to the program's functions")?);
-        Ok(Self { map, stacks, next, log: calls, _links: vec![link, loaded], size: functions.len() })
+        // The kernel refuses all of them for one that begins with an instruction it cannot stand in for. So those that it
+        // refuses are halved, until each such function is found by itself.
+        let (mut links, mut left) = (Vec::new(), Vec::new());
+        let mut parts = vec![(0, functions.len())];
+        while let Some((start, end)) = parts.pop() {
+            match link(&loaded, &path, functions, start..end) {
+                Ok(link) => links.push(link),
+                Err(error) if error.raw_os_error() == Some(NOT_SUPPORTED) && left.len() < MOST_LEFT => {
+                    if end - start == 1 {
+                        left.push(start);
+                    } else {
+                        let middle = usize::midpoint(start, end);
+                        parts.extend([(middle, end), (start, middle)]);
+                    }
+                }
+                Err(error) => return Err(error).context("attaching to the program's functions"),
+            }
+        }
+        links.push(loaded);
+        Ok(Self { map, stacks, next, log: calls, _links: links, left, size: functions.len() })
     }
 
     /// The calls of every function so far, in the order they were given.

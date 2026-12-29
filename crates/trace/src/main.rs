@@ -76,6 +76,14 @@ fn serve(program: &str, skip: Option<&str>) -> Result<()> {
         let mut what = String::new();
         let _ = BufReader::new(&asked).read_line(&mut what);
         let mut text = format!("now {}\n", count::now());
+        if what == "left\n" {
+            text.clear();
+            for number in &counter.left {
+                text += &format!("{}\n", functions[*number].name);
+            }
+            let _ = asked.write_all(text.as_bytes());
+            continue;
+        }
         if what == "log\n" {
             let (log, lost) = counter.log()?;
             let calls = counter.read()?;
@@ -118,7 +126,7 @@ fn start(program: &str, skip: Option<&str>) -> Result<()> {
     use std::process::{Command, Stdio};
     use std::time::{Duration, Instant};
     if read(program, "counts").is_ok() {
-        return Ok(());
+        return tell_left(program);
     }
     let log = std::fs::File::create("/run/ramify-trace.log")?;
     let mut serving = Command::new(std::env::current_exe()?);
@@ -131,6 +139,13 @@ fn start(program: &str, skip: Option<&str>) -> Result<()> {
         }
         std::thread::sleep(Duration::from_millis(5));
     }
+    tell_left(program)
+}
+
+/// Prints which functions the kernel cannot watch.
+#[cfg(target_os = "linux")]
+fn tell_left(program: &str) -> Result<()> {
+    print!("{}", read(program, "left")?);
     Ok(())
 }
 

@@ -1,5 +1,9 @@
 name: A Virtax cluster with Ramify on it
 description: Makes GitHub's own machine a Virtax cluster of one host, builds Ramify, and registers its agent there.
+inputs:
+  pool:
+    description: How large the pool for the machines' disks and points may grow
+    default: 24GiB
 runs:
   using: composite
   steps:
@@ -14,7 +18,7 @@ runs:
       shell: bash
       run: |
         sudo chmod 666 /dev/kvm
-        scripts/one-host ~/virtax 24GiB
+        scripts/one-host ~/virtax "${{ inputs.pool }}"
         echo "::add-mask::$(cat ~/virtax/.virtax-state/api-key)"
         sed 's/^export //' ~/virtax/env | tr ' ' '\n' | grep ^VIRTAX_API >>"$GITHUB_ENV"
     - name: Ramify, built and registered
