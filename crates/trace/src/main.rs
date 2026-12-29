@@ -4,6 +4,8 @@
 //!   ramify-trace watch PROGRAM SECONDS [MOST]    counts for a while, and says "calls first-at-ms function" of each that
 //!                                                was called; MOST leaves out what is called more often than that a
 //!                                                second in a first look
+//!   ramify-trace start PROGRAM                   counts from now on, and comes back once it does; again is no harm
+//!   ramify-trace read PROGRAM                    what that has counted: "now NS", then "calls first-ns function"
 //!
 //! It takes root, x86-64, and a kernel of 6.6 or newer.
 
@@ -42,6 +44,63 @@ fn watch(program: &str, seconds: &str, most: Option<&str>) -> Result<()> {
     Ok(())
 }
 
+/// Where the one that counts for a program is asked.
+#[cfg(target_os = "linux")]
+fn socket(program: &str) -> std::path::PathBuf {
+    let name: String = program.chars().map(|one| if one.is_ascii_alphanumeric() { one } else { '-' }).collect();
+    std::path::Path::new("/run").join(format!("ramify-trace{name}"))
+}
+
+/// Counts until it is ended, and tells whoever connects.
+#[cfg(target_os = "linux")]
+fn serve(program: &str) -> Result<()> {
+    use std::io::Write;
+    let path = std::path::Path::new(program);
+    let mut functions = symbols::functions(&std::fs::read(path)?)?;
+    functions.retain(|one| symbols::is_of_the_program(&one.name));
+    let counter = count::Counter::attach(path, &functions)?;
+    let socket = socket(program);
+    let _ = std::fs::remove_file(&socket);
+    // Whoever sees the socket can take it that everything is counted.
+    for asked in std::os::unix::net::UnixListener::bind(&socket)?.incoming() {
+        let mut text = format!("now {}\n", count::now());
+        for (function, calls) in functions.iter().zip(counter.read()?).filter(|(_, calls)| calls.count > 0) {
+            text += &format!("{} {} {}\n", calls.count, calls.first_ns, function.name);
+        }
+        let _ = asked?.write_all(text.as_bytes());
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+fn read(program: &str) -> Result<String> {
+    let mut text = String::new();
+    std::io::Read::read_to_string(&mut std::os::unix::net::UnixStream::connect(socket(program))?, &mut text)?;
+    Ok(text)
+}
+
+#[cfg(target_os = "linux")]
+fn start(program: &str) -> Result<()> {
+    use std::os::unix::process::CommandExt;
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+    if read(program).is_ok() {
+        return Ok(());
+    }
+    let log = std::fs::File::create("/run/ramify-trace.log")?;
+    let mut serving = Command::new(std::env::current_exe()?);
+    serving.args(["serve", program]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(log).process_group(0);
+    let mut serving = serving.spawn()?;
+    let started = Instant::now();
+    while read(program).is_err() {
+        if serving.try_wait()?.is_some() || started.elapsed() > Duration::from_secs(20) {
+            anyhow::bail!("it does not count: {}", std::fs::read_to_string("/run/ramify-trace.log")?.trim());
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -57,6 +116,15 @@ fn main() -> Result<()> {
         ["watch", program, seconds] => watch(program, seconds, None),
         #[cfg(target_os = "linux")]
         ["watch", program, seconds, most] => watch(program, seconds, Some(most)),
+        #[cfg(target_os = "linux")]
+        ["start", program] => start(program),
+        #[cfg(target_os = "linux")]
+        ["serve", program] => serve(program),
+        #[cfg(target_os = "linux")]
+        ["read", program] => {
+            print!("{}", read(program)?);
+            Ok(())
+        }
         _ => anyhow::bail!("see the head of its source for how to use it"),
     }
 }

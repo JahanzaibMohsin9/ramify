@@ -137,6 +137,10 @@ fn of_go(table: &[u8], text: u64) -> Result<Vec<(u64, String)>> {
 /// all the time, by everything.
 #[must_use]
 pub fn is_of_the_program(name: &str) -> bool {
+    // Made by Go's compiler, to compare values: "type:." since Go 1.20, "type.." before.
+    if name.starts_with("type:") || name.starts_with("type..") || name.starts_with("go:") {
+        return false;
+    }
     let package = name.split_once('/').map_or_else(|| name.split('.').next().unwrap_or(name), |(first, _)| first);
     name.starts_with("main.")
         || (name.contains('/') && package.contains('.'))
@@ -155,6 +159,7 @@ mod tests {
         assert!(!is_of_the_program("runtime.mallocgc"));
         assert!(!is_of_the_program("encoding/json.Marshal"));
         assert!(!is_of_the_program("type:.eq.go.uber.org/zap.Field"));
+        assert!(!is_of_the_program("type..eq.go.uber.org/zap.Field"));
     }
 
     #[test]

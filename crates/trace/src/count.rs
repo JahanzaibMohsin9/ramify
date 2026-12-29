@@ -43,6 +43,17 @@ fn bpf(command: libc::c_long, words: &[u32]) -> std::io::Result<i32> {
     if answer < 0 { Err(Error::last_os_error()) } else { Ok(answer as i32) }
 }
 
+/// The machine's monotonic clock, as the kernel's program reads it.
+pub fn now() -> u64 {
+    // SAFETY: the call gets a timespec of its own.
+    let now = unsafe {
+        let mut now: libc::timespec = std::mem::zeroed();
+        libc::clock_gettime(libc::CLOCK_MONOTONIC, &mut now);
+        now
+    };
+    now.tv_sec as u64 * 1_000_000_000 + now.tv_nsec as u64
+}
+
 fn owned(fd: i32) -> OwnedFd {
     // SAFETY: the kernel has just made it for us, and nobody else knows it.
     unsafe { OwnedFd::from_raw_fd(fd) }

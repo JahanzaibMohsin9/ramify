@@ -7,6 +7,8 @@ description = "Counts which functions of a running program are called, without c
 
 [dependencies]
 anyhow.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
 libc.workspace = true
 
 [lints]

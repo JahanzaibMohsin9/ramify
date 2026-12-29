@@ -6,6 +6,7 @@ pub mod explore;
 pub mod faults;
 pub mod journal;
 pub mod judge;
+pub mod locate;
 pub mod member;
 pub mod report;
 pub mod scenario;

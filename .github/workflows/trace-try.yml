@@ -4,6 +4,9 @@ on:
     branches: [where]
 permissions:
   contents: read
+concurrency:
+  group: trace-try
+  cancel-in-progress: true
 jobs:
   cost:
     runs-on: ubuntu-26.04
@@ -16,15 +19,30 @@ jobs:
       - run: cargo build --locked --release --target x86_64-unknown-linux-musl -p ramify-trace && targets/etcd/build
       - name: What it costs
         run: |
-          uname -r; nproc
-          trace=target/x86_64-unknown-linux-musl/release/ramify-trace; bin=$PWD/targets/etcd/bin; cd /tmp
-          # One processor, as a member of the scenario has.
-          taskset -c 0 $bin/etcd-v3.5.5 --log-level error --data-dir /tmp/data >etcd.log 2>&1 & sleep 3
-          sudo -v
-          turn() { # turn NAME [MOST]
-            rm -f "ack-$1"; taskset -c 1 $bin/etcdcheck load 127.0.0.1:2379 20 "$1" "/tmp/ack-$1" >"load-$1.log" 2>&1 & load=$!
-            sleep 2; [ "$1" = plain ] || sudo $OLDPWD/$trace watch $bin/etcd-v3.5.5 9 $2 >"calls-$1" 2>"trace-$1.log" &
-            sleep 4; a=$(wc -l <"ack-$1"); sleep 5; b=$(wc -l <"ack-$1"); sleep 3; kill $load; wait $load || true
-            echo "$1: $(((b - a) / 5)) writes a second"; cat "trace-$1.log" 2>/dev/null || true; sleep 1; }
-          turn plain; turn all; turn plain; turn some 2000; turn few 200; turn plain
-          wc -l calls-*; sort -rn calls-all | head -30; echo; sort -k2n calls-some | tail -15; tail -5 load-all.log etcd.log
+          trace=$PWD/target/x86_64-unknown-linux-musl/release/ramify-trace; bin=$PWD/targets/etcd/bin; cd /tmp
+          taskset -c 0 $bin/etcd-v3.5.5 --log-level error --data-dir /tmp/data >etcd.log 2>&1 & etcd=$!; sleep 3
+          taskset -c 1 $bin/etcdcheck load 127.0.0.1:2379 20 w /tmp/ack >load.log 2>&1 & sleep 3
+          used() { awk '{print $14 + $15}' /proc/$etcd/stat; }
+          puts() { curl -s 127.0.0.1:2379/metrics | awk '/^etcd_mvcc_put_total/{print int($2)}'; }
+          turn() { local u p; u=$(used); p=$(puts); sleep 6; echo "$1: $(((($(used) - u) * 10) / 6)) ms of processor a second, $((($(puts) - p) / 6)) puts a second"; }
+          turn plain; turn plain
+          sudo $trace start $bin/etcd-v3.5.5; turn counted; turn counted
+          sudo pkill -f 'ramify-trace serve'; sleep 1; turn plain
+  where:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/cluster
+      - name: Find it, and when it was certain
+        run: |
+          targets/etcd/build
+          ramify explore targets/etcd/defrag-3.5.5.toml --faults kill --width 1 --branches 20
+          ramify walkback targets/etcd/defrag-3.5.5.toml "$(ls -d runs/etcd-defrag-3.5.5-*)" --tries 6 --width 1
+      - name: Which code
+        run: time ramify where targets/etcd/defrag-3.5.5.toml "$(ls -d runs/etcd-defrag-3.5.5-*)" --tries 40 --width 1 --most 60
+      - if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with: { name: where, path: runs/, retention-days: 14 }
+      - if: failure()
+        run: vx machine list; free -h; df -h; sudo journalctl -p warning --no-pager -n 60

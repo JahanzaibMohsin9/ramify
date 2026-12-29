@@ -9,7 +9,7 @@ use ramify::faults::Step;
 use ramify::journal::Journal;
 use ramify::judge::{self, Finding};
 use ramify::scenario::{ROOT, Scenario};
-use ramify::{blame, explore, faults, report, selftest, walkback, why};
+use ramify::{blame, explore, faults, locate, report, selftest, walkback, why};
 use virtax::{Bytes, Client};
 
 /// Fork a whole running cluster of Virtax machines, connections and all.
@@ -161,6 +161,27 @@ enum Do {
         #[arg(long, default_value_t = 150)]
         around: u64,
     },
+    /// Which code did it? Takes the step that did it again at slightly other moments, counts which functions run in
+    /// every member, and names those that tell the futures that broke from those that did not
+    Where {
+        scenario: PathBuf,
+        /// The run's directory, after a walkback
+        run: PathBuf,
+        /// How often the step is taken again
+        #[arg(long, default_value_t = 40)]
+        tries: u32,
+        #[arg(long, default_value_t = 4)]
+        width: usize,
+        /// By how much the fault comes earlier or later at most, in milliseconds
+        #[arg(long, default_value_t = 300)]
+        spread: u64,
+        /// The program's file in the machines [default: what the scenario's tested programs start]
+        #[arg(long)]
+        program: Option<String>,
+        /// How many functions to name at most
+        #[arg(long, default_value_t = 25)]
+        most: usize,
+    },
     /// Write a run as a page to look at
     Report { run: PathBuf },
     /// List clusters and group points
@@ -289,6 +310,10 @@ async fn main() -> Result<()> {
         Do::Blame { scenario, run, futures, width, from, branch, seed } => {
             let options = blame::Options { futures, width, from, branch, seed };
             blame::blame(&client, Scenario::read(&scenario)?, &run, options).await?;
+        }
+        Do::Where { scenario, run, tries, width, spread, program, most } => {
+            let options = locate::Options { tries, width, spread, program, most };
+            locate::locate(&client, Scenario::read(&scenario)?, &run, options).await?;
         }
         Do::Report { .. } => {}
         Do::Ls => {
