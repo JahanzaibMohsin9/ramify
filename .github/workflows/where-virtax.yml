@@ -31,7 +31,7 @@ jobs:
           grep -E ' \*?virtax-server-linux-x86_64.tar.gz$' SHA256SUMS | sha256sum -c
           tar -xzf virtax-server-linux-x86_64.tar.gz
           install -m 755 "$(find . -type f -name virtax-control | head -1)" "$GITHUB_WORKSPACE/targets/virtax/bin/virtax-control"
-          "$GITHUB_WORKSPACE/targets/virtax/bin/virtax-control" --version
+          sha256sum "$GITHUB_WORKSPACE/targets/virtax/bin/virtax-control"
       - name: Find it, and when it was certain
         run: |
           ramify explore targets/virtax/control.toml --faults power --width 3 --branches 90 --seed "$SEED$SEED"
