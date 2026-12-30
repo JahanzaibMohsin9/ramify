@@ -1,0 +1,249 @@
+//! `ramify-tap`: runs as root on the server that the machines are on.
+use std::net::Ipv4Addr;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use anyhow::{Context, Result, anyhow, bail};
+use clap::Parser;
+use futures_util::StreamExt;
+use futures_util::future::try_join_all;
+use ramify_tap::cut::{Cut, Went};
+use ramify_tap::journal::{Journal, Machine};
+use ramify_tap::{fork, host};
+use virtax::{Arrival, Client, Ended, Exec, Kind, Net, PointState, RemoveDisks, Typed, Written};
+
+/// On all that a fork is made of: the fork.
+const FORK: &str = "ramify.tap.fork";
+
+#[derive(Parser)]
+#[command(version, about = "Captures and forks a network of Virtax machines from outside")]
+enum Command {
+    /// Captures machines at one consistent cut while they run on.
+    Capture {
+        /// The machines' ids.
+        #[arg(required = true, num_args = 2..)]
+        machines: Vec<String>,
+        /// Where what was under way is written.
+        #[arg(long)]
+        journal: PathBuf,
+        /// Asks for each capture so many milliseconds after the one before. The cut is as consistent.
+        #[arg(long, default_value_t = 0)]
+        apart: u64,
+        /// Only for comparison: captures them just so, without the cut.
+        #[arg(long)]
+        plain: bool,
+    },
+    /// Makes a fork of what was captured, under the same addresses.
+    Fork {
+        journal: PathBuf,
+        /// Only for comparison: does not give the fork what was under way.
+        #[arg(long)]
+        forget_under_way: bool,
+    },
+    /// Removes a fork.
+    Remove { fork: String },
+}
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let client = Client::from_env().await?;
+    match Command::parse() {
+        Command::Capture { machines, journal, apart, plain } => capture(&client, &machines, &journal, apart, plain).await,
+        Command::Fork { journal, forget_under_way } => {
+            let mut journal = Journal::read(&journal)?;
+            if forget_under_way {
+                journal.under_way.clear();
+            }
+            let name = format!("{:08x}", std::process::id() ^ value());
+            println!("fork {name}");
+            fork_of(&client, &journal, &name).await
+        }
+        Command::Remove { fork } => remove(&client, &fork).await,
+    }
+}
+
+fn value() -> u32 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |now| now.subsec_nanos() ^ now.as_secs() as u32)
+}
+
+async fn capture(client: &Client, ids: &[String], path: &Path, apart: u64, plain: bool) -> Result<()> {
+    let mut machines = Vec::new();
+    for id in ids {
+        let machine = client.machine(id.as_str()).get().await?;
+        let address = machine.shape.nets().find_map(|net| net.address.clone());
+        // A machine of a fork is known by the address that the fork gave it back.
+        let address = machine.labels.get("ramify.tap.address").cloned().or(address);
+        machines.push(Machine {
+            id: id.clone(),
+            name: machine.name.clone(),
+            point: String::new(),
+            address: address.ok_or_else(|| anyhow!("machine {id} has no address"))?.parse()?,
+            own_system: matches!(machine.shape.kind, Kind::Efi { .. }),
+        });
+    }
+    let seats = ids.iter().map(|id| host::seat(id, "main")).collect::<Result<Vec<_>>>()?;
+    let cut = if plain { None } else { Some(Cut::arm(&seats)?) };
+    // Whatever lay in the queues before the programs came is read within this time.
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    let points = try_join_all(ids.iter().zip(0..).map(|(id, at)| async move {
+        tokio::time::sleep(Duration::from_millis(at * apart)).await;
+        client.machine(id.as_str()).capture().name("ramify-tap").await
+    }));
+    let within = Duration::from_millis(30_000 + apart * ids.len() as u64);
+    let finish = cut.map(|cut| tokio::task::spawn_blocking(move || cut.finish(within)));
+    let points = points.await.context("asking Virtax for the captures")?;
+    let (under_way, went) = match finish {
+        Some(finish) => finish.await??,
+        None => (Vec::new(), vec![Went::default(); ids.len()]),
+    };
+    for ((machine, point), went) in machines.iter_mut().zip(&points).zip(&went) {
+        machine.point = point.id.to_string();
+        println!("{} {} {}", machine.address, point.id, serde_json::to_string(went)?);
+    }
+    for machine in &machines {
+        kept(client, &machine.point).await?;
+    }
+    Journal { gateway: host::gateway(&seats[0].tap)?, machines, under_way }.write(path)
+}
+
+/// Waits until Virtax has the whole point: the machine runs on long before that.
+async fn kept(client: &Client, point: &str) -> Result<()> {
+    let point = tokio::time::timeout(Duration::from_secs(120), client.point(point).ready()).await;
+    match point.context("a point is not kept after two minutes")??.state {
+        PointState::Failed { why } => bail!("a point could not be kept: {why}"),
+        _ => Ok(()),
+    }
+}
+
+async fn fork_of(client: &Client, journal: &Journal, name: &str) -> Result<()> {
+    let begun = Instant::now();
+    let had: Vec<Ipv4Addr> = journal.machines.iter().map(|machine| machine.address).collect();
+    let mut paths = fork::Paths::load(name)?;
+    paths.tell(&had, journal.gateway)?;
+    let paths = Arc::new(Mutex::new(paths));
+    let network = client.networks().create().name(format!("fork-{name}")).label(FORK, name).await?.id;
+    let made = try_join_all(journal.machines.iter().map(|machine| {
+        let network = &network;
+        async move {
+            let disk = client.point(machine.point.as_str()).boot_disk().await?;
+            anyhow::Ok((machine, disk.id, network))
+        }
+    }))
+    .await?;
+    let until = Instant::now() + Duration::from_secs(60);
+    let asked = try_join_all(made.into_iter().enumerate().map(|(at, (machine, disk, network))| {
+        let paths = Arc::clone(&paths);
+        async move {
+            let made = client
+                .machines()
+                .create_from_point(machine.point.as_str(), &disk)
+                .name(format!("{}-{name}", machine.name))
+                .label(FORK, name)
+                .label("ramify.tap.address", machine.address.to_string())
+                .net(Net::new("main", network))
+                .await?;
+            let is = made.shape.nets().find_map(|net| net.address.clone());
+            let is: Ipv4Addr = is.ok_or_else(|| anyhow!("machine {} has no address", made.id))?.parse()?;
+            let id = made.id.to_string();
+            // At once, for it may speak at once.
+            tokio::task::spawn_blocking(move || {
+                let tap = fork::tap_of(&id, until)?;
+                let index = paths.lock().map_err(|_| anyhow!("another machine's programs failed"))?.meet(at, &tap, is)?;
+                anyhow::Ok((id, is, index))
+            })
+            .await?
+        }
+    }))
+    .await?;
+    let mut paths = Arc::into_inner(paths).and_then(|paths| paths.into_inner().ok()).context("the programs are in use")?;
+    let taps: Vec<u32> = asked.iter().map(|(_, _, tap)| *tap).collect();
+    println!("taps after {:?}", begun.elapsed());
+    let cards = journal.machines.iter().zip(&asked).map(|(machine, (_, is, _))| fork::card(machine.own_system, machine.address, *is));
+    let waiting = paths.waiting(&taps, cards.collect())?;
+    let mut under_way = vec![Vec::new(); taps.len()];
+    for packet in &journal.under_way {
+        under_way[packet.to as usize].push(packet.clone());
+    }
+    let given: Vec<usize> = under_way.iter().map(Vec::len).collect();
+    let (says, ready) = std::sync::mpsc::channel();
+    let serve = tokio::task::spawn_blocking(move || waiting.serve(&ready, under_way));
+    let dressed = try_join_all(journal.machines.iter().zip(&asked).zip(0..).map(|((machine, (id, is, _)), at)| {
+        let says = says.clone();
+        async move {
+            running(client, id).await?;
+            if !machine.own_system {
+                dress(client, id, machine.address, *is).await.with_context(|| format!("machine {id}"))?;
+            }
+            says.send(at)?;
+            anyhow::Ok(begun.elapsed())
+        }
+    }))
+    .await;
+    drop(says);
+    let waited = serve.await?;
+    let (dressed, waited) = (dressed?, waited?);
+    for (at, (id, is, _)) in asked.iter().enumerate() {
+        println!(
+            "{} {id} {is} ready after {:?}, {} were under way, {} waited",
+            had[at], dressed[at], given[at], waited[at]
+        );
+    }
+    match paths.lost(taps.len())? {
+        0 => Ok(()),
+        lost => bail!("{lost} packets found no room while the fork came up"),
+    }
+}
+
+async fn running(client: &Client, id: &str) -> Result<()> {
+    let until = Instant::now() + Duration::from_secs(60);
+    loop {
+        let machine = client.machine(id).get().await?;
+        if machine.phase.to_string() == "running" {
+            return Ok(());
+        }
+        if Instant::now() > until {
+            bail!("machine {id} is {} after a minute", machine.phase);
+        }
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+}
+
+/// Gives a machine that Virtax's init looks after its old address back, with a small program that is gone after.
+async fn dress(client: &Client, id: &str, had: Ipv4Addr, has: Ipv4Addr) -> Result<()> {
+    let program = std::env::current_exe()?.with_file_name("ramify-dress");
+    let program = std::fs::read(&program).with_context(|| format!("reading {}", program.display()))?;
+    let line = format!("f=/.ramify-dress; cat >$f && chmod 700 $f && $f {had} {has}; r=$?; rm -f $f; exit $r");
+    let mut typed: Vec<Typed> = program.chunks(32 << 10).map(|part| Typed::Chunk(part.to_vec())).collect();
+    typed.push(Typed::End);
+    let exec = Exec::new(["sh", "-c", &line]);
+    let mut said = client.machine(id).exec(exec, futures_util::stream::iter(typed)).await?;
+    let mut errors = String::new();
+    while let Some(written) = said.next().await {
+        match written? {
+            Written::Errors(bytes) | Written::Output(bytes) => errors += &String::from_utf8_lossy(&bytes),
+            Written::Exited(Ended::Code(0)) => return Ok(()),
+            Written::Exited(ended) => bail!("giving it its old address ended with {ended:?}: {errors}"),
+            _ => {}
+        }
+    }
+    bail!("giving it its old address ended without a word: {errors}")
+}
+
+async fn remove(client: &Client, name: &str) -> Result<()> {
+    let machines = client.machines().list().label(FORK, name).await?;
+    try_join_all(machines.iter().map(|machine| async {
+        let machine = client.machine(&machine.id);
+        match machine.stop().force().wait().await? {
+            Arrival::Arrived(_) => {}
+            other => bail!("a machine did not stop: {other:?}"),
+        }
+        machine.remove().disks(RemoveDisks::All).await?;
+        Ok(())
+    }))
+    .await?;
+    for network in client.networks().list().label(FORK, name).await? {
+        client.network(&network.id).remove().await?;
+    }
+    fork::forget(name)
+}

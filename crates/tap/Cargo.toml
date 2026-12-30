@@ -1,0 +1,33 @@
+[package]
+name = "ramify-tap"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Captures and forks a network of Virtax machines from outside, without holding it still"
+
+[[bin]]
+name = "ramify-tap"
+path = "src/main.rs"
+
+[[bin]]
+name = "ramify-talk"
+path = "src/bin/talk.rs"
+
+[[bin]]
+name = "ramify-dress"
+path = "src/bin/dress.rs"
+
+[dependencies]
+anyhow.workspace = true
+aya = "0.13"
+clap = { version = "4", features = ["derive"] }
+futures-util = "0.3"
+libc.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio.workspace = true
+tokio-stream.workspace = true
+virtax = "0.1.26"
+
+[lints]
+workspace = true
