@@ -40,6 +40,14 @@
   </div>
   <a href="virtax.html"><img src="picture.svg" width="1200" height="556" alt="Two of 15 futures of a running Virtax control plane break. Forks taken before the power cut are well, 12 of 12. Forks taken after it are broken, 12 of 12."></a>
 
+  <h2>Fork a running cluster with nothing installed in it</h2>
+  <p>Stock PostgreSQL with a synchronous standby and a client that writes all the time, its machines captured up to 1.2 seconds apart, while they run. Programs in the server's kernel hold back what comes from the future, and give every copy the packets that were on the wire. The copy has the same addresses, and every connection carries on.</p>
+  <ul>
+    <li><b>With them:</b> 32 of 32 copies whole, and 36 of 36 with three clusters on the server at once.</li>
+    <li><b>Without them:</b> 0 of 16.</li>
+  </ul>
+  <p><a href="https://github.com/JahanzaibMohsin9/ramify/blob/main/docs/live.md">How it works, and what it does not do</a>. <a href="https://github.com/JahanzaibMohsin9/ramify/actions/runs/52700147482">The same test on GitHub's own machines</a>.</p>
+
   <h2>Three new bugs, all fixed</h2>
   <ul>
     <li><b>Virtax 0.1.17:</b> a control node that lost its power comes back, looks healthy, and is sent no more changes. <a href="https://github.com/boxd-sh/virtax/issues/1903">#1903</a>, fixed in 0.1.19.</li>
@@ -58,7 +66,7 @@
   </div>
 
   <h2 id="video">Watch it</h2>
-  <p>2 minutes 54, with subtitles. Everything in the terminal is from real runs, with the waits cut.</p>
+  <p>2 minutes 57, with subtitles. Everything in the terminal is from real runs, with the waits cut.</p>
   <video controls preload="metadata" poster="poster.jpg" src="ramify.mp4"></video>
 
   <h2>Check it yourself</h2>
