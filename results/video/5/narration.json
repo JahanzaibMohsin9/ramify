@@ -1,0 +1,38 @@
+[
+ [
+  "ask",
+  "Every team has a change that it is afraid of. The restored backup says: a few milliseconds, harmless. But a backup has no users. What would the running system say?"
+ ],
+ [
+  "copy",
+  "So we ask it. This is PostgreSQL 18 on Virtax: the primary on one server, its standby on another, and a client that never stops writing. Stock images, with nothing of ours inside. We capture it while it runs, and bring up two copies in under a second, with every connection still open."
+ ],
+ [
+  "change",
+  "In the first copy, we simply make the change. Everything stops. Nobody gets in, until we give up after fifteen seconds. In the second copy, we ask who is in the way. It names one process: a monthly report that somebody left open. We end that one, and the change is done in milliseconds. And in the original, it is the very same process, because the copies have its memory. So now we dare. Done, and from beginning to end, not one transaction failed."
+ ],
+ [
+  "cut",
+  "But nobody stopped the machines together. Virtax captures one after another, so a machine could remember a message that its sender, in the copy, has never sent. Our programs sit in the servers' kernels, and see the instant at which each machine is captured. Every packet to another server is marked with the side it comes from, in an address that Virtax overwrites anyway. What comes from the future has to wait. What is on the wire goes into every copy."
+ ],
+ [
+  "whole",
+  "PostgreSQL over two servers, its machines captured over two seconds: forty copies, and all forty are whole. Even right after a machine had moved to the other server while it ran. Without our programs: none."
+ ],
+ [
+  "bugs",
+  "And there is more to do with such copies. Break each one in a different way, and ask when the failure became certain. We ran Virtax inside Virtax like that. One of its control nodes lost its power, came back, and looked healthy. But the leader sent it nothing more. That was one of three new bugs. We reported all three, and all three are fixed."
+ ],
+ [
+  "check",
+  "One click, and GitHub's own machine captures a running cluster, with our programs and without them. Without them it has to fail, and it does."
+ ],
+ [
+  "limits",
+  "The idea of such a cut is from 1985. A copy is not a replay: from there on it goes its own way. And each machine does stand still for its own capture, for a moment."
+ ],
+ [
+  "end",
+  "Ramify, by team Splitbrain. The code, and the log of every round, are in the repository."
+ ]
+]

@@ -1,0 +1,201 @@
+{
+ "kind": "talk",
+ "apart": 40,
+ "plain": true,
+ "bulk": false,
+ "rounds": [
+  {
+   "fork": [
+    "udp 10.64.0.2 > 10.64.0.4: 5 came twice",
+    "udp 10.64.0.3 > 10.64.0.4: the sender does not know what it said",
+    "udp 10.64.0.3 > 10.64.0.4: 1 came twice"
+   ],
+   "original": [],
+   "fork_s": 0.9,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "udp_missing": 563,
+   "udp_refused": 368
+  },
+  {
+   "fork": [
+    "tcp 10.64.0.4 > 10.64.0.2 stands still",
+    "tcp 10.64.0.4 > 10.64.0.3 stands still",
+    "udp 10.64.0.2 > 10.64.0.4: the sender does not know what it said",
+    "udp 10.64.0.2 > 10.64.0.4: 159 came twice",
+    "tcp 10.64.0.2 > 10.64.0.4 stands still",
+    "udp 10.64.0.3 > 10.64.0.4: the sender does not know what it said",
+    "udp 10.64.0.3 > 10.64.0.4: 135 came twice",
+    "tcp 10.64.0.3 > 10.64.0.4 stands still"
+   ],
+   "original": [],
+   "fork_s": 0.95,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "udp_missing": 642,
+   "udp_refused": 358
+  },
+  {
+   "fork": [
+    "tcp 10.64.0.4 > 10.64.0.2 stands still",
+    "tcp 10.64.0.4 > 10.64.0.3 stands still",
+    "udp 10.64.0.2 > 10.64.0.4: the sender does not know what it said",
+    "udp 10.64.0.2 > 10.64.0.4: 104 came twice",
+    "tcp 10.64.0.2 > 10.64.0.4 stands still",
+    "udp 10.64.0.3 > 10.64.0.4: the sender does not know what it said",
+    "udp 10.64.0.3 > 10.64.0.4: 35 came twice",
+    "tcp 10.64.0.3 > 10.64.0.4 stands still"
+   ],
+   "original": [],
+   "fork_s": 0.92,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "udp_missing": 472,
+   "udp_refused": 467
+  },
+  {
+   "fork": [
+    "tcp 10.64.0.4 > 10.64.0.3 stands still",
+    "udp 10.64.0.3 > 10.64.0.4: the sender does not know what it said",
+    "udp 10.64.0.3 > 10.64.0.4: 1124 came twice",
+    "tcp 10.64.0.3 > 10.64.0.4 stands still"
+   ],
+   "original": [
+    "udp 10.64.0.3 > 10.64.0.2: 968 missing",
+    "udp 10.64.0.4 > 10.64.0.2: 680 missing",
+    "udp 10.64.0.2 > 10.64.0.4: 325 missing",
+    "udp 10.64.0.3 > 10.64.0.4: 832 missing"
+   ],
+   "fork_s": 0.93,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "udp_missing": 2563,
+   "udp_refused": 475
+  },
+  {
+   "fork": [
+    "tcp 10.64.0.4 > 10.64.0.2 stands still",
+    "tcp 10.64.0.4 > 10.64.0.3 stands still",
+    "udp 10.64.0.2 > 10.64.0.4: 35 came twice",
+    "tcp 10.64.0.2 > 10.64.0.4 stands still",
+    "udp 10.64.0.3 > 10.64.0.4: the sender does not know what it said",
+    "udp 10.64.0.3 > 10.64.0.4: 1 came twice",
+    "tcp 10.64.0.3 > 10.64.0.4 stands still"
+   ],
+   "original": [],
+   "fork_s": 0.86,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "udp_missing": 476,
+   "udp_refused": 368
+  },
+  {
+   "fork": [
+    "tcp 10.64.0.3 > 10.64.0.2 stands still",
+    "tcp 10.64.0.4 > 10.64.0.2 stands still",
+    "tcp 10.64.0.4 > 10.64.0.3 stands still",
+    "udp 10.64.0.2 > 10.64.0.4: the sender does not know what it said",
+    "udp 10.64.0.2 > 10.64.0.4: 109 came twice",
+    "tcp 10.64.0.2 > 10.64.0.4 stands still",
+    "udp 10.64.0.3 > 10.64.0.4: the sender does not know what it said",
+    "udp 10.64.0.3 > 10.64.0.4: 69 came twice",
+    "tcp 10.64.0.3 > 10.64.0.4 stands still"
+   ],
+   "original": [],
+   "fork_s": 0.89,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "udp_missing": 668,
+   "udp_refused": 352
+  },
+  {
+   "fork": [
+    "tcp 10.64.0.4 > 10.64.0.3 stands still",
+    "udp 10.64.0.3 > 10.64.0.4: 633 came twice",
+    "tcp 10.64.0.3 > 10.64.0.4 stands still"
+   ],
+   "original": [
+    "udp 10.64.0.3 > 10.64.0.2: 216 missing",
+    "udp 10.64.0.4 > 10.64.0.2: 459 missing"
+   ],
+   "fork_s": 3.95,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "udp_missing": 3098,
+   "udp_refused": 2119
+  },
+  {
+   "fork": [
+    "tcp 10.64.0.4 > 10.64.0.2 stands still",
+    "tcp 10.64.0.4 > 10.64.0.3 stands still",
+    "udp 10.64.0.2 > 10.64.0.4: the sender does not know what it said",
+    "udp 10.64.0.2 > 10.64.0.4: 57 came twice",
+    "tcp 10.64.0.2 > 10.64.0.4 stands still",
+    "udp 10.64.0.3 > 10.64.0.4: 113 came twice",
+    "tcp 10.64.0.3 > 10.64.0.4 stands still"
+   ],
+   "original": [],
+   "fork_s": 1.01,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "udp_missing": 397,
+   "udp_refused": 372
+  }
+ ]
+}

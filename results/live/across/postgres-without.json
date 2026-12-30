@@ -1,0 +1,144 @@
+{
+ "kind": "postgres",
+ "apart": 1000,
+ "plain": true,
+ "bulk": false,
+ "rounds": [
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 1.19,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.79,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.76,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.74,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.72,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.74,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.78,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.79,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "lost_between_servers": 0,
+   "tps": 0.0
+  }
+ ]
+}

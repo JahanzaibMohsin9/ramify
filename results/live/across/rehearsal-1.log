@@ -1,0 +1,49 @@
+The original: a primary, a synchronous standby and a client, 812 transactions a second
+Captured while it runs:
+db           10.64.0.2       captured    2.3 ms after the first, stood still 163.3 ms:    0 packets under way kept,    0 from the future held
+standby      10.64.0.3       captured    0.0 ms after the first, stood still 132.6 ms:    0 packets under way kept,    0 from the future held
+client       10.64.0.4       captured    2.2 ms after the first, stood still  59.3 ms:    0 packets under way kept,    0 from the future held
+On a database restored from its disk the change takes 12 ms. Harmless, one would say
+Two forks of that second, up in 0.9 s, with every connection open
+   1 s   original   418 ██████           direct     397 ██████           careful    340 █████
+   2 s   original   424 ██████           direct     422 ██████           careful    361 █████
+   3 s   original   396 ██████           direct     408 ██████           careful    359 █████
+  direct:  alter table pgbench_accounts add column note text
+   4 s   original   409 ██████           direct     415 ██████           careful    370 █████
+   5 s   original   367 █████            direct     395 ██████           careful    334 █████
+   6 s   original   511 ███████          direct      83 █                careful    381 █████
+   7 s   original   597 ████████         direct       0 nobody gets in   careful    570 ████████
+   8 s   original   591 ████████         direct       0 nobody gets in   careful    553 ████████
+   9 s   original   569 ████████         direct       0 nobody gets in   careful    582 ████████
+  careful: gives up after 0.1 s, and finds in its way: 52 | monthly report | idle in transaction | 37 s
+  careful: ends process 52, and is done in 26 ms
+  10 s   original   556 ████████         direct       0 nobody gets in   careful    515 ███████
+  11 s   original   574 ████████         direct       0 nobody gets in   careful    429 ██████
+  12 s   original   588 ████████         direct       0 nobody gets in   careful    550 ████████
+  13 s   original   570 ████████         direct       0 nobody gets in   careful    572 ████████
+  14 s   original   581 ████████         direct       0 nobody gets in   careful    566 ████████
+  15 s   original   579 ████████         direct       0 nobody gets in   careful    567 ████████
+  16 s   original   589 ████████         direct       0 nobody gets in   careful    560 ████████
+  17 s   original   589 ████████         direct       0 nobody gets in   careful    593 ████████
+  18 s   original   595 ████████         direct       0 nobody gets in   careful    571 ████████
+  19 s   original   369 █████            direct       0 nobody gets in   careful    466 ███████
+  direct:  given up after 15 s
+  20 s   original   166 ██               direct       0 nobody gets in   careful    101 █
+  21 s   original   399 ██████           direct     287 ████             careful    357 █████
+  22 s   original   411 ██████           direct     414 ██████           careful    357 █████
+  23 s   original   403 ██████           direct     391 ██████           careful    376 █████
+  24 s   original   408 ██████           direct     413 ██████           careful    386 █████
+  25 s   original   366 █████            direct     303 ████             careful    375 █████
+direct:   nobody got in for 14 s
+careful:  nobody got in for 0 s, 0 transactions failed, the column is there, the books balance
+In the original, in the way now: 52 | monthly report | idle in transaction | 54 s
+   1 s   original   596 ████████
+   2 s   original   750 ███████████
+   3 s   original   807 ███████████
+  original: gives up after 0.1 s, and finds in its way: 52 | monthly report | idle in transaction | 57 s
+  original: ends process 52, and is done in 21 ms
+   4 s   original   691 ██████████
+   5 s   original   800 ███████████
+   6 s   original   839 ████████████
+   7 s   original   807 ███████████
+original: nobody got in for 0 s from the beginning to the end, 0 transactions failed, the books balance

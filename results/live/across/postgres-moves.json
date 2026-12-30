@@ -1,0 +1,178 @@
+{
+ "kind": "postgres",
+ "apart": 1000,
+ "plain": false,
+ "bulk": false,
+ "rounds": [
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.84,
+   "apart_ms": 2334.231,
+   "still_ms": [
+    91.731,
+    136.529,
+    142.272
+   ],
+   "under_way": 20,
+   "from_behind": 45,
+   "lost_between_servers": 0,
+   "tps": 240.9,
+   "moved": "1 to worker-1",
+   "move_s": 2.49
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.82,
+   "apart_ms": 2338.315,
+   "still_ms": [
+    49.771,
+    53.666,
+    353.188
+   ],
+   "under_way": 22,
+   "from_behind": 46,
+   "lost_between_servers": 0,
+   "tps": 281.0,
+   "moved": "2 to worker-0",
+   "move_s": 14.39
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.79,
+   "apart_ms": 1931.517,
+   "still_ms": [
+    49.073,
+    49.171,
+    10.934
+   ],
+   "under_way": 16,
+   "from_behind": 40,
+   "lost_between_servers": 0,
+   "tps": 321.9,
+   "moved": "3 to worker-1",
+   "move_s": 0.9
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.97,
+   "apart_ms": 2153.0,
+   "still_ms": [
+    23.944,
+    173.584,
+    14.909
+   ],
+   "under_way": 19,
+   "from_behind": 43,
+   "lost_between_servers": 0,
+   "tps": 189.0,
+   "moved": "1 to worker-0",
+   "move_s": 6.71
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.93,
+   "apart_ms": 2229.167,
+   "still_ms": [
+    56.475,
+    51.168,
+    12.019
+   ],
+   "under_way": 19,
+   "from_behind": 45,
+   "lost_between_servers": 0,
+   "tps": 271.0,
+   "moved": "2 to worker-1",
+   "move_s": 17.49
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.04,
+   "apart_ms": 1995.089,
+   "still_ms": [
+    58.521,
+    47.238,
+    13.14
+   ],
+   "under_way": 19,
+   "from_behind": 43,
+   "lost_between_servers": 0,
+   "tps": 235.0,
+   "moved": "3 to worker-0",
+   "move_s": 1.04
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.75,
+   "apart_ms": 2801.971,
+   "still_ms": [
+    52.366,
+    44.955,
+    405.844
+   ],
+   "under_way": 20,
+   "from_behind": 42,
+   "lost_between_servers": 0,
+   "tps": 542.0,
+   "moved": "1 to worker-1",
+   "move_s": 16.08
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.72,
+   "apart_ms": 2535.107,
+   "still_ms": [
+    57.195,
+    37.773,
+    656.481
+   ],
+   "under_way": 19,
+   "from_behind": 45,
+   "lost_between_servers": 0,
+   "tps": 568.0,
+   "moved": "2 to worker-0",
+   "move_s": 14.67
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.72,
+   "apart_ms": 1998.283,
+   "still_ms": [
+    54.536,
+    41.966,
+    10.853
+   ],
+   "under_way": 16,
+   "from_behind": 40,
+   "lost_between_servers": 0,
+   "tps": 638.9,
+   "moved": "3 to worker-1",
+   "move_s": 1.48
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.8,
+   "apart_ms": 2278.01,
+   "still_ms": [
+    65.94,
+    132.599,
+    10.683
+   ],
+   "under_way": 19,
+   "from_behind": 44,
+   "lost_between_servers": 0,
+   "tps": 461.0,
+   "moved": "1 to worker-0",
+   "move_s": 12.87
+  }
+ ]
+}

@@ -108,7 +108,7 @@ class Cluster:
     def look_talk(self, machines, fork, journal):
         first = [self.report(machine) for machine in machines]
         time.sleep(2)
-        wrong, udp_missing, refused = [], 0, 0
+        wrong, udp_missing, refused, late = [], 0, 0, 0
         order = [machine["address"] for machine in journal["machines"]]
         arrived = {}
         for packet in journal["under_way"]:
@@ -127,7 +127,10 @@ class Cluster:
                     stream[what] = max(0, stream[what] - base.get(what, 0))
                 called = f"{way} {peer} > {order[at]}"
                 if stream["last"] == first[at][way, peer]["last"]:
-                    wrong.append(f"{called} stands still")
+                    if way == "tcp" and self.goes_on(machine, way, peer, stream["last"]):
+                        late += 1
+                    else:
+                        wrong.append(f"{called} stands still")
                 if stream["ended"]:
                     wrong.append(f"{called} ended")
                 if stream["forgotten"]:
@@ -142,7 +145,15 @@ class Cluster:
                 lost = [number for number in arrived.get((at, peer), []) if any(a <= number <= b for a, b in stream["gaps"])]
                 if lost:
                     wrong.append(f"{called}: {len(lost)} that were under way are missing")
-        return wrong, {"udp_missing": udp_missing, "udp_refused": refused}
+        return wrong, {"udp_missing": udp_missing, "udp_refused": refused, "tcp_late": late}
+
+    def goes_on(self, machine, way, peer, last):
+        """After a loss TCP tries again less and less often. A stream that the cut has broken never goes on."""
+        for _ in range(15):
+            time.sleep(1)
+            if self.report(machine)[way, peer]["last"] != last:
+                return True
+        return False
 
     def report(self, machine):
         said = {"refused": 0}

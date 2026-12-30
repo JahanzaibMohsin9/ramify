@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 480" font-family="system-ui, sans-serif" font-size="16">
+<title>Transactions a second in the original and in two copies of it</title>
+<rect width="1040" height="480" rx="10" fill="#fcfcfb"/>
+<text x="24" y="36" fill="#0b0b0b" font-size="20" font-weight="600">One change, tried on two copies of the same second</text>
+<text x="24" y="60" fill="#0b0b0b" fill-opacity=".62" font-size="14">Transactions a second, a bar for each second. The change: <tspan font-family="monospace">alter table pgbench_accounts add column note text</tspan></text>
+<text x="24" y="128" fill="#0b0b0b" font-weight="600">The original</text>
+<text x="24" y="149" fill="#0b0b0b" fill-opacity=".62" font-size="14">nobody touches it</text>
+<rect x="250" y="105.2" width="23" height="44.8" rx="2" fill="#898781"><title>second 1: 418 transactions a second</title></rect>
+<rect x="276" y="104.6" width="23" height="45.4" rx="2" fill="#898781"><title>second 2: 424 transactions a second</title></rect>
+<rect x="302" y="107.6" width="23" height="42.4" rx="2" fill="#898781"><title>second 3: 396 transactions a second</title></rect>
+<rect x="328" y="106.2" width="23" height="43.8" rx="2" fill="#898781"><title>second 4: 409 transactions a second</title></rect>
+<rect x="354" y="110.7" width="23" height="39.3" rx="2" fill="#898781"><title>second 5: 367 transactions a second</title></rect>
+<rect x="380" y="95.2" width="23" height="54.8" rx="2" fill="#898781"><title>second 6: 511 transactions a second</title></rect>
+<rect x="406" y="86.0" width="23" height="64.0" rx="2" fill="#898781"><title>second 7: 597 transactions a second</title></rect>
+<rect x="432" y="86.7" width="23" height="63.3" rx="2" fill="#898781"><title>second 8: 591 transactions a second</title></rect>
+<rect x="458" y="89.0" width="23" height="61.0" rx="2" fill="#898781"><title>second 9: 569 transactions a second</title></rect>
+<rect x="484" y="90.4" width="23" height="59.6" rx="2" fill="#898781"><title>second 10: 556 transactions a second</title></rect>
+<rect x="510" y="88.5" width="23" height="61.5" rx="2" fill="#898781"><title>second 11: 574 transactions a second</title></rect>
+<rect x="536" y="87.0" width="23" height="63.0" rx="2" fill="#898781"><title>second 12: 588 transactions a second</title></rect>
+<rect x="562" y="88.9" width="23" height="61.1" rx="2" fill="#898781"><title>second 13: 570 transactions a second</title></rect>
+<rect x="588" y="87.7" width="23" height="62.3" rx="2" fill="#898781"><title>second 14: 581 transactions a second</title></rect>
+<rect x="614" y="87.9" width="23" height="62.1" rx="2" fill="#898781"><title>second 15: 579 transactions a second</title></rect>
+<rect x="640" y="86.9" width="23" height="63.1" rx="2" fill="#898781"><title>second 16: 589 transactions a second</title></rect>
+<rect x="666" y="86.9" width="23" height="63.1" rx="2" fill="#898781"><title>second 17: 589 transactions a second</title></rect>
+<rect x="692" y="86.2" width="23" height="63.8" rx="2" fill="#898781"><title>second 18: 595 transactions a second</title></rect>
+<rect x="718" y="110.5" width="23" height="39.5" rx="2" fill="#898781"><title>second 19: 369 transactions a second</title></rect>
+<rect x="744" y="132.2" width="23" height="17.8" rx="2" fill="#898781"><title>second 20: 166 transactions a second</title></rect>
+<rect x="770" y="107.2" width="23" height="42.8" rx="2" fill="#898781"><title>second 21: 399 transactions a second</title></rect>
+<rect x="796" y="105.9" width="23" height="44.1" rx="2" fill="#898781"><title>second 22: 411 transactions a second</title></rect>
+<rect x="822" y="106.8" width="23" height="43.2" rx="2" fill="#898781"><title>second 23: 403 transactions a second</title></rect>
+<rect x="848" y="106.3" width="23" height="43.7" rx="2" fill="#898781"><title>second 24: 408 transactions a second</title></rect>
+<rect x="874" y="110.7" width="23" height="39.3" rx="2" fill="#898781"><title>second 25: 366 transactions a second</title></rect>
+<path d="M250 150.5H900" stroke="#c3c2b7"/>
+<text x="24" y="238" fill="#0b0b0b" font-weight="600">Copy 1</text>
+<text x="24" y="259" fill="#0b0b0b" fill-opacity=".62" font-size="14">just makes the change</text>
+<rect x="250" y="217.4" width="23" height="42.6" rx="2" fill="#2a78d6"><title>second 1: 397 transactions a second</title></rect>
+<rect x="276" y="214.8" width="23" height="45.2" rx="2" fill="#2a78d6"><title>second 2: 422 transactions a second</title></rect>
+<rect x="302" y="216.3" width="23" height="43.7" rx="2" fill="#2a78d6"><title>second 3: 408 transactions a second</title></rect>
+<rect x="328" y="215.5" width="23" height="44.5" rx="2" fill="#2a78d6"><title>second 4: 415 transactions a second</title></rect>
+<rect x="354" y="217.7" width="23" height="42.3" rx="2" fill="#2a78d6"><title>second 5: 395 transactions a second</title></rect>
+<rect x="380" y="251.1" width="23" height="8.9" rx="2" fill="#2a78d6"><title>second 6: 83 transactions a second</title></rect>
+<rect x="406" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 7: 0 transactions a second</title></rect>
+<rect x="432" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 8: 0 transactions a second</title></rect>
+<rect x="458" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 9: 0 transactions a second</title></rect>
+<rect x="484" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 10: 0 transactions a second</title></rect>
+<rect x="510" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 11: 0 transactions a second</title></rect>
+<rect x="536" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 12: 0 transactions a second</title></rect>
+<rect x="562" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 13: 0 transactions a second</title></rect>
+<rect x="588" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 14: 0 transactions a second</title></rect>
+<rect x="614" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 15: 0 transactions a second</title></rect>
+<rect x="640" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 16: 0 transactions a second</title></rect>
+<rect x="666" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 17: 0 transactions a second</title></rect>
+<rect x="692" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 18: 0 transactions a second</title></rect>
+<rect x="718" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 19: 0 transactions a second</title></rect>
+<rect x="744" y="256.0" width="23" height="4.0" rx="2" fill="#d03b3b"><title>second 20: 0 transactions a second</title></rect>
+<rect x="770" y="229.2" width="23" height="30.8" rx="2" fill="#2a78d6"><title>second 21: 287 transactions a second</title></rect>
+<rect x="796" y="215.6" width="23" height="44.4" rx="2" fill="#2a78d6"><title>second 22: 414 transactions a second</title></rect>
+<rect x="822" y="218.1" width="23" height="41.9" rx="2" fill="#2a78d6"><title>second 23: 391 transactions a second</title></rect>
+<rect x="848" y="215.7" width="23" height="44.3" rx="2" fill="#2a78d6"><title>second 24: 413 transactions a second</title></rect>
+<rect x="874" y="227.5" width="23" height="32.5" rx="2" fill="#2a78d6"><title>second 25: 303 transactions a second</title></rect>
+<path d="M250 260.5H900" stroke="#c3c2b7"/>
+<path d="M354.0 182V260" stroke="#0b0b0b" stroke-dasharray="4 4"/>
+<text x="360.0" y="192" fill="#0b0b0b" font-size="14">the change</text>
+<text x="588" y="238" fill="#0b0b0b" text-anchor="middle" font-weight="600" font-size="19">nobody gets in for 14 s</text>
+<text x="24" y="348" fill="#0b0b0b" font-weight="600">Copy 2</text>
+<text x="24" y="369" fill="#0b0b0b" fill-opacity=".62" font-size="14">asks who is in the way</text>
+<rect x="250" y="333.6" width="23" height="36.4" rx="2" fill="#2a78d6"><title>second 1: 340 transactions a second</title></rect>
+<rect x="276" y="331.3" width="23" height="38.7" rx="2" fill="#2a78d6"><title>second 2: 361 transactions a second</title></rect>
+<rect x="302" y="331.5" width="23" height="38.5" rx="2" fill="#2a78d6"><title>second 3: 359 transactions a second</title></rect>
+<rect x="328" y="330.4" width="23" height="39.6" rx="2" fill="#2a78d6"><title>second 4: 370 transactions a second</title></rect>
+<rect x="354" y="334.2" width="23" height="35.8" rx="2" fill="#2a78d6"><title>second 5: 334 transactions a second</title></rect>
+<rect x="380" y="329.2" width="23" height="40.8" rx="2" fill="#2a78d6"><title>second 6: 381 transactions a second</title></rect>
+<rect x="406" y="308.9" width="23" height="61.1" rx="2" fill="#2a78d6"><title>second 7: 570 transactions a second</title></rect>
+<rect x="432" y="310.7" width="23" height="59.3" rx="2" fill="#2a78d6"><title>second 8: 553 transactions a second</title></rect>
+<rect x="458" y="307.6" width="23" height="62.4" rx="2" fill="#2a78d6"><title>second 9: 582 transactions a second</title></rect>
+<rect x="484" y="314.8" width="23" height="55.2" rx="2" fill="#2a78d6"><title>second 10: 515 transactions a second</title></rect>
+<rect x="510" y="324.0" width="23" height="46.0" rx="2" fill="#2a78d6"><title>second 11: 429 transactions a second</title></rect>
+<rect x="536" y="311.0" width="23" height="59.0" rx="2" fill="#2a78d6"><title>second 12: 550 transactions a second</title></rect>
+<rect x="562" y="308.7" width="23" height="61.3" rx="2" fill="#2a78d6"><title>second 13: 572 transactions a second</title></rect>
+<rect x="588" y="309.3" width="23" height="60.7" rx="2" fill="#2a78d6"><title>second 14: 566 transactions a second</title></rect>
+<rect x="614" y="309.2" width="23" height="60.8" rx="2" fill="#2a78d6"><title>second 15: 567 transactions a second</title></rect>
+<rect x="640" y="310.0" width="23" height="60.0" rx="2" fill="#2a78d6"><title>second 16: 560 transactions a second</title></rect>
+<rect x="666" y="306.4" width="23" height="63.6" rx="2" fill="#2a78d6"><title>second 17: 593 transactions a second</title></rect>
+<rect x="692" y="308.8" width="23" height="61.2" rx="2" fill="#2a78d6"><title>second 18: 571 transactions a second</title></rect>
+<rect x="718" y="320.1" width="23" height="49.9" rx="2" fill="#2a78d6"><title>second 19: 466 transactions a second</title></rect>
+<rect x="744" y="359.2" width="23" height="10.8" rx="2" fill="#2a78d6"><title>second 20: 101 transactions a second</title></rect>
+<rect x="770" y="331.7" width="23" height="38.3" rx="2" fill="#2a78d6"><title>second 21: 357 transactions a second</title></rect>
+<rect x="796" y="331.7" width="23" height="38.3" rx="2" fill="#2a78d6"><title>second 22: 357 transactions a second</title></rect>
+<rect x="822" y="329.7" width="23" height="40.3" rx="2" fill="#2a78d6"><title>second 23: 376 transactions a second</title></rect>
+<rect x="848" y="328.6" width="23" height="41.4" rx="2" fill="#2a78d6"><title>second 24: 386 transactions a second</title></rect>
+<rect x="874" y="329.8" width="23" height="40.2" rx="2" fill="#2a78d6"><title>second 25: 375 transactions a second</title></rect>
+<path d="M250 370.5H900" stroke="#c3c2b7"/>
+<path d="M504.8 292V370" stroke="#0b0b0b" stroke-dasharray="4 4"/>
+<text x="510.8" y="302" fill="#0b0b0b" font-size="14"></text>
+<text x="914" y="348" fill="#0b0b0b" font-weight="600">26 ms</text>
+<text x="914" y="368" fill="#0b0b0b" fill-opacity=".62" font-size="14">after ending it</text>
+<text x="24" y="418" fill="#0b0b0b" font-weight="600">In the way, in the copy and in the original: process 52, "monthly report", idle in transaction.</text>
+<text x="24" y="444" fill="#0b0b0b" >Then the original: 21 ms, 0 failed transactions, 0 seconds without one, from the first capture to the end.</text>
+</svg>

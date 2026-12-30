@@ -1,0 +1,158 @@
+{
+ "kind": "postgres",
+ "apart": 1000,
+ "plain": false,
+ "bulk": false,
+ "rounds": [
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.52,
+   "apart_ms": 2292.457,
+   "still_ms": [
+    130.537,
+    123.893,
+    243.897
+   ],
+   "under_way": 16,
+   "from_behind": 40,
+   "lost_between_servers": 0,
+   "tps": 251.2
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.02,
+   "apart_ms": 2181.579,
+   "still_ms": [
+    34.456,
+    59.37,
+    61.624
+   ],
+   "under_way": 16,
+   "from_behind": 43,
+   "lost_between_servers": 0,
+   "tps": 277.0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.98,
+   "apart_ms": 1986.559,
+   "still_ms": [
+    59.626,
+    55.313,
+    11.218
+   ],
+   "under_way": 19,
+   "from_behind": 41,
+   "lost_between_servers": 0,
+   "tps": 272.1
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.09,
+   "apart_ms": 1997.414,
+   "still_ms": [
+    59.726,
+    52.562,
+    11.245
+   ],
+   "under_way": 19,
+   "from_behind": 41,
+   "lost_between_servers": 0,
+   "tps": 268.2
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.87,
+   "apart_ms": 2059.563,
+   "still_ms": [
+    54.98,
+    52.663,
+    12.157
+   ],
+   "under_way": 19,
+   "from_behind": 42,
+   "lost_between_servers": 0,
+   "tps": 287.3
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.0,
+   "apart_ms": 1994.265,
+   "still_ms": [
+    57.895,
+    52.506,
+    11.14
+   ],
+   "under_way": 16,
+   "from_behind": 39,
+   "lost_between_servers": 0,
+   "tps": 308.9
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.77,
+   "apart_ms": 1996.048,
+   "still_ms": [
+    57.77,
+    48.142,
+    11.489
+   ],
+   "under_way": 16,
+   "from_behind": 42,
+   "lost_between_servers": 0,
+   "tps": 283.0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.78,
+   "apart_ms": 1988.667,
+   "still_ms": [
+    59.322,
+    47.807,
+    10.856
+   ],
+   "under_way": 16,
+   "from_behind": 41,
+   "lost_between_servers": 0,
+   "tps": 269.9
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.03,
+   "apart_ms": 2378.932,
+   "still_ms": [
+    379.911,
+    46.778,
+    838.644
+   ],
+   "under_way": 19,
+   "from_behind": 44,
+   "lost_between_servers": 0,
+   "tps": 274.4
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.87,
+   "apart_ms": 2005.762,
+   "still_ms": [
+    65.102,
+    52.808,
+    43.831
+   ],
+   "under_way": 16,
+   "from_behind": 40,
+   "lost_between_servers": 0,
+   "tps": 313.0
+  }
+ ]
+}

@@ -7,114 +7,122 @@
   {
    "fork": [],
    "original": [],
-   "fork_s": 0.64,
-   "apart_ms": 1233.432,
+   "fork_s": 0.62,
+   "apart_ms": 1576.463,
    "still_ms": [
-    128.089,
-    348.214,
-    346.308
+    127.096,
+    348.507,
+    411.935
    ],
    "under_way": 14,
-   "from_behind": 35,
-   "tps": 831.1
+   "from_behind": 37,
+   "lost_between_servers": 0,
+   "tps": 792.0
   },
   {
    "fork": [],
    "original": [],
-   "fork_s": 0.91,
-   "apart_ms": 1100.175,
+   "fork_s": 0.94,
+   "apart_ms": 1075.557,
    "still_ms": [
-    47.929,
-    55.695,
-    90.527
-   ],
-   "under_way": 14,
-   "from_behind": 35,
-   "tps": 808.0
-  },
-  {
-   "fork": [],
-   "original": [],
-   "fork_s": 0.6,
-   "apart_ms": 1085.376,
-   "still_ms": [
-    50.974,
-    63.321,
-    113.675
-   ],
-   "under_way": 14,
-   "from_behind": 30,
-   "tps": 735.0
-  },
-  {
-   "fork": [],
-   "original": [],
-   "fork_s": 0.64,
-   "apart_ms": 1042.27,
-   "still_ms": [
-    51.487,
-    50.358,
-    10.769
+    45.532,
+    55.681,
+    84.669
    ],
    "under_way": 14,
    "from_behind": 32,
-   "tps": 846.9
+   "lost_between_servers": 0,
+   "tps": 817.9
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.63,
+   "apart_ms": 1061.167,
+   "still_ms": [
+    49.692,
+    59.654,
+    116.264
+   ],
+   "under_way": 14,
+   "from_behind": 35,
+   "lost_between_servers": 0,
+   "tps": 714.0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.59,
+   "apart_ms": 1009.716,
+   "still_ms": [
+    46.906,
+    51.153,
+    8.698
+   ],
+   "under_way": 14,
+   "from_behind": 33,
+   "lost_between_servers": 0,
+   "tps": 812.1
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.64,
+   "apart_ms": 1118.139,
+   "still_ms": [
+    53.883,
+    57.221,
+    110.409
+   ],
+   "under_way": 14,
+   "from_behind": 30,
+   "lost_between_servers": 0,
+   "tps": 827.0
   },
   {
    "fork": [],
    "original": [],
    "fork_s": 0.66,
-   "apart_ms": 1087.22,
+   "apart_ms": 1001.087,
    "still_ms": [
-    55.255,
-    56.615,
-    105.455
+    52.271,
+    50.584,
+    9.205
    ],
-   "under_way": 14,
-   "from_behind": 34,
-   "tps": 849.0
+   "under_way": 12,
+   "from_behind": 31,
+   "lost_between_servers": 0,
+   "tps": 811.0
   },
   {
    "fork": [],
    "original": [],
    "fork_s": 0.65,
-   "apart_ms": 1007.38,
+   "apart_ms": 1020.605,
    "still_ms": [
-    53.612,
-    48.168,
-    9.73
-   ],
-   "under_way": 12,
-   "from_behind": 29,
-   "tps": 825.8
-  },
-  {
-   "fork": [],
-   "original": [],
-   "fork_s": 0.65,
-   "apart_ms": 1038.507,
-   "still_ms": [
-    54.618,
-    50.181,
-    9.95
+    53.271,
+    50.772,
+    10.048
    ],
    "under_way": 14,
-   "from_behind": 34,
-   "tps": 837.0
+   "from_behind": 31,
+   "lost_between_servers": 0,
+   "tps": 789.0
   },
   {
    "fork": [],
    "original": [],
-   "fork_s": 0.7,
-   "apart_ms": 1095.915,
+   "fork_s": 0.67,
+   "apart_ms": 1078.773,
    "still_ms": [
-    57.892,
-    54.775,
-    80.074
+    55.595,
+    54.416,
+    78.376
    ],
    "under_way": 12,
-   "from_behind": 26,
-   "tps": 839.9
+   "from_behind": 28,
+   "lost_between_servers": 0,
+   "tps": 789.0
   }
  ]
 }

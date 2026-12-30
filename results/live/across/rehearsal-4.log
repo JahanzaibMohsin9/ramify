@@ -1,0 +1,48 @@
+The original: a primary, a synchronous standby and a client, 820 transactions a second
+Captured while it runs:
+db           10.64.0.2       captured    3.9 ms after the first, stood still 143.2 ms:    0 packets under way kept,    0 from the future held
+standby      10.64.0.3       captured    0.0 ms after the first, stood still 130.9 ms:    2 packets under way kept,    0 from the future held
+client       10.64.0.4       captured    3.9 ms after the first, stood still 190.8 ms:    0 packets under way kept,    0 from the future held
+On a database restored from its disk the change takes 13 ms. Harmless, one would say
+Two forks of that second, up in 6.6 s, with every connection open
+   1 s   original   545 ████████         direct     568 ████████         careful    571 ████████
+   2 s   original   573 ████████         direct     561 ████████         careful    571 ████████
+   3 s   original   552 ████████         direct     556 ████████         careful    562 ████████
+  direct:  alter table pgbench_accounts add column note text
+   4 s   original   549 ████████         direct     555 ████████         careful    563 ████████
+   5 s   original   550 ████████         direct     296 ████             careful    589 ████████
+   6 s   original   633 █████████        direct       0 nobody gets in   careful    718 ██████████
+   7 s   original   684 ██████████       direct       0 nobody gets in   careful    720 ██████████
+   8 s   original   677 █████████        direct       0 nobody gets in   careful    758 ███████████
+   9 s   original   714 ██████████       direct       0 nobody gets in   careful    674 █████████
+  careful: gives up after 0.1 s, and finds in its way: 51 | monthly report | idle in transaction | 43 s
+  careful: ends process 51, and is done in 16 ms
+  10 s   original   713 ██████████       direct       0 nobody gets in   careful    542 ████████
+  11 s   original   719 ██████████       direct       0 nobody gets in   careful    728 ██████████
+  12 s   original   690 ██████████       direct       0 nobody gets in   careful    707 ██████████
+  13 s   original   658 █████████        direct       0 nobody gets in   careful    732 ██████████
+  14 s   original   678 ██████████       direct       0 nobody gets in   careful    678 ██████████
+  15 s   original   614 █████████        direct       0 nobody gets in   careful    743 ██████████
+  16 s   original   728 ██████████       direct       0 nobody gets in   careful    752 ███████████
+  17 s   original   703 ██████████       direct       0 nobody gets in   careful    699 ██████████
+  18 s   original   649 █████████        direct       0 nobody gets in   careful    716 ██████████
+  19 s   original   584 ████████         direct       0 nobody gets in   careful    597 ████████
+  direct:  given up after 15 s
+  20 s   original   331 █████            direct     194 ███              careful    423 ██████
+  21 s   original   581 ████████         direct     550 ████████         careful    563 ████████
+  22 s   original   568 ████████         direct     557 ████████         careful    560 ████████
+  23 s   original   520 ███████          direct     580 ████████         careful    593 ████████
+  24 s   original   576 ████████         direct     475 ███████          careful    583 ████████
+direct:   nobody got in for 14 s
+careful:  nobody got in for 0 s, 0 transactions failed, the column is there, the books balance
+In the original, in the way now: 51 | monthly report | idle in transaction | 59 s
+   1 s   original   691 ██████████
+   2 s   original   835 ████████████
+   3 s   original   810 ███████████
+  original: gives up after 0.1 s, and finds in its way: 51 | monthly report | idle in transaction | 62 s
+  original: ends process 51, and is done in 14 ms
+   4 s   original   626 █████████
+   5 s   original   783 ███████████
+   6 s   original   719 ██████████
+   7 s   original   526 ███████
+original: nobody got in for 0 s from the beginning to the end, 0 transactions failed, the books balance

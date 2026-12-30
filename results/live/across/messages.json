@@ -1,0 +1,328 @@
+{
+ "kind": "talk",
+ "apart": 40,
+ "plain": false,
+ "bulk": false,
+ "rounds": [
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.81,
+   "apart_ms": 113.643,
+   "still_ms": [
+    36.862,
+    27.218,
+    615.509
+   ],
+   "under_way": 637,
+   "from_behind": 5823,
+   "lost_between_servers": 0,
+   "udp_missing": 70,
+   "udp_refused": 321
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.83,
+   "apart_ms": 108.884,
+   "still_ms": [
+    12.153,
+    9.841,
+    60.19
+   ],
+   "under_way": 730,
+   "from_behind": 742,
+   "lost_between_servers": 0,
+   "udp_missing": 150,
+   "udp_refused": 350
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.98,
+   "apart_ms": 1947.144,
+   "still_ms": [
+    1105.785,
+    12.061,
+    637.92
+   ],
+   "under_way": 18035,
+   "from_behind": 21306,
+   "lost_between_servers": 0,
+   "udp_missing": 229,
+   "udp_refused": 453
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.93,
+   "apart_ms": 113.633,
+   "still_ms": [
+    15.065,
+    11.046,
+    86.851
+   ],
+   "under_way": 566,
+   "from_behind": 937,
+   "lost_between_servers": 0,
+   "udp_missing": 150,
+   "udp_refused": 449
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.03,
+   "apart_ms": 16.767,
+   "still_ms": [
+    260.026,
+    11.683,
+    245.34
+   ],
+   "under_way": 140,
+   "from_behind": 2673,
+   "lost_between_servers": 0,
+   "udp_missing": 130,
+   "udp_refused": 582
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.86,
+   "apart_ms": 106.112,
+   "still_ms": [
+    12.226,
+    14.537,
+    30.923
+   ],
+   "under_way": 611,
+   "from_behind": 413,
+   "lost_between_servers": 0,
+   "udp_missing": 22,
+   "udp_refused": 388
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.94,
+   "apart_ms": 92.882,
+   "still_ms": [
+    13.884,
+    12.511,
+    36.047
+   ],
+   "under_way": 488,
+   "from_behind": 358,
+   "lost_between_servers": 0,
+   "udp_missing": 35,
+   "udp_refused": 422
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.43,
+   "apart_ms": 93.749,
+   "still_ms": [
+    15.334,
+    13.678,
+    33.443
+   ],
+   "under_way": 456,
+   "from_behind": 310,
+   "lost_between_servers": 0,
+   "udp_missing": 111,
+   "udp_refused": 495
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.38,
+   "apart_ms": 92.927,
+   "still_ms": [
+    16.335,
+    12.961,
+    25.621
+   ],
+   "under_way": 483,
+   "from_behind": 266,
+   "lost_between_servers": 0,
+   "udp_missing": 83,
+   "udp_refused": 448
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.99,
+   "apart_ms": 154.185,
+   "still_ms": [
+    17.24,
+    12.934,
+    48.591
+   ],
+   "under_way": 729,
+   "from_behind": 695,
+   "lost_between_servers": 0,
+   "udp_missing": 68,
+   "udp_refused": 435
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.9,
+   "apart_ms": 116.399,
+   "still_ms": [
+    17.35,
+    11.466,
+    21.245
+   ],
+   "under_way": 608,
+   "from_behind": 401,
+   "lost_between_servers": 0,
+   "udp_missing": 46,
+   "udp_refused": 368
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.92,
+   "apart_ms": 95.919,
+   "still_ms": [
+    15.94,
+    13.138,
+    22.462
+   ],
+   "under_way": 600,
+   "from_behind": 315,
+   "lost_between_servers": 0,
+   "udp_missing": 109,
+   "udp_refused": 404
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.02,
+   "apart_ms": 108.033,
+   "still_ms": [
+    13.971,
+    12.793,
+    85.4
+   ],
+   "under_way": 502,
+   "from_behind": 1101,
+   "lost_between_servers": 0,
+   "udp_missing": 39,
+   "udp_refused": 485
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.24,
+   "apart_ms": 116.709,
+   "still_ms": [
+    18.642,
+    11.253,
+    37.503
+   ],
+   "under_way": 531,
+   "from_behind": 574,
+   "lost_between_servers": 0,
+   "udp_missing": 247,
+   "udp_refused": 544
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.38,
+   "apart_ms": 172.419,
+   "still_ms": [
+    21.294,
+    12.146,
+    39.555
+   ],
+   "under_way": 707,
+   "from_behind": 802,
+   "lost_between_servers": 0,
+   "udp_missing": 209,
+   "udp_refused": 648
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.03,
+   "apart_ms": 876.851,
+   "still_ms": [
+    1584.631,
+    13.584,
+    794.212
+   ],
+   "under_way": 7826,
+   "from_behind": 14806,
+   "lost_between_servers": 0,
+   "udp_missing": 109,
+   "udp_refused": 499
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.45,
+   "apart_ms": 125.079,
+   "still_ms": [
+    18.882,
+    12.498,
+    111.408
+   ],
+   "under_way": 732,
+   "from_behind": 1451,
+   "lost_between_servers": 0,
+   "udp_missing": 280,
+   "udp_refused": 584
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.14,
+   "apart_ms": 119.806,
+   "still_ms": [
+    16.361,
+    12.843,
+    57.579
+   ],
+   "under_way": 675,
+   "from_behind": 572,
+   "lost_between_servers": 0,
+   "udp_missing": 151,
+   "udp_refused": 561
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.98,
+   "apart_ms": 169.271,
+   "still_ms": [
+    24.44,
+    11.225,
+    25.501
+   ],
+   "under_way": 738,
+   "from_behind": 1324,
+   "lost_between_servers": 0,
+   "udp_missing": 80,
+   "udp_refused": 368
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.21,
+   "apart_ms": 244.751,
+   "still_ms": [
+    39.296,
+    11.269,
+    22.354
+   ],
+   "under_way": 1084,
+   "from_behind": 1343,
+   "lost_between_servers": 0,
+   "udp_missing": 212,
+   "udp_refused": 564
+  }
+ ]
+}

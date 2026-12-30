@@ -1,0 +1,359 @@
+{
+ "kind": "talk",
+ "apart": 40,
+ "plain": false,
+ "bulk": false,
+ "rounds": [
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.09,
+   "apart_ms": 95.12,
+   "still_ms": [
+    32.027,
+    31.387,
+    90.996
+   ],
+   "under_way": 274,
+   "from_behind": 488,
+   "lost_between_servers": 0,
+   "udp_missing": 46,
+   "udp_refused": 1078,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 2.73,
+   "apart_ms": 253.997,
+   "still_ms": [
+    56.208,
+    14.964,
+    96.188
+   ],
+   "under_way": 532,
+   "from_behind": 2349,
+   "lost_between_servers": 0,
+   "udp_missing": 96,
+   "udp_refused": 725,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.05,
+   "apart_ms": 212.586,
+   "still_ms": [
+    36.531,
+    16.0,
+    75.983
+   ],
+   "under_way": 322,
+   "from_behind": 1692,
+   "lost_between_servers": 0,
+   "udp_missing": 222,
+   "udp_refused": 916,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.38,
+   "apart_ms": 86.847,
+   "still_ms": [
+    39.707,
+    16.799,
+    168.533
+   ],
+   "under_way": 304,
+   "from_behind": 914,
+   "lost_between_servers": 0,
+   "udp_missing": 37,
+   "udp_refused": 858,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.53,
+   "apart_ms": 201.41,
+   "still_ms": [
+    39.362,
+    18.852,
+    64.784
+   ],
+   "under_way": 368,
+   "from_behind": 1075,
+   "lost_between_servers": 0,
+   "udp_missing": 82,
+   "udp_refused": 2057,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.61,
+   "apart_ms": 292.857,
+   "still_ms": [
+    30.825,
+    15.465,
+    50.099
+   ],
+   "under_way": 499,
+   "from_behind": 1688,
+   "lost_between_servers": 0,
+   "udp_missing": 68,
+   "udp_refused": 1800,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [
+    "udp 10.64.0.6 > 10.64.0.5: 1 missing"
+   ],
+   "fork_s": 3.72,
+   "apart_ms": 145.983,
+   "still_ms": [
+    44.412,
+    15.335,
+    78.213
+   ],
+   "under_way": 316,
+   "from_behind": 719,
+   "lost_between_servers": 0,
+   "udp_missing": 61,
+   "udp_refused": 2299,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.84,
+   "apart_ms": 419.087,
+   "still_ms": [
+    31.407,
+    12.017,
+    119.889
+   ],
+   "under_way": 839,
+   "from_behind": 2104,
+   "lost_between_servers": 0,
+   "udp_missing": 243,
+   "udp_refused": 946,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.48,
+   "apart_ms": 126.344,
+   "still_ms": [
+    25.885,
+    16.981,
+    47.358
+   ],
+   "under_way": 496,
+   "from_behind": 609,
+   "lost_between_servers": 0,
+   "udp_missing": 209,
+   "udp_refused": 1091,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.26,
+   "apart_ms": 215.804,
+   "still_ms": [
+    16.468,
+    11.078,
+    32.995
+   ],
+   "under_way": 652,
+   "from_behind": 755,
+   "lost_between_servers": 0,
+   "udp_missing": 147,
+   "udp_refused": 1715,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.17,
+   "apart_ms": 52.103,
+   "still_ms": [
+    34.251,
+    14.76,
+    39.581
+   ],
+   "under_way": 252,
+   "from_behind": 204,
+   "lost_between_servers": 0,
+   "udp_missing": 33,
+   "udp_refused": 950,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.48,
+   "apart_ms": 210.315,
+   "still_ms": [
+    36.523,
+    23.752,
+    27.821
+   ],
+   "under_way": 626,
+   "from_behind": 539,
+   "lost_between_servers": 0,
+   "udp_missing": 76,
+   "udp_refused": 1256,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.77,
+   "apart_ms": 170.609,
+   "still_ms": [
+    14.701,
+    13.526,
+    48.751
+   ],
+   "under_way": 762,
+   "from_behind": 786,
+   "lost_between_servers": 0,
+   "udp_missing": 206,
+   "udp_refused": 1023,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 4.79,
+   "apart_ms": 234.241,
+   "still_ms": [
+    27.139,
+    13.927,
+    26.65
+   ],
+   "under_way": 835,
+   "from_behind": 917,
+   "lost_between_servers": 0,
+   "udp_missing": 139,
+   "udp_refused": 1248,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.43,
+   "apart_ms": 170.394,
+   "still_ms": [
+    23.358,
+    14.535,
+    46.255
+   ],
+   "under_way": 692,
+   "from_behind": 704,
+   "lost_between_servers": 0,
+   "udp_missing": 131,
+   "udp_refused": 818,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 4.2,
+   "apart_ms": 153.787,
+   "still_ms": [
+    24.854,
+    11.296,
+    17.187
+   ],
+   "under_way": 445,
+   "from_behind": 496,
+   "lost_between_servers": 0,
+   "udp_missing": 58,
+   "udp_refused": 1229,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [
+    "udp 10.64.0.5 > 10.64.0.7: 28 missing",
+    "udp 10.64.0.6 > 10.64.0.7: 243 missing"
+   ],
+   "fork_s": 3.32,
+   "apart_ms": 208.895,
+   "still_ms": [
+    38.214,
+    17.225,
+    110.966
+   ],
+   "under_way": 640,
+   "from_behind": 1842,
+   "lost_between_servers": 0,
+   "udp_missing": 191,
+   "udp_refused": 550,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [
+    "udp 10.64.0.6 > 10.64.0.7: 171 missing"
+   ],
+   "fork_s": 3.65,
+   "apart_ms": 104.494,
+   "still_ms": [
+    38.635,
+    15.953,
+    212.677
+   ],
+   "under_way": 171,
+   "from_behind": 1696,
+   "lost_between_servers": 0,
+   "udp_missing": 163,
+   "udp_refused": 960,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [
+    "udp 10.64.0.6 > 10.64.0.5: 1 missing",
+    "udp 10.64.0.5 > 10.64.0.7: 2 missing",
+    "udp 10.64.0.6 > 10.64.0.7: 500 missing"
+   ],
+   "fork_s": 3.68,
+   "apart_ms": 346.08,
+   "still_ms": [
+    42.361,
+    16.552,
+    81.945
+   ],
+   "under_way": 845,
+   "from_behind": 1598,
+   "lost_between_servers": 0,
+   "udp_missing": 61,
+   "udp_refused": 898,
+   "tcp_late": 0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 3.74,
+   "apart_ms": 118.248,
+   "still_ms": [
+    13.472,
+    13.827,
+    17.868
+   ],
+   "under_way": 750,
+   "from_behind": 455,
+   "lost_between_servers": 0,
+   "udp_missing": 72,
+   "udp_refused": 1532,
+   "tcp_late": 0
+  }
+ ]
+}

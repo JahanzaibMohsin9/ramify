@@ -1,12 +1,39 @@
 # Ramify
 
-**Fork a whole running cluster, break each copy differently, and find the moment it was doomed.**
+**Fork a whole running cluster, across servers, with nothing installed in its machines, without stopping them together, and with every packet that was on the wire. Then ask the copy what you would never dare to ask the original.**
 
-**[Watch it, 3 minutes](https://jahanzaibmohsin9.github.io/ramify/#video)** · **[Open a real run](https://jahanzaibmohsin9.github.io/ramify/virtax.html)** · **[See it prove itself on GitHub](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52532950445)** · **[Run it](#run-it)** · **[Tutorial](docs/tutorial.md)**
+**[Watch it, 2½ minutes](https://jahanzaibmohsin9.github.io/ramify/#video)** · **[How it works](docs/live.md)** · **[See it run on GitHub's own machine](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52737422774)** · **[Run it](#run-it)** · **[What we found with forks](#part-two-what-we-found-with-forks)**
+
+[![A packet from db on one server goes through Virtax's own tunnel to standby on another. Programs in the kernels mark it as sent before or after db was captured.](docs/cut.svg)](docs/live.md)
+
+[Virtax](https://virtax.dev) forks one running machine in well under a second. `ramify-tap` does it for the network that machines make together. Take PostgreSQL 18 from its stock image: a primary on one server, its synchronous standby on another, and a client that writes all the time. The copy has the same addresses, the same processes, and every connection open, and it goes on where the original was.
+
+Nobody stops the cluster for it. Virtax captures one machine after another, up to two seconds apart. eBPF programs in the servers' kernels know for each packet whether its sender was captured before or after it was sent. They hold back what comes "from the future", keep what was under way, and give that to every copy. It is the cut of Chandy and Lamport (1985), for machines that do not know of it.
+
+| PostgreSQL 18 with a standby and `pgbench`, over two servers | Copies that went on whole | Originals that lost nothing |
+|---|---|---|
+| captured over two seconds, two such clusters at once | **20 of 20** | 20 of 20 |
+| captured just after a machine had moved to the other server while it ran | **10 of 10** | 10 of 10 |
+| every machine of the copy on the other server than its original | **10 of 10** | 10 of 10 |
+| the same captures without our programs, as a control | 0 of 8 | 8 of 8 |
+
+A copy is up in 0.9 s, or in 9 s when all its memory has to go to the other server first. Each machine stands still for its own capture: 55 ms in the middle, and one second at the worst. Debian 13 machines that boot by themselves are forked the same way, 5 of 5.
+
+[Every round, how it works, and what it does not do](docs/live.md).
+
+## Ask it something: try a change on the running system
+
+`alter table … add column` takes 12 ms on a restored backup. On the running system it can stop everything, if somebody has left a transaction open: the change waits for that one, and everyone else waits for the change. A backup cannot tell, as it has no users. A copy of the running system has them all.
+
+[![The original goes on. In copy 1 nobody gets in for 14 seconds after the change. In copy 2 the process in the way is found, ended, and the change is done.](docs/rehearsal.svg)](docs/live.md#try-a-change-on-a-running-system)
+
+[`scripts/rehearse`](scripts/rehearse) makes two copies of one second. In the first it just makes the change. In the second it asks who is in the way, ends that one, and makes the change. The copies have the original's memory, so **the process with the same number is in the way in the original too**, and the same steps work there: from the first capture to the end, no transaction fails. [You can watch this on GitHub's machine](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52737422774), and run it there yourself: fork this repository, and start the workflow `live`.
+
+# Part two: what we found with forks
+
+When a running cluster can be forked, one can break each copy differently, and ask when a failure became certain. `ramify explore` does that. It is the older half of this project, and captures in another way: with an agent in each machine, which can also cut its power, its network and its clock.
 
 [![Two of 15 futures of a running Virtax control plane break. Forks taken before the power cut are well, 12 of 12. Forks taken after it are broken, 12 of 12.](docs/picture.svg)](https://jahanzaibmohsin9.github.io/ramify/virtax.html)
-
-[Virtax](https://virtax.dev) forks one running machine in well under a second. Ramify does it for a *cluster*: every machine at one consistent instant, with the TCP connections between them still open. Three machines are a running cluster again [0.4 s](results/video/fork-after.cast) after the command.
 
 It found three new bugs. We reported them, and all three are fixed:
 
@@ -16,20 +43,7 @@ It found three new bugs. We reported them, and all three are fixed:
 | **Virtax** 0.1.20 | a leader that loses its power while it sends its state leaves the node it was sending to locked out, until that is restarted | [#2052](https://github.com/boxd-sh/virtax/issues/2052), fixed in 0.1.21 |
 | **rqlite** 10.11.0 | a node never starts again after a power cut | [#3205](https://github.com/rqlite/rqlite/issues/3205), the fix merged the same day |
 
-It also finds known bugs of etcd and PostgreSQL that it is not told of, and nothing in the releases that fixed them.
-
-## Fork a running cluster with nothing installed in it
-
-`ramify-tap` takes stock machines, such as PostgreSQL with a synchronous standby and a client that writes all the time, and makes a second cluster of them beside the first. The same addresses, every connection open, ready in 0.6 to 0.9 s. There is no agent in the machines and no overlay, and Virtax is unchanged. (A machine of the copy runs a small helper once, as it wakes, that gives it its old address back.)
-
-The machines are not stopped together either, and may be captured a whole second apart: programs in the server's kernel (eBPF) know for each packet whether its sender was captured before or after it was sent. They hold back what comes "from the future" until its receiver is captured too, keep what was under way, and give it to each copy. It is the cut of Chandy and Lamport (1985), for machines that do not know of it.
-
-| Three machines, captured while they work | With the cut | Without it |
-|---|---|---|
-| numbered messages over UDP and TCP, captures 40 ms apart | **16 of 16** forks whole | 0 of 8 |
-| PostgreSQL 18, captures up to 1.2 s apart | **16 of 16** forks whole | 0 of 8 |
-
-The original lost nothing in any of the 32, and each machine stood still for 40 ms (median; the longest 0.43 s). With three such clusters on the server at once: 36 of 36. On [GitHub's own machines](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52700147482): 10 of 10 with the cut, 0 of 10 without. [How it works, and what it does not do](docs/live.md).
+It also finds known bugs of etcd and PostgreSQL that it is not told of, and nothing in the releases that fixed them. [Open a real run](https://jahanzaibmohsin9.github.io/ramify/virtax.html), or [see it prove itself on GitHub](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52532950445).
 
 ## What it does
 
@@ -54,10 +68,12 @@ Ramify runs on a stock install, through the Rust SDK, and without Virtax there i
 
 | Virtax gives | Ramify makes of it |
 |---|---|
+| **Captures that a machine runs on after** | A cut through a running cluster, one machine at a time. |
+| **A network that is eBPF programs on taps, and a tunnel** | Ours stand beside them on the same hooks (tcx). They mark and hold packets on Virtax's own path, and change nothing of it. |
 | **Forks of running machines** | Every future, and every answer. The walk back above is 48 forks of a whole cluster. |
 | **Guest services** | An agent in each machine freezes the app, closes its network, numbers its packets, and serves it a drive that loses what was not flushed. |
 | **The guest module's log** | It says when a machine's snapshot was taken, so that the cluster goes on without waiting until it is stored. |
-| **Live moves** | A fault like any other: a machine changes servers under load, and all connections carry on. |
+| **Live moves** | A cluster is forked just after a member has changed servers. For the explorer a move is a fault like any other. |
 | **Points on several hosts** | Forks start on another server than their original. |
 | **Networks and labels** | Each fork has its own private network. All of Ramify's state is in labels, so there is no database to lose. |
 
@@ -173,7 +189,15 @@ ramify why      targets/etcd/defrag-3.5.5.toml runs/etcd-defrag-3.5.5-...    # a
 
 Each run writes `report.html`, one file that needs nothing else, with the tree of futures, the walk-back, the blame, and the messages it takes.
 
-By hand, for any cluster:
+To fork a running network from outside, with nothing in its machines, you need only `ramify-tap` on the servers:
+
+```bash
+ramify-tap capture mch_db mch_standby mch_client --journal shop.json    # they run on
+ramify-tap fork shop.json                                               # a second one beside it
+scripts/rehearse --apply                                                # or all of the example above, made from nothing
+```
+
+[How to run it on several servers](docs/live.md#run-it). By hand, for any cluster of Ramify's own:
 
 ```bash
 ramify up mirror.gcr.io/library/alpine:3.22 --members 3 -- sleep infinity
