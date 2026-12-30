@@ -1,0 +1,3 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1798611380, "command": "vx machine exec client -- tail -n 5 /pgb.log"}
+[0.0708, "o", "progress: 11.0 s, 808.1 tps, lat 4.943 ms stddev 3.283, 0 failed\r\nprogress: 12.0 s, 990.0 tps, lat 4.032 ms stddev 0.856, 0 failed\r\nprogress: 13.0 s, 899.0 tps, lat 4.441 ms stddev 1.084, 0 failed\r\nprogress: 14.0 s, 881.0 tps, lat 4.541 ms stddev 0.961, 0 failed\r\nprogress: 15.0 s, 854.0 tps, lat 4.678 ms stddev 0.886, 0 failed\r\n"]
+[0.0748, "x", 0]

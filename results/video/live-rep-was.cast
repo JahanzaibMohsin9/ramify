@@ -1,0 +1,4 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1798611380, "command": "psql"}
+[0.319, "o", " client_addr |   state   | sync_state | connected_since "]
+[0.3192, "o", "\r\n-------------+-----------+------------+-----------------\r\n 10.64.0.13  | streaming | sync       | 06:16:01\r\n(1 row)\r\n\r\n"]
+[0.327, "x", 0]

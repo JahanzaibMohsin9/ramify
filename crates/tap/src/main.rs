@@ -35,6 +35,9 @@ enum Command {
         /// The net that joins them, as the machines call it; needed when they have more than one.
         #[arg(long)]
         net: Option<String>,
+        /// Prints all numbers, for a program.
+        #[arg(long)]
+        json: bool,
         /// Only for comparison: captures them just so, without the cut.
         #[arg(long)]
         plain: bool,
@@ -58,8 +61,8 @@ enum Command {
 async fn main() -> Result<()> {
     let client = Client::from_env().await?;
     match Command::parse() {
-        Command::Capture { machines, journal, apart, net, plain } => {
-            capture(&client, &machines, &journal, &How { apart, net, plain }).await
+        Command::Capture { machines, journal, apart, net, json, plain } => {
+            capture(&client, &machines, &journal, &How { apart, net, json, plain }).await
         }
         Command::Fork { journal, outside, forget_under_way } => {
             let mut journal = Journal::read(&journal)?;
@@ -88,6 +91,7 @@ fn value() -> u32 {
 struct How {
     apart: u64,
     net: Option<String>,
+    json: bool,
     plain: bool,
 }
 
@@ -149,7 +153,19 @@ async fn capture(client: &Client, ids: &[String], path: &Path, how: &How) -> Res
         let (under_way, went) = went?;
         for ((machine, point), went) in machines.iter_mut().zip(&taken).zip(&went) {
             machine.point.clone_from(point);
-            println!("{} {point} {}", machine.address, serde_json::to_string(went)?);
+            if how.json {
+                println!("{} {point} {}", machine.address, serde_json::to_string(went)?);
+            } else {
+                println!(
+                    "{:<12} {:<15} captured {:>6.1} ms after the first, stood still {:>5.1} ms: {:>4} packets under way kept, {:>4} from the future held",
+                    machine.name,
+                    machine.address,
+                    went.stopped_after_us as f64 / 1000.0,
+                    went.stood_still_us as f64 / 1000.0,
+                    went.under_way,
+                    went.from_behind
+                );
+            }
         }
         for point in &taken {
             kept(client, point).await?;
@@ -225,7 +241,6 @@ async fn fork_of(client: &Client, journal: &Journal, name: &str, outside: bool) 
     let mut paths =
         Arc::into_inner(paths).and_then(|paths| paths.into_inner().ok()).context("the programs are in use")?;
     let taps: Vec<u32> = asked.iter().map(|(_, _, tap)| *tap).collect();
-    println!("taps after {:?}", begun.elapsed());
     let cards = journal
         .machines
         .iter()
@@ -253,11 +268,15 @@ async fn fork_of(client: &Client, journal: &Journal, name: &str, outside: bool) 
     .await;
     drop(says);
     let waited = serve.await?;
-    let (dressed, waited) = (dressed?, waited?);
-    for (at, (id, is, _)) in asked.iter().enumerate() {
+    let dressed = dressed?;
+    waited?;
+    for (at, (id, _, _)) in asked.iter().enumerate() {
         println!(
-            "{} {id} {is} ready after {:?}, {} were under way, {} waited",
-            had[at], dressed[at], given[at], waited[at]
+            "{:<12} {:<15} {id} ready after {:.2} s, got {:>4} packets that were under way",
+            journal.machines[at].name,
+            had[at],
+            dressed[at].as_secs_f64(),
+            given[at]
         );
     }
     match paths.lost(taps.len())? {

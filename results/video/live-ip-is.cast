@@ -1,0 +1,5 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1798611381, "command": "ip"}
+[0.0206, "o", "10.64.0.12      db\r\n"]
+[0.0213, "o", "10.64.0.13      standby\r\n"]
+[0.0283, "o", "Wed Dec 30 06:16:21 AM UTC 2026\r\n"]
+[0.0297, "x", 0]

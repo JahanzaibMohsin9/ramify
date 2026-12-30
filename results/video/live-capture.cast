@@ -1,0 +1,3 @@
+{"version": 2, "width": 220, "height": 40, "timestamp": 1798611367, "command": "ramify-tap capture db standby client --journal shop.json --apart 500"}
+[2.0923, "o", "db           10.64.0.12      captured    0.0 ms after the first, stood still 120.3 ms:   14 packets under way kept,    0 from the future held\r\nstandby      10.64.0.13      captured  496.6 ms after the first, stood still 342.4 ms:    0 packets under way kept,    3 from the future held\r\nclient       10.64.0.14      captured 1316.3 ms after the first, stood still 347.4 ms:    0 packets under way kept,   29 from the future held\r\n"]
+[7.585, "x", 0]

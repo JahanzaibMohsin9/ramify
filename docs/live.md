@@ -2,7 +2,7 @@
 
 `ramify-tap` captures a network of Virtax machines while it runs, and brings up a copy of it beside the original. The copy has the same addresses, its connections are open, and what was on the wire arrives.
 
-There is no agent in the machines, no overlay between them, and Virtax is as it comes. Nothing waits for the slowest machine: each is captured when Virtax gets to it, even a second after the first, and together the captures are still a state that the network can have been in. All of this is done from the server, by programs in its kernel (eBPF).
+There is no agent in the machines, no overlay between them, and Virtax is as it comes. The machines are never stopped together: each is captured when Virtax gets to it, even a second after the first, and together the captures are still a state that the network can have been in. All of this is done from the server, by programs in its kernel (eBPF).
 
 ```bash
 ramify-tap capture mch_db mch_standby mch_client --journal shop.json     # they run on
@@ -98,7 +98,8 @@ The points that a capture makes are Virtax's own, named `ramify-tap`; remove the
 
 - **One worker.** All machines of the network have to be on the same server. The rest of Ramify works across several.
 - **One net for each machine** in the copy: the one that joins them.
-- **A machine does stand still for its own capture**, as with any capture of Virtax: 50 ms in the middle, and up to a third of a second when it was busy. What is gone is waiting for the others.
+- **A machine does stand still for its own capture**, as with any capture of Virtax: 50 ms in the middle, and up to a third of a second when it was busy. What is gone is standing still until the last one is done.
+- **What a captured machine says to one that is not yet captured waits until that is done.** Asked all at once, as `ramify-tap` does unless told otherwise, that is a matter of some tens to some hundreds of milliseconds. With captures a second apart, as in one of our tests, a client that needs an answer from the first machine waits for that second, in the original too.
 - **In a copy, a machine from an image cannot send for a moment** while Virtax's init sets its address and we set it back. TCP does not mind. A program that sends UDP is told that the network is unreachable, some hundred times in our test that sends without a break, and a few datagrams get lost. In a machine with a system of its own, Virtax replaces the card, and it takes longer.
 - It is not a replay: the copies go their own ways from that instant on.
 - What machines share in other ways than by IPv4 on this network, such as a disk, or a server outside, is not part of the cut.

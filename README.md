@@ -18,11 +18,11 @@ It found three new bugs. We reported them, and all three are fixed:
 
 It also finds known bugs of etcd and PostgreSQL that it is not told of, and nothing in the releases that fixed them.
 
-## A cluster that never stops, and has nothing installed in it
+## Fork a running cluster with nothing installed in it
 
 `ramify-tap` takes stock machines, such as PostgreSQL with a synchronous standby and a client that writes all the time, and makes a second cluster of them beside the first. The same addresses, every connection open, ready in 0.6 to 0.8 s. There is no agent in the machines and no overlay, and Virtax is unchanged.
 
-Nobody waits for anybody either. The machines may be captured a whole second apart: programs in the server's kernel (eBPF) know for each packet whether its sender was captured before or after it was sent. They hold back what comes "from the future", keep what was under way, and give it to each copy. It is the cut of Chandy and Lamport (1985), for machines that do not know of it.
+The machines are not stopped together either, and may be captured a whole second apart: programs in the server's kernel (eBPF) know for each packet whether its sender was captured before or after it was sent. They hold back what comes "from the future" until its receiver is captured too, keep what was under way, and give it to each copy. It is the cut of Chandy and Lamport (1985), for machines that do not know of it.
 
 | Three machines, captured while they work | With the cut | Without it |
 |---|---|---|

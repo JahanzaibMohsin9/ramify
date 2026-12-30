@@ -7,6 +7,7 @@ talk      three busybox machines, each sending each other numbered messages over
 postgres  a PostgreSQL primary, a synchronous standby, and a client that writes all the time
 
 --plain is the control: the same captures without the cut. It is expected to break, and the test then says how.
+--keep only makes the machines and leaves them, to try ramify-tap by hand.
 It needs vx and its environment, sudo, and the programs built (see docs/live.md). It removes what it makes.
 """
 import argparse, json, os, re, struct, subprocess, sys, time
@@ -171,7 +172,7 @@ class Cluster:
         before, _ = look(self.machines, False, {"machines": [{"address": f"machine {at + 1}"} for at in range(3)], "under_way": []})
         if before:
             raise SystemExit(f"the cluster is not well before the capture: {before}")
-        said = tap("capture", *self.machines, "--journal", path, "--apart", str(apart), *(["--plain"] if plain else []))
+        said = tap("capture", *self.machines, "--json", "--journal", path, "--apart", str(apart), *(["--plain"] if plain else []))
         went = [json.loads(line[line.index("{"):]) for line in said.splitlines() if "{" in line]
         run("sudo", "chmod", "a+r", path)
         with open(path) as journal:
@@ -180,7 +181,7 @@ class Cluster:
         said = tap("fork", path)
         took = time.time() - begun
         name = re.search(r"^fork (\S+)", said)[1]
-        forks = re.findall(r"^\S+ (mch_\S+) .*ready after", said, re.M)
+        forks = re.findall(r"(mch_\S+) ready after", said)
         try:
             wrong, more = look(forks, True, journal)
         finally:
@@ -215,16 +216,21 @@ def main():
     asks.add_argument("--plain", action="store_true")
     asks.add_argument("--bulk", action="store_true", help="TCP sends as much as goes through")
     asks.add_argument("--cpus", type=int, default=2, help="of each machine")
+    asks.add_argument("--keep", action="store_true", help="make the machines, say which they are, and leave them")
     asks.add_argument("--json")
     how = asks.parse_args()
     cluster, rounds = Cluster(how.kind, how.bulk, how.cpus), []
     try:
         cluster.make()
+        if how.keep:
+            print(*cluster.machines)
+            return
         for at in range(how.rounds):
             rounds.append(cluster.round(how.apart, how.plain))
             print(f"round {at + 1}: {json.dumps(rounds[-1])}", flush=True)
     finally:
-        cluster.remove()
+        if not how.keep:
+            cluster.remove()
     good = sum(not one["fork"] for one in rounds)
     whole = sum(not one["original"] for one in rounds)
     print(f"{how.kind}{' plain' if how.plain else ''}, {how.apart} ms apart: {good} of {len(rounds)} forks are whole, {whole} of {len(rounds)} originals untouched")
