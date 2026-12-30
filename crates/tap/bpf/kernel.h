@@ -64,6 +64,32 @@ struct frame {
 
 _Static_assert(sizeof(struct frame) == 40, "src/wire.rs reads it");
 
+#define ETH_IP bpf_htons(0x0800)
+#define ETH_ARP bpf_htons(0x0806)
+
+struct ethernet {
+	__u8 to[6], from[6];
+	__be16 kind;
+} __attribute__((packed));
+struct arp {
+	__be16 hardware, protocol;
+	__u8 lengths[2];
+	__be16 operation;
+	__u8 sender_mac[6];
+	__be32 sender;
+	__u8 target_mac[6];
+	__be32 target;
+} __attribute__((packed));
+struct ip {
+	__u8 version, tos;
+	__be16 length, id, fragment;
+	__u8 ttl, protocol;
+	__be16 sum;
+	__be32 from, to;
+} __attribute__((packed));
+
+#define IP (sizeof(struct ethernet))
+
 #define CHUNK 2048
 #define MOST_CHUNKS 33
 

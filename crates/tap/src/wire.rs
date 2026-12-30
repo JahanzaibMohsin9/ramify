@@ -21,7 +21,22 @@ pub struct Packet {
     /// The kernel's clock when it came by.
     pub at: u64,
     pub offload: [u8; OFFLOAD],
+    #[serde(with = "text")]
     pub bytes: Vec<u8>,
+}
+
+/// Bytes as base64, in a journal and between servers.
+mod text {
+    use base64::prelude::{BASE64_STANDARD, Engine};
+    use serde::{Deserialize, Deserializer, Serializer, de::Error};
+
+    pub fn serialize<S: Serializer>(bytes: &[u8], into: S) -> Result<S::Ok, S::Error> {
+        into.serialize_str(&BASE64_STANDARD.encode(bytes))
+    }
+
+    pub fn deserialize<'a, D: Deserializer<'a>>(from: D) -> Result<Vec<u8>, D::Error> {
+        BASE64_STANDARD.decode(String::deserialize(from)?).map_err(D::Error::custom)
+    }
 }
 
 pub fn word(from: &[u8], at: usize) -> u32 {
@@ -152,6 +167,13 @@ mod tests {
         offload[6..8].copy_from_slice(&34_u16.to_ne_bytes());
         let packet = Packet::read(&frame(offload, &bytes)).unwrap();
         assert_eq!(packet.offload[2..4], 66_u16.to_ne_bytes());
+    }
+
+    #[test]
+    fn a_packet_comes_out_of_a_journal_as_it_went_in() {
+        let packet = Packet::read(&frame([3; OFFLOAD], &[0, 255, 7])).unwrap();
+        let back: Packet = serde_json::from_str(&serde_json::to_string(&packet).unwrap()).unwrap();
+        assert_eq!((back.bytes, back.offload, back.at), (packet.bytes, packet.offload, packet.at));
     }
 
     #[test]

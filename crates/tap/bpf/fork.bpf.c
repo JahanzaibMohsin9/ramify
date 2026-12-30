@@ -6,6 +6,9 @@
  * from tap to tap under the old addresses, and never meet the others. What goes to the world outside gets the new
  * address on its way out, and the old one on its way in, so Virtax's own programs and rules hold for it as ever.
  *
+ * Between machines on two servers a packet travels under the new addresses, for that is what Virtax's tunnel carries,
+ * and gets the old ones back before the receiver sees it.
+ *
  * A machine that is not ready yet, or has not had what was under way when it was captured, is given nothing: what the
  * others send it waits, and comes after that.
  */
@@ -15,12 +18,10 @@ char LICENSE[] SEC("license") = "GPL";
 
 #define PEERS 64
 #define HELD 2
-#define ETH_IP bpf_htons(0x0800)
-#define ETH_ARP bpf_htons(0x0806)
 
 struct peer {
 	__be32 was, is;		/* its address before the fork, and the one that Virtax gave it */
-	__u32 tap;
+	__u32 tap;		/* 0 when it is on another server, or not known yet */
 	__u32 open;		/* it has what was under way */
 	__u32 holding;		/* packets for it wait with the user */
 	__u32 lost;
@@ -29,6 +30,8 @@ struct peer {
 	__u64 sent, waited;
 	__u32 filled;		/* what waited in its queue when the user last gave it a packet */
 	__u32 settled;		/* 1 when it was told its address (DHCP), 2 when it has used it since */
+	__u32 there;		/* it is on another server, where its programs are in place */
+	__u32 unused;
 };
 
 struct {
@@ -50,29 +53,6 @@ struct {
 	__uint(max_entries, 256 << 20);
 } out SEC(".maps");
 
-struct ethernet {
-	__u8 to[6], from[6];
-	__be16 kind;
-} __attribute__((packed));
-struct arp {
-	__be16 hardware, protocol;
-	__u8 lengths[2];
-	__be16 operation;
-	__u8 sender_mac[6];
-	__be32 sender;
-	__u8 target_mac[6];
-	__be32 target;
-} __attribute__((packed));
-struct ip {
-	__u8 version, tos;
-	__be16 length, id, fragment;
-	__u8 ttl, protocol;
-	__be16 sum;
-	__be32 from, to;
-} __attribute__((packed));
-
-#define IP (sizeof(struct ethernet))
-
 /* Puts another address in the place of one, and mends both checksums. */
 static __always_inline void address(struct __sk_buff *skb, struct ip *ip, __u32 at, __be32 was, __be32 is)
 {
@@ -86,6 +66,17 @@ static __always_inline void address(struct __sk_buff *skb, struct ip *ip, __u32 
 	}
 	bpf_l3_csum_replace(skb, IP + __builtin_offsetof(struct ip, sum), was, is, 4);
 	bpf_skb_store_bytes(skb, IP + at, &is, 4, 0);
+}
+
+static __always_inline void held(struct __sk_buff *skb, struct peer *for_whom, __u32 to, __u32 from)
+{
+	__sync_fetch_and_add(&for_whom->holding, 1);
+	if (copied(skb, &out, HELD, to, from, 0, bpf_ktime_get_ns())) {
+		__sync_fetch_and_add(&for_whom->waited, 1);
+		return;
+	}
+	__sync_fetch_and_sub(&for_whom->holding, 1);
+	__sync_fetch_and_add(&for_whom->lost, 1);
 }
 
 static __always_inline int answer(struct __sk_buff *skb, struct peer *own)
@@ -251,45 +242,68 @@ int from_the_machine(struct __sk_buff *skb)
 		}
 	}
 	other = bpf_map_lookup_elem(&peers, to);
-	if (!other)
+	if (!other || (ip.from != own->was && ip.from != own->is))
 		return TCX_DROP;
+	if (other->there) {
+		if (ip.from != own->is)
+			address(skb, &ip, __builtin_offsetof(struct ip, from), own->was, own->is);
+		if (ip.to != other->is)
+			address(skb, &ip, __builtin_offsetof(struct ip, to), other->was, other->is);
+		/* Virtax takes no other hardware address from this machine. */
+		head.from[0] = 2;
+		head.from[1] = 0;
+		__builtin_memcpy(head.from + 2, &own->is, 4);
+		bpf_skb_store_bytes(skb, 0, &head, sizeof(head), 0);
+		return TCX_NEXT;
+	}
 	if (ip.from == own->is)
 		address(skb, &ip, __builtin_offsetof(struct ip, from), own->is, own->was);
-	else if (ip.from != own->was)
-		return TCX_DROP;
 	if (ip.to != other->was)
 		address(skb, &ip, __builtin_offsetof(struct ip, to), other->is, other->was);
 	__builtin_memcpy(head.from, own->gateway, 6);
 	__builtin_memcpy(head.to, other->mac, 6);
 	bpf_skb_store_bytes(skb, 0, &head, sizeof(head), 0);
-	if (other->open && !other->holding)
+	if (other->tap && other->open && !other->holding)
 		return bpf_redirect(other->tap, 0);
-	__sync_fetch_and_add(&other->holding, 1);
-	if (copied(skb, &out, HELD, *to, *index, 0, bpf_ktime_get_ns())) {
-		__sync_fetch_and_add(&other->waited, 1);
-		return TCX_DROP;
-	}
-	__sync_fetch_and_sub(&other->holding, 1);
-	__sync_fetch_and_add(&other->lost, 1);
+	held(skb, other, *to, *index);
 	return TCX_DROP;
 }
 
 SEC("classifier")
 int from_outside(struct __sk_buff *skb)
 {
-	__u32 at = skb->ifindex, *index = bpf_map_lookup_elem(&taps, &at);
+	__u32 at = skb->ifindex, by = skb->ingress_ifindex, *index = bpf_map_lookup_elem(&taps, &at), *from;
+	struct peer *own, *other;
 	struct ethernet head;
-	struct peer *own;
 	struct ip ip;
 
 	if (!index)
 		return TCX_NEXT;
 	own = bpf_map_lookup_elem(&peers, index);
-	if (own && !skb->ingress_ifindex)
+	if (own && !by)
 		own->filled = filled(skb);
+	/* From another machine of the fork on this server: as it should be already. */
+	if (by != at && bpf_map_lookup_elem(&taps, &by))
+		return TCX_NEXT;
 	if (!own || bpf_skb_load_bytes(skb, 0, &head, sizeof(head)) || head.kind != ETH_IP ||
 	    bpf_skb_load_bytes(skb, IP, &ip, sizeof(ip)))
 		return TCX_NEXT;
+	from = by && by != at ? bpf_map_lookup_elem(&are, &ip.from) : 0;
+	other = from && *from != *index ? bpf_map_lookup_elem(&peers, from) : 0;
+	if (other && !other->tap) {
+		/* From one on another server. */
+		if (ip.to != own->is)
+			return TCX_DROP;
+		address(skb, &ip, __builtin_offsetof(struct ip, from), other->is, other->was);
+		address(skb, &ip, __builtin_offsetof(struct ip, to), own->is, own->was);
+		__builtin_memcpy(head.from, own->gateway, 6);
+		__builtin_memcpy(head.to, own->mac, 6);
+		bpf_skb_store_bytes(skb, 0, &head, sizeof(head), 0);
+		if (own->open && !own->holding)
+			return TCX_NEXT;
+		held(skb, own, *index, *from);
+		return TCX_DROP;
+	}
 	if (between(skb, &ip, 67, 68)) {
 		/* Virtax's answer has no checksum but that of IP. */
 		instead(skb, DHCP + DHCP_CLIENT_IS, own->is, own->was);

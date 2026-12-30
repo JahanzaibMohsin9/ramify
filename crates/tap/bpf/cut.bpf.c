@@ -3,9 +3,15 @@
  * A consistent cut through machines that keep running, after Chandy and Lamport (1985) and Lai and Yang (1987).
  *
  * Every machine is captured by Virtax on its own, and none waits for another. A packet belongs to one side of the cut:
- * that which its sender was on when it sent it. No mark goes on the wire for that. A machine's sending stops and starts
- * with two calls of its monitor to vhost-net, and between them it is captured. So its side changes there, when nothing
- * of it is under way, and whoever delivers its packets on this server reads it.
+ * that which its sender was on when it sent it. A machine's sending stops and starts with two calls of its monitor to
+ * vhost-net, and between them it is captured. So its side changes there, when nothing of it is under way, and whoever
+ * delivers its packets on this server reads it.
+ *
+ * To another server the packet itself carries its side, in the hardware address that it is sent to. Virtax carries a
+ * machine's whole frame through its tunnel, does not look at that address, and writes the receiver's own over it at the
+ * end. So nothing of it is ever seen by a machine, no checksum changes, and where the kernel joins or splits packets it
+ * keeps the two sides apart. What was sent before the cut is counted at both ends: only when the numbers agree is it
+ * known that nothing of it is on the wire any more.
  *
  *   - sent before, not yet received: under way at the cut. Kept, for the forks get it again.
  *   - sent after, and the receiver is not captured yet: from the future. Held back until it is.
@@ -34,7 +40,7 @@ struct member {
 	__u64 tun;
 	__u64 packets, bytes;	/* what was kept, to be measured */
 	__u32 filled;		/* what waited in its queue when the user last gave it a packet */
-	__u32 unused;
+	__u32 here;		/* 1 when it runs on this server */
 };
 
 struct {
@@ -51,6 +57,33 @@ struct {
 	__type(key, __u32);
 	__type(value, __u32);
 } taps SEC(".maps"), monitors SEC(".maps");
+/* The addresses of a member, two when it is in a fork. */
+struct {
+	__uint(type, BPF_MAP_TYPE_HASH);
+	__uint(max_entries, 2 * MEMBERS);
+	__type(key, __u32);
+	__type(value, __u32);
+} addresses SEC(".maps");
+/* For each two members, sender first, how much went out of here to another server, and how much came from one: all that
+ * was sent before the cut, as segments. */
+struct {
+	__uint(type, BPF_MAP_TYPE_ARRAY);
+	__uint(max_entries, MEMBERS * MEMBERS);
+	__type(key, __u32);
+	__type(value, __u64);
+} went SEC(".maps"), came SEC(".maps");
+struct capture {
+	__u32 number;		/* tells it from others, 24 bits */
+	__u32 colours;		/* 1 when senders are to mark their packets: all receivers are ready then */
+	__u8 gateway[8];	/* the hardware address that machines send to */
+};
+struct {
+	__uint(type, BPF_MAP_TYPE_ARRAY);
+	__uint(max_entries, 1);
+	__uint(map_flags, BPF_F_MMAPABLE);
+	__type(key, __u32);
+	__type(value, struct capture);
+} captures SEC(".maps");
 struct call {
 	__u32 member, queue;
 	__s32 file;
@@ -83,13 +116,104 @@ static __always_inline void say(__u32 kind, __u32 member, __u64 at)
 	bpf_ringbuf_output(&out, &word, sizeof(word), 0);
 }
 
+/* The hardware address that says a packet's side: one of nobody's, its side, and the capture's number. */
+#define MARKED_0 0x02
+#define MARKED_1 0x72
+
+static __always_inline void marks(__u8 *to, __u32 number, __u32 after)
+{
+	to[0] = MARKED_0;
+	to[1] = MARKED_1;
+	to[2] = after;
+	to[3] = number >> 16;
+	to[4] = number >> 8;
+	to[5] = number;
+}
+
+/* How many segments a packet is on the wire. They may arrive joined in other ways than they were sent. */
+static __always_inline __u32 segments(struct __sk_buff *skb, __u8 version, __u8 protocol)
+{
+	__u32 above = IP + (version & 15) * 4, size = skb->gso_size, bytes;
+	__u8 own = 8;
+
+	if (!size)
+		return 1;
+	if (protocol == 6) {
+		if (bpf_skb_load_bytes(skb, above + 12, &own, 1))
+			return 1;
+		own = (own >> 4) * 4;
+	}
+	bytes = skb->len - above - own;
+	return bytes ? (bytes + size - 1) / size : 1;
+}
+
+static __always_inline void counts(void *map, struct __sk_buff *skb, struct ip *ip, __u32 from, __u32 to)
+{
+	__u32 both = from * MEMBERS + to;
+	__u64 *count = bpf_map_lookup_elem(map, &both);
+
+	if (count)
+		__sync_fetch_and_add(count, segments(skb, ip->version, ip->protocol));
+}
+
+/* What a machine here sends to one on another server says which side of the cut it is from. */
+SEC("classifier")
+int from_the_machine(struct __sk_buff *skb)
+{
+	__u32 at = skb->ifindex, first = 0, after;
+	__u32 *from = bpf_map_lookup_elem(&taps, &at), *to;
+	struct capture *capture = bpf_map_lookup_elem(&captures, &first);
+	struct member *sender, *receiver;
+	struct ethernet head;
+	struct ip ip;
+
+	if (!from || !capture || !capture->colours || bpf_skb_load_bytes(skb, 0, &head, sizeof(head)) ||
+	    head.kind != ETH_IP || bpf_skb_load_bytes(skb, IP, &ip, sizeof(ip)))
+		return TCX_NEXT;
+	to = bpf_map_lookup_elem(&addresses, &ip.to);
+	receiver = to ? bpf_map_lookup_elem(&members, to) : 0;
+	sender = bpf_map_lookup_elem(&members, from);
+	if (!receiver || receiver->here || !sender)
+		return TCX_NEXT;
+	after = sender->after;
+	marks(head.to, capture->number, after);
+	if (bpf_skb_store_bytes(skb, 0, head.to, 6, 0))
+		return TCX_NEXT;
+	if (!after)
+		counts(&went, skb, &ip, *from, *to);
+	return TCX_NEXT;
+}
+
+#define COLOUR 0x72616d00
+
+/* Where packets come out of Virtax's tunnel: takes the mark off, and remembers it until the machine's tap. */
+SEC("classifier")
+int from_other_servers(struct __sk_buff *skb)
+{
+	__u32 first = 0;
+	struct capture *capture = bpf_map_lookup_elem(&captures, &first);
+	__u8 to[6], marked[6];
+
+	if (!capture || bpf_skb_load_bytes(skb, 0, to, 6) || to[0] != MARKED_0 || to[1] != MARKED_1)
+		return TCX_NEXT;
+	marks(marked, capture->number, to[2]);
+	/* Another capture's is for that one's programs. */
+	if (__builtin_memcmp(to, marked, 6))
+		return TCX_NEXT;
+	skb->mark = COLOUR | (to[2] & 1);
+	__builtin_memcpy(to, capture->gateway, 6);
+	bpf_skb_store_bytes(skb, 0, to, 6, 0);
+	return TCX_NEXT;
+}
+
 SEC("classifier")
 int to_the_machine(struct __sk_buff *skb)
 {
-	__u32 at = skb->ifindex, by = skb->ingress_ifindex, number;
+	__u32 at = skb->ifindex, by = skb->ingress_ifindex, number, colour = skb->mark;
 	__u32 *to = bpf_map_lookup_elem(&taps, &at), *from = bpf_map_lookup_elem(&taps, &by);
 	struct member *receiver, *sender;
 	bool before, open;
+	struct ip ip;
 	__u64 now;
 
 	/* What does not come from a member is no message of the cluster, and passes as ever. */
@@ -98,14 +222,30 @@ int to_the_machine(struct __sk_buff *skb)
 	receiver = bpf_map_lookup_elem(&members, to);
 	if (receiver && !by)
 		receiver->filled = filled(skb);
-	if (!from)
+	if (!receiver || !by)
 		return TCX_NEXT;
-	sender = bpf_map_lookup_elem(&members, from);
-	if (!receiver || !sender)
-		return TCX_NEXT;
+	if (!from) {
+		if (skb->protocol != ETH_IP || bpf_skb_load_bytes(skb, IP, &ip, sizeof(ip)))
+			return TCX_NEXT;
+		from = bpf_map_lookup_elem(&addresses, &ip.from);
+		if (!from)
+			return TCX_NEXT;
+		sender = bpf_map_lookup_elem(&members, from);
+		if (!sender || sender->here)
+			return TCX_NEXT;
+		/* One without a mark was sent before there were any. */
+		before = colour != (COLOUR | 1);
+		if (colour == COLOUR)
+			counts(&came, skb, &ip, *from, *to);
+		skb->mark = 0;
+	} else {
+		sender = bpf_map_lookup_elem(&members, from);
+		if (!sender)
+			return TCX_NEXT;
+		before = !sender->after;
+	}
 	if (!receiver->tun)
 		receiver->tun = tun_of(skb);
-	before = !sender->after;
 	/* While a machine is stopped its queues would run over, so what is for it waits here instead. Then the first
 	 * that waited goes first. */
 	open = before && !receiver->deaf_at ? true : receiver->looked && !receiver->holding;

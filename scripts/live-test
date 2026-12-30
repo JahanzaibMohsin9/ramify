@@ -8,9 +8,13 @@ postgres  a PostgreSQL primary, a synchronous standby, and a client that writes 
 
 --plain is the control: the same captures without the cut. It is expected to break, and the test then says how.
 --keep only makes the machines and leaves them, to try ramify-tap by hand.
+--on w0,w1 puts the machines on these servers in turn. Say in RAMIFY_TAP_WORKERS how ramify-tap runs on each, such as
+  "w0=ssh me@10.0.0.3 sudo ramify-tap; w1=ssh me@10.0.0.4 sudo ramify-tap".
+--elsewhere runs each machine of a fork on another server than its original, and --moves moves a machine of the
+  original to another server while it runs, before each round.
 It needs vx and its environment, sudo, and the programs built (see docs/live.md). It removes what it makes.
 """
-import argparse, json, os, re, struct, subprocess, sys, time
+import argparse, base64, json, os, re, struct, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAP = os.environ.get("RAMIFY_TAP", f"{ROOT}/target/x86_64-unknown-linux-musl/release/ramify-tap")
@@ -31,16 +35,27 @@ def vx(*words):
 
 
 def inside(machine, line, **more):
-    return run("vx", "machine", "exec", *(["--input"] if "input" in more else []), machine, "--", "sh", "-c", line, **more)
+    words = ["vx", "machine", "exec", *(["--input"] if "input" in more else []), machine, "--", "sh", "-c", line]
+    # On a busy server it happens that Virtax does not reach a machine at once.
+    for _ in range(5):
+        done = subprocess.run(words, capture_output=True, **more)
+        if b"does not answer" not in done.stderr:
+            break
+        time.sleep(0.3)
+    if done.returncode:
+        raise SystemExit(f"{line[:200]} in {machine} failed:\n{done.stderr.decode(errors='replace')[-2000:]}")
+    return done.stdout.decode(errors="replace")
 
 
 def tap(*words, check=True):
-    return run("sudo", "--preserve-env=VIRTAX_API,VIRTAX_API_KEY", TAP, *words, check=check)
+    # It needs root on the servers only: when all of them are reached by commands, not here.
+    here = [] if os.environ.get("RAMIFY_TAP_WORKERS") else ["sudo", "--preserve-env=VIRTAX_API,VIRTAX_API_KEY"]
+    return run(*here, TAP, *words, check=check)
 
 
 class Cluster:
-    def __init__(self, kind, bulk, cpus):
-        self.kind, self.bulk, self.cpus, self.machines = kind, bulk, str(cpus), []
+    def __init__(self, kind, bulk, cpus, on):
+        self.kind, self.bulk, self.cpus, self.on, self.machines = kind, bulk, str(cpus), on, []
         # What each stream had lost before this round: a plain capture makes the originals lose some too.
         self.base = {}
 
@@ -48,11 +63,12 @@ class Cluster:
         image = vx("disk", "from-image", IMAGES[self.kind], "--name", "live-image", "--label", f"{LABEL}={os.getpid()}")["id"]
         run("vx", "disk", "wait", image)
         network = vx("network", "create", "--name", "live", "--label", f"{LABEL}={os.getpid()}")["id"]
-        for name in ("one", "two", "three") if self.kind == "talk" else ("db", "standby", "client"):
+        for at, name in enumerate(("one", "two", "three") if self.kind == "talk" else ("db", "standby", "client")):
+            place = ["--on", self.on[at % len(self.on)]] if self.on else []
             disk = vx("disk", "copy", image, "--name", name, "--label", f"{LABEL}={os.getpid()}")["id"]
             run("vx", "disk", "wait", disk)
             self.machines.append(vx(
-                "machine", "create", disk, "--name", name, "--label", f"{LABEL}={os.getpid()}", "--cpus", self.cpus, "--memory", "768M",
+                "machine", "create", disk, "--name", name, "--label", f"{LABEL}={os.getpid()}", "--cpus", self.cpus, "--memory", "768M", *place,
                 "--net", f"main={network}", "--known-as", f"main={name}", "--env", "PGPASSWORD=x",
                 "--command", "sleep", "--", "1000000")["id"])
         for machine in self.machines:
@@ -94,7 +110,7 @@ class Cluster:
         order = [machine["address"] for machine in journal["machines"]]
         arrived = {}
         for packet in journal["under_way"]:
-            data = bytes(packet["bytes"])
+            data = base64.b64decode(packet["bytes"])
             if data[23] == 17:
                 number = struct.unpack(">Q", data[42:50])[0]
                 arrived.setdefault((packet["to"], order[packet["from"]]), []).append(number)
@@ -161,7 +177,15 @@ class Cluster:
         self.standby = said[-3] if not fork else self.standby
         return wrong, {"tps": speed[-1] if speed else 0}
 
-    def round(self, apart, plain):
+    def moves(self, at):
+        """Moves one of the machines to the next server while it runs, and says which and how long that took."""
+        machine, begun = self.machines[at % len(self.machines)], time.time()
+        now = vx("machine", "show", machine)["on"]
+        to = self.on[(self.on.index(now) + 1) % len(self.on)]
+        run("vx", "machine", "move", machine, "--to", to, "--wait")
+        return {"moved": f"{at % len(self.machines) + 1} to {to}", "move_s": round(time.time() - begun, 2)}
+
+    def round(self, apart, plain, elsewhere=False):
         path = f"/tmp/live-{os.getpid()}.json"
         look = getattr(self, f"look_{self.kind}")
         self.base = {}
@@ -181,7 +205,7 @@ class Cluster:
         with open(path) as journal:
             journal = json.load(journal)
         begun = time.time()
-        said = tap("fork", path)
+        said = tap("fork", path, *(["--elsewhere"] if elsewhere else []))
         took = time.time() - begun
         name = re.search(r"^fork (\S+)", said)[1]
         forks = re.findall(r"(mch_\S+) ready after", said)
@@ -220,16 +244,20 @@ def main():
     asks.add_argument("--bulk", action="store_true", help="TCP sends as much as goes through")
     asks.add_argument("--cpus", type=int, default=2, help="of each machine")
     asks.add_argument("--keep", action="store_true", help="make the machines, say which they are, and leave them")
+    asks.add_argument("--on", type=lambda said: said.split(","), default=[], help="the servers to put the machines on")
+    asks.add_argument("--elsewhere", action="store_true")
+    asks.add_argument("--moves", action="store_true")
     asks.add_argument("--json")
     how = asks.parse_args()
-    cluster, rounds = Cluster(how.kind, how.bulk, how.cpus), []
+    cluster, rounds = Cluster(how.kind, how.bulk, how.cpus, how.on), []
     try:
         cluster.make()
         if how.keep:
             print(*cluster.machines)
             return
         for at in range(how.rounds):
-            rounds.append(cluster.round(how.apart, how.plain))
+            moved = cluster.moves(at) if how.moves else {}
+            rounds.append(cluster.round(how.apart, how.plain, how.elsewhere) | moved)
             print(f"round {at + 1}: {json.dumps(rounds[-1])}", flush=True)
     finally:
         if not how.keep:

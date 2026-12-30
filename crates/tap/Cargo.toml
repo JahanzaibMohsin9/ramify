@@ -20,6 +20,7 @@ path = "src/bin/dress.rs"
 [dependencies]
 anyhow.workspace = true
 aya = "0.13"
+base64 = "0.22"
 clap = { version = "4", features = ["derive"] }
 futures-util = "0.3"
 libc.workspace = true

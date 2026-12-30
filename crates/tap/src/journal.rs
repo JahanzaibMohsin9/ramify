@@ -12,11 +12,15 @@ pub struct Machine {
     pub id: String,
     pub name: String,
     pub point: String,
+    /// The server that it ran on.
+    pub worker: String,
     /// Its net, as the machine calls it, and the names it is found by there.
     pub net: String,
     pub names: Vec<String>,
     /// The address that the programs in it know it by.
     pub address: Ipv4Addr,
+    /// The one that Virtax carries its packets under, which is another when it is in a fork itself.
+    pub address_now: Ipv4Addr,
     /// Whether it boots a system of its own. If not, Virtax's init sets its address.
     pub own_system: bool,
 }
