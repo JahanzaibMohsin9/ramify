@@ -1,12 +1,16 @@
 //! Packets as the kernel's programs hand them over, and back onto a machine's tap.
+use std::collections::VecDeque;
 use std::io;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
 use serde::{Deserialize, Serialize};
 
 /// The size of `struct frame` of `bpf/kernel.h`.
 pub const HEAD: usize = 40;
 const OFFLOAD: usize = 10;
+/// How many packets may wait in a tap's queue. It holds a thousand, and other traffic needs room too.
+const ENOUGH: u32 = 500;
 
 /// One packet for one machine, with what its card was still to do for it.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -84,15 +88,19 @@ impl Door {
         }
     }
 
-    /// Gives many, no faster than a machine reads them: a tap's queue drops what it has no place for.
-    pub fn give_all(&self, packets: impl IntoIterator<Item = Packet>) -> io::Result<()> {
-        for (at, packet) in packets.into_iter().enumerate() {
-            if at % 128 == 127 {
-                std::thread::sleep(std::time::Duration::from_micros(500));
+    /// Gives as many as there is room for, oldest first, and says how many that were. `filled` is where the kernel's
+    /// side says how many wait in the machine's queue, at each packet given: past its size a tap drops them.
+    pub fn give_some(&self, packets: &mut VecDeque<Packet>, filled: &AtomicU32) -> io::Result<usize> {
+        let mut given = 0;
+        while let Some(packet) = packets.front() {
+            self.give(packet)?;
+            packets.pop_front();
+            given += 1;
+            if filled.load(Relaxed) > ENOUGH {
+                break;
             }
-            self.give(&packet)?;
         }
-        Ok(())
+        Ok(given)
     }
 
     pub fn give(&self, packet: &Packet) -> io::Result<()> {

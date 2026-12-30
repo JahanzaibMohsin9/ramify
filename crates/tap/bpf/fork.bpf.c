@@ -27,6 +27,8 @@ struct peer {
 	__u8 mac[8];		/* as its card last said */
 	__u8 gateway[8];
 	__u64 sent, waited;
+	__u32 filled;		/* what waited in its queue when the user last gave it a packet */
+	__u32 unused;
 };
 
 struct {
@@ -281,6 +283,8 @@ int from_outside(struct __sk_buff *skb)
 	if (!index)
 		return TCX_NEXT;
 	own = bpf_map_lookup_elem(&peers, index);
+	if (own && !skb->ingress_ifindex)
+		own->filled = filled(skb);
 	if (!own || bpf_skb_load_bytes(skb, 0, &head, sizeof(head)) || head.kind != ETH_IP ||
 	    bpf_skb_load_bytes(skb, IP, &ip, sizeof(ip)))
 		return TCX_NEXT;

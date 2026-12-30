@@ -1,5 +1,6 @@
 //! The user's side of `bpf/fork.bpf.c`: brings a fork up under the old addresses, with what was under way.
 use std::collections::VecDeque;
+use std::ffi::CString;
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -33,6 +34,8 @@ struct Peer {
     gateway: [u8; 8],
     sent: u64,
     waited: u64,
+    filled: u32,
+    unused: u32,
 }
 // SAFETY: plain numbers, without padding.
 unsafe impl Pod for Peer {}
@@ -88,12 +91,7 @@ impl Paths {
     }
 
     /// Puts the programs on the tap of machine `at`, which has just come, before the machine says a word.
-    pub fn meet(&mut self, at: usize, tap: &str, is: Ipv4Addr) -> Result<u32> {
-        let of = |file: &str| -> Result<String> {
-            let path = format!("/sys/class/net/{tap}/{file}");
-            Ok(std::fs::read_to_string(&path).with_context(|| format!("reading {path}"))?.trim().to_owned())
-        };
-        let index: u32 = of("ifindex")?.parse()?;
+    pub fn meet(&mut self, at: usize, tap: &str, index: u32, is: Ipv4Addr) -> Result<()> {
         self.shared.number(at, std::mem::offset_of!(Peer, is)).store(raw(is), SeqCst);
         self.shared.number(at, std::mem::offset_of!(Peer, tap)).store(index, SeqCst);
         self.map("are")?.insert(raw(is), at as u32, 0)?;
@@ -108,11 +106,12 @@ impl Paths {
             link.pin(self.pins.join(format!("{tap}-{}", if way == TcAttachType::Ingress { "in" } else { "out" })))?;
         }
         // What it sent before the programs were there went another way, and is lost.
-        let (said, seen) = (of("statistics/rx_packets")?.parse::<u64>()?, self.peers.get(&(at as u32), 0)?.sent);
-        if said > seen {
+        let path = format!("/sys/class/net/{tap}/statistics/rx_packets");
+        let said = std::fs::read_to_string(&path).with_context(|| format!("reading {path}"))?;
+        if said.trim().parse::<u64>()? > self.peers.get(&(at as u32), 0)?.sent {
             bail!("a machine was heard before the fork's programs were there");
         }
-        Ok(index)
+        Ok(())
     }
 
     /// What will keep the packets that have to wait, and then give them.
@@ -139,11 +138,18 @@ pub struct Waiting {
 impl Waiting {
     /// Collects what waits. Machines that `ready` names get what was under way for them, and are open from then on.
     /// It ends when all are open and nothing waits any more, and says how many packets had to wait for each.
-    pub fn serve(mut self, ready: &std::sync::mpsc::Receiver<usize>, mut under_way: Vec<Vec<Packet>>) -> Result<Vec<usize>> {
-        let field = |field: usize| move |shared: &Shared<Peer>, at: usize| shared.number(at, field).load(SeqCst);
-        let (open, holding) = (std::mem::offset_of!(Peer, open), std::mem::offset_of!(Peer, holding));
-        let (is_open, waits) = (field(open), field(holding));
-        let mut waited = vec![0; self.doors.len()];
+    pub fn serve(
+        mut self,
+        ready: &std::sync::mpsc::Receiver<usize>,
+        mut under_way: Vec<VecDeque<Packet>>,
+    ) -> Result<Vec<usize>> {
+        use std::sync::mpsc::TryRecvError::Disconnected;
+        let machines = self.doors.len();
+        let shared = Arc::clone(&self.shared);
+        let number = |at: usize, field: usize| shared.number(at, field);
+        let (open, holding, filled) =
+            (std::mem::offset_of!(Peer, open), std::mem::offset_of!(Peer, holding), std::mem::offset_of!(Peer, filled));
+        let (mut waited, mut is_ready) = (vec![0; machines], vec![false; machines]);
         loop {
             let mut some = false;
             while let Some(item) = self.out.next() {
@@ -155,36 +161,28 @@ impl Waiting {
                 self.held[of].push_back(packet);
                 waited[of] += 1;
             }
-            loop {
-                match ready.try_recv() {
-                    Ok(at) => {
-                        let card = self.cards[at];
-                        let all = under_way[at].drain(..).map(|packet| packet.for_card(&card));
-                        self.doors[at].give_all(all).context("giving what was under way")?;
-                        self.shared.number(at, open).store(1, SeqCst);
-                    }
-                    Err(std::sync::mpsc::TryRecvError::Empty) => break,
-                    Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                        if (0..self.doors.len()).any(|at| is_open(&self.shared, at) == 0) {
-                            bail!("not every machine of the fork got ready");
-                        }
-                        break;
-                    }
+            match ready.try_recv() {
+                Ok(at) => {
+                    is_ready[at] = true;
+                    under_way[at] = under_way[at].drain(..).map(|packet| packet.for_card(&self.cards[at])).collect();
+                }
+                Err(Disconnected) if is_ready.contains(&false) => bail!("not every machine of the fork got ready"),
+                Err(_) => {}
+            }
+            for at in (0..machines).filter(|at| is_ready[*at]) {
+                let filled = number(at, filled);
+                some |= self.doors[at].give_some(&mut under_way[at], filled).context("giving what was under way")? > 0;
+                if under_way[at].is_empty() {
+                    number(at, open).store(1, SeqCst);
+                    let given = self.doors[at].give_some(&mut self.held[at], filled).context("giving what waited")?;
+                    number(at, holding).fetch_sub(given as u32, SeqCst);
+                    some |= given > 0;
                 }
             }
-            for at in 0..self.doors.len() {
-                if is_open(&self.shared, at) == 1 && !self.held[at].is_empty() {
-                    let given = self.held[at].len() as u32;
-                    self.doors[at].give_all(self.held[at].drain(..)).context("giving what waited")?;
-                    self.shared.release(at, holding, given);
-                }
-            }
-            if !some && (0..self.doors.len()).all(|at| is_open(&self.shared, at) == 1 && waits(&self.shared, at) == 0) {
+            if (0..machines).all(|at| number(at, open).load(SeqCst) == 1 && number(at, holding).load(SeqCst) == 0) {
                 return Ok(waited);
             }
-            if !some {
-                std::thread::sleep(Duration::from_micros(200));
-            }
+            std::thread::sleep(Duration::from_micros(if some { 50 } else { 200 }));
         }
     }
 }
@@ -206,12 +204,17 @@ pub fn card(own_system: bool, was: Ipv4Addr, is: Ipv4Addr) -> [u8; 6] {
     [of[0], of[1], of[2], of[3], of[4], of[5]]
 }
 
-/// Waits for the tap of a machine that is about to run, and gives its name.
-pub fn tap_of(machine: &str, net: &str, until: Instant) -> Result<String> {
+/// Waits for the tap of a machine that is about to run, and gives its name and index.
+pub fn tap_of(machine: &str, net: &str, until: Instant) -> Result<(String, u32)> {
     let names: Vec<String> = host::names(machine, net).take(4).collect();
     loop {
-        if let Some(tap) = names.iter().find(|name| Path::new("/sys/class/net").join(name).exists()) {
-            return Ok(tap.clone());
+        for name in &names {
+            let asked = CString::new(name.as_str())?;
+            // SAFETY: a string that ends, and outlives the call.
+            match unsafe { libc::if_nametoindex(asked.as_ptr()) } {
+                0 => {}
+                index => return Ok((name.clone(), index)),
+            }
         }
         if Instant::now() > until {
             bail!("the tap of machine {machine} did not come");

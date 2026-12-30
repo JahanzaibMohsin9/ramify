@@ -11,6 +11,7 @@
 #define KERNEL __attribute__((preserve_access_index))
 
 struct ptr_ring {
+	int producer;
 	int consumer_head;
 	int size;
 	void **queue;
@@ -138,4 +139,44 @@ static __always_inline bool copied(struct __sk_buff *ctx, void *ring, __u32 kind
 	}
 	bpf_ringbuf_submit_dynptr(&into, 0);
 	return true;
+}
+
+/* How many packets wait in the fullest queue of a tap: more than its size are dropped. */
+struct fill {
+	__u64 tun;
+	__u32 most;
+};
+
+static long fuller(__u32 queue, struct fill *fill)
+{
+	struct tun_file *file = 0;
+	struct ptr_ring *ring;
+	int waiting;
+
+	bpf_probe_read_kernel(&file, sizeof(file),
+			      (void *)(fill->tun + bpf_core_field_offset(struct tun_struct, tfiles) + queue * 8));
+	if (!file)
+		return 1;
+	ring = &file->tx_ring;
+	waiting = BPF_CORE_READ(ring, producer) - BPF_CORE_READ(ring, consumer_head);
+	if (waiting < 0)
+		waiting += BPF_CORE_READ(ring, size);
+	if (waiting > (int)fill->most)
+		fill->most = waiting;
+	return 0;
+}
+
+static __always_inline __u64 tun_of(struct __sk_buff *skb)
+{
+	struct net_device *dev = BPF_CORE_READ((struct sk_buff *)skb, dev);
+
+	return (__u64)dev + bpf_core_field_offset(struct net_device, priv);
+}
+
+static __always_inline __u32 filled(struct __sk_buff *skb)
+{
+	struct fill fill = { .tun = tun_of(skb) };
+
+	bpf_loop(64, fuller, &fill, 0);
+	return fill.most;
 }

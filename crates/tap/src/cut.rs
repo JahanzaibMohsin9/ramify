@@ -41,6 +41,8 @@ struct Member {
     tun: u64,
     packets: u64,
     bytes: u64,
+    filled: u32,
+    unused: u32,
 }
 // SAFETY: plain numbers, without padding.
 unsafe impl Pod for Member {}
@@ -161,7 +163,7 @@ impl Reader {
             if over.load(Relaxed) {
                 return Err(anyhow!("not every machine was captured in time"));
             }
-            if !some {
+            if !some && !self.behind() {
                 let mut waits = libc::pollfd { fd: out.as_raw_fd(), events: libc::POLLIN, revents: 0 };
                 // SAFETY: one descriptor, which outlives the call.
                 unsafe { libc::poll(&raw mut waits, 1, 1) };
@@ -220,11 +222,21 @@ impl Reader {
             if self.went_on[of] == 0 || self.held[of].is_empty() {
                 continue;
             }
-            let given = self.held[of].len() as u32;
-            self.doors[of].give_all(self.held[of].drain(..)).context("giving back what waited")?;
-            self.shared.release(of, std::mem::offset_of!(Member, holding), given);
+            let filled = self.shared.number(of, std::mem::offset_of!(Member, filled));
+            let given = self.doors[of].give_some(&mut self.held[of], filled).context("giving back what waited")?;
+            self.shared.release(of, std::mem::offset_of!(Member, holding), given as u32);
         }
         Ok(())
+    }
+
+    /// Whether a machine that goes on has not all yet that waited for it.
+    fn behind(&self) -> bool {
+        let busy = |of: usize| self.went_on[of] > 0 && !self.held[of].is_empty();
+        let behind = (0..self.doors.len()).any(busy);
+        if behind {
+            std::thread::sleep(Duration::from_micros(100));
+        }
+        behind
     }
 
     fn done(&self) -> Result<bool> {

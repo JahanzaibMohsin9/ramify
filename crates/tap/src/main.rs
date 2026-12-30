@@ -1,4 +1,5 @@
 //! `ramify-tap`: runs as root on the server that the machines are on.
+use std::collections::VecDeque;
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -66,7 +67,12 @@ async fn main() -> Result<()> {
             }
             let name = format!("{:08x}", std::process::id() ^ value());
             println!("fork {name}");
-            fork_of(&client, &journal, &name, outside).await
+            let Err(error) = fork_of(&client, &journal, &name, outside).await else { return Ok(()) };
+            // Half a fork is none.
+            Err(match remove(&client, &name).await {
+                Ok(()) => error.context("the fork did not come up, and is removed again"),
+                Err(also) => error.context(format!("fork {name} did not come up, and part of it is left: {also:#}")),
+            })
         }
         Command::Remove { fork } => remove(&client, &fork).await,
     }
@@ -175,8 +181,8 @@ async fn fork_of(client: &Client, journal: &Journal, name: &str, outside: bool) 
             let id = made.id.to_string();
             // At once, for it may speak at once.
             tokio::task::spawn_blocking(move || {
-                let tap = fork::tap_of(&id, &called, until)?;
-                let index = paths.lock().map_err(|_| anyhow!("another machine's programs failed"))?.meet(at, &tap, is)?;
+                let (tap, index) = fork::tap_of(&id, &called, until)?;
+                paths.lock().map_err(|_| anyhow!("another machine's programs failed"))?.meet(at, &tap, index, is)?;
                 anyhow::Ok((id, is, index))
             })
             .await?
@@ -188,11 +194,11 @@ async fn fork_of(client: &Client, journal: &Journal, name: &str, outside: bool) 
     println!("taps after {:?}", begun.elapsed());
     let cards = journal.machines.iter().zip(&asked).map(|(machine, (_, is, _))| fork::card(machine.own_system, machine.address, *is));
     let waiting = paths.waiting(&taps, cards.collect())?;
-    let mut under_way = vec![Vec::new(); taps.len()];
+    let mut under_way = vec![VecDeque::new(); taps.len()];
     for packet in &journal.under_way {
-        under_way[packet.to as usize].push(packet.clone());
+        under_way[packet.to as usize].push_back(packet.clone());
     }
-    let given: Vec<usize> = under_way.iter().map(Vec::len).collect();
+    let given: Vec<usize> = under_way.iter().map(VecDeque::len).collect();
     let (says, ready) = std::sync::mpsc::channel();
     let serve = tokio::task::spawn_blocking(move || waiting.serve(&ready, under_way));
     let dressed = try_join_all(journal.machines.iter().zip(&asked).zip(0..).map(|((machine, (id, is, _)), at)| {

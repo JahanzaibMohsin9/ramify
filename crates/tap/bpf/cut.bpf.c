@@ -33,6 +33,8 @@ struct member {
 	__u64 deaf_at;		/* from then on it received nothing */
 	__u64 tun;
 	__u64 packets, bytes;	/* what was kept, to be measured */
+	__u32 filled;		/* what waited in its queue when the user last gave it a packet */
+	__u32 unused;
 };
 
 struct {
@@ -91,17 +93,18 @@ int to_the_machine(struct __sk_buff *skb)
 	__u64 now;
 
 	/* What does not come from a member is no message of the cluster, and passes as ever. */
-	if (!to || !from)
+	if (!to)
 		return TCX_NEXT;
 	receiver = bpf_map_lookup_elem(&members, to);
+	if (receiver && !by)
+		receiver->filled = filled(skb);
+	if (!from)
+		return TCX_NEXT;
 	sender = bpf_map_lookup_elem(&members, from);
 	if (!receiver || !sender)
 		return TCX_NEXT;
-	if (!receiver->tun) {
-		struct net_device *dev = BPF_CORE_READ((struct sk_buff *)skb, dev);
-
-		receiver->tun = (__u64)dev + bpf_core_field_offset(struct net_device, priv);
-	}
+	if (!receiver->tun)
+		receiver->tun = tun_of(skb);
 	before = !sender->after;
 	/* While a machine is stopped its queues would run over, so what is for it waits here instead. Then the first
 	 * that waited goes first. */
