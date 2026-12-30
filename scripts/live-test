@@ -27,6 +27,8 @@ def run(*words, check=True, **more):
     done = subprocess.run(words, capture_output=True, **more)
     if check and done.returncode:
         raise SystemExit(f"{' '.join(words)[:200]} failed:\n{(done.stdout + done.stderr).decode(errors='replace')[-2000:]}")
+    if TAP in words and done.stderr:
+        print(done.stderr.decode(errors="replace").strip(), flush=True)
     return done.stdout.decode(errors="replace")
 
 
@@ -221,7 +223,8 @@ class Cluster:
             "fork": wrong, "original": original, "fork_s": round(took, 2),
             "apart_ms": max(one["stopped_after_us"] for one in went) / 1000,
             "still_ms": [one["stood_still_us"] / 1000 for one in went],
-            "under_way": sum(one["under_way"] for one in went), "from_behind": sum(one["from_behind"] for one in went), **more,
+            "under_way": sum(one["under_way"] for one in went), "from_behind": sum(one["from_behind"] for one in went),
+            "lost_between_servers": sum(one["lost_on_its_way"] for one in went), **more,
         }
 
     def remove(self):

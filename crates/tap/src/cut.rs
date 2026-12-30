@@ -3,6 +3,7 @@ use std::collections::{BTreeMap, VecDeque};
 use std::net::Ipv4Addr;
 use std::os::fd::AsRawFd;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -61,6 +62,8 @@ struct Capture {
     number: u32,
     colours: u32,
     gateway: [u8; 8],
+    over: u32,
+    unused: u32,
 }
 // SAFETY: plain numbers, without padding.
 unsafe impl Pod for Capture {}
@@ -106,13 +109,14 @@ pub type Found = (Vec<Packet>, Vec<Went>);
 pub struct Cut {
     // Held for its links: when it goes, the programs leave the kernel.
     _programs: Ebpf,
-    capture: Shared<Capture>,
+    capture: Arc<Shared<Capture>>,
     went: Array<MapData, u64>,
     here: Vec<bool>,
     over: Arc<AtomicBool>,
     /// What other servers have sent here before the cut. It is known when every machine is captured.
     expected: Arc<Mutex<Option<Vec<Sent>>>>,
-    reader: Option<std::thread::JoinHandle<Result<Found>>>,
+    found: Receiver<Result<Found>>,
+    reader: Option<std::thread::JoinHandle<()>>,
 }
 
 impl Cut {
@@ -130,10 +134,14 @@ impl Cut {
         let mut programs = EbpfLoader::new().load(CUT).context("loading the kernel's programs")?;
         let taken = |map: Option<aya::maps::Map>| map.ok_or_else(|| anyhow!("the programs lack a map"));
         let map = taken(programs.take_map("captures"))?;
-        let capture = Shared::of(&map, 1)?;
+        let capture = Arc::new(Shared::of(&map, 1)?);
         // Held until the programs are loaded: they refer to it.
         let mut captures = Array::try_from(map)?;
-        captures.set(0, Capture { number: number & 0xff_ffff, colours: 0, gateway: [2, 0, a, b, c, d, 0, 0] }, 0)?;
+        captures.set(
+            0,
+            Capture { number: number & 0xff_ffff, colours: 0, gateway: [2, 0, a, b, c, d, 0, 0], over: 0, unused: 0 },
+            0,
+        )?;
         let map = taken(programs.take_map("members"))?;
         let shared = Shared::of(&map, MEMBERS)?;
         let mut members: Array<MapData, Member> = Array::try_from(map)?;
@@ -209,9 +217,16 @@ impl Cut {
             captured: Box::new(captured),
         };
         let here = places.iter().map(|place| place.seat.is_some()).collect();
-        let ends = Arc::clone(&over);
-        let reader = std::thread::spawn(move || reader.read(out, &ends));
-        Ok(Self { _programs: programs, capture, went, here, over, expected, reader: Some(reader) })
+        let (ends, minds, (tells, found)) = (Arc::clone(&over), Arc::clone(&capture), channel());
+        let reader = std::thread::spawn(move || {
+            let mut out = out;
+            let found = reader.read(&mut out, &ends);
+            let whole = found.is_ok();
+            if tells.send(found).is_ok() && whole {
+                reader.minds(&mut out, &ends, &minds);
+            }
+        });
+        Ok(Self { _programs: programs, capture, went, here, over, expected, found, reader: Some(reader) })
     }
 
     /// Lets the machines here mark what they send to other servers: when the programs are in place on all of them.
@@ -237,19 +252,22 @@ impl Cut {
     }
 
     /// Waits until every machine here is captured, and has all that waited for it and all that was still on its way,
-    /// and gives what was under way. The programs stay until this is dropped: without them here, what the machines
-    /// here send would look to other servers as if it were from before the cut.
+    /// and gives what was under way.
+    ///
+    /// The programs stay until this is dropped. Without them here, what the machines here send would look to other
+    /// servers as if it were from before the cut. And a machine is slow for a while after its capture: until then they
+    /// see to it that its queues do not run over.
     pub fn finish(&mut self) -> Result<Found> {
-        self.reader.take().context("the cut is over")?.join().map_err(|_| anyhow!("the reader of the cut fell over"))?
+        self.found.recv().context("the reader of the cut fell over")?
     }
 }
 
 impl Drop for Cut {
-    /// Given up before its end, it lets everything go that waits.
+    /// Lets everything go that waits. Before its end the capture is given up.
     fn drop(&mut self) {
         self.over.store(true, Relaxed);
-        if self.reader.is_some() {
-            let _ = self.finish();
+        if let Some(reader) = self.reader.take() {
+            let _ = reader.join();
         }
     }
 }
@@ -274,15 +292,22 @@ struct Reader {
     captured: Box<dyn Fn(usize) + Send>,
 }
 
+/// Waits a millisecond for the kernel's side to say something.
+fn rests(out: &RingBuf<MapData>) {
+    let mut waits = libc::pollfd { fd: out.as_raw_fd(), events: libc::POLLIN, revents: 0 };
+    // SAFETY: one descriptor, which outlives the call.
+    unsafe { libc::poll(&raw mut waits, 1, 1) };
+}
+
 impl Reader {
-    fn read(&mut self, mut out: RingBuf<MapData>, over: &AtomicBool) -> Result<Found> {
+    fn read(&mut self, out: &mut RingBuf<MapData>, over: &AtomicBool) -> Result<Found> {
         let result: Result<()> = (|| loop {
-            let some = self.drain(&mut out)?;
+            let some = self.drain(out)?;
             self.give_back()?;
             if self.done()? {
                 // A packet is counted a moment before it is handed over.
                 std::thread::sleep(Duration::from_millis(2));
-                if !self.drain(&mut out)? && self.done()? {
+                if !self.drain(out)? && self.done()? {
                     return Ok(());
                 }
             }
@@ -290,9 +315,7 @@ impl Reader {
                 return Err(anyhow!("not every machine was captured"));
             }
             if !some && !self.behind() {
-                let mut waits = libc::pollfd { fd: out.as_raw_fd(), events: libc::POLLIN, revents: 0 };
-                // SAFETY: one descriptor, which outlives the call.
-                unsafe { libc::poll(&raw mut waits, 1, 1) };
+                rests(out);
             }
         })();
         if let Err(error) = result {
@@ -305,6 +328,34 @@ impl Reader {
             return Err(error);
         }
         self.under_way()
+    }
+
+    /// Goes on giving the machines what found no room in their queues, until it is over and nothing waits any more.
+    fn minds(&mut self, out: &mut RingBuf<MapData>, over: &AtomicBool, capture: &Shared<Capture>) {
+        let mut empty = 0;
+        while empty < 2 {
+            let ends = over.load(Relaxed);
+            if ends {
+                capture.number(0, std::mem::offset_of!(Capture, over)).store(1, Relaxed);
+            }
+            match self.drain(out).and_then(|some| self.give_back().map(|()| some)) {
+                Err(error) => {
+                    // The machines run, so what they are sent must not wait for good.
+                    let waited: usize = self.held.iter().map(VecDeque::len).sum();
+                    eprintln!("{waited} packets that waited for a machine are lost: {error:#}");
+                    for (of, held) in self.held.iter_mut().enumerate() {
+                        self.shared.release(of, std::mem::offset_of!(Member, holding), held.len() as u32);
+                        held.clear();
+                    }
+                }
+                Ok(some) if some || self.behind() => empty = 0,
+                // Twice, for a packet is counted a moment before it is handed over.
+                Ok(_) => {
+                    empty += u32::from(ends);
+                    rests(out);
+                }
+            }
+        }
     }
 
     fn drain(&mut self, out: &mut RingBuf<MapData>) -> Result<bool> {
@@ -436,6 +487,6 @@ impl Reader {
             went.under_way = journal.len() - before;
             went.unread = unread.len();
         }
-        Ok((journal, std::mem::take(&mut self.went)))
+        Ok((journal, self.went.clone()))
     }
 }

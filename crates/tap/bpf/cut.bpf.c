@@ -76,6 +76,8 @@ struct capture {
 	__u32 number;		/* tells it from others, 24 bits */
 	__u32 colours;		/* 1 when senders are to mark their packets: all receivers are ready then */
 	__u8 gateway[8];	/* the hardware address that machines send to */
+	__u32 over;		/* 1 when no queue is minded any more */
+	__u32 unused;
 };
 struct {
 	__uint(type, BPF_MAP_TYPE_ARRAY);
@@ -186,6 +188,18 @@ int from_the_machine(struct __sk_buff *skb)
 
 #define COLOUR 0x72616d00
 
+/* Whether a machine that was captured can be given a packet now. It gets its queues back some time before its processors
+ * run again, and it is slow for a while after that. On a busy server its queues would run over. */
+#define ENOUGH 500
+
+static __always_inline bool has_room(struct __sk_buff *skb)
+{
+	__u32 first = 0;
+	struct capture *capture = bpf_map_lookup_elem(&captures, &first);
+
+	return !capture || capture->over || filled(skb) <= ENOUGH;
+}
+
 /* Where packets come out of Virtax's tunnel: takes the mark off, and remembers it until the machine's tap. */
 SEC("classifier")
 int from_other_servers(struct __sk_buff *skb)
@@ -248,7 +262,7 @@ int to_the_machine(struct __sk_buff *skb)
 		receiver->tun = tun_of(skb);
 	/* While a machine is stopped its queues would run over, so what is for it waits here instead. Then the first
 	 * that waited goes first. */
-	open = before && !receiver->deaf_at ? true : receiver->looked && !receiver->holding;
+	open = before && !receiver->deaf_at ? true : receiver->looked && !receiver->holding && has_room(skb);
 	/* Read last: a packet of a time after it went deaf was surely not received. */
 	now = bpf_ktime_get_ns();
 	if (before) {

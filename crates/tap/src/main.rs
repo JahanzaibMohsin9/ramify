@@ -237,9 +237,11 @@ async fn capture(client: &Client, far: &[Far], ids: &[String], path: &Path, how:
                 );
             }
         }
+        // The programs stay as long: a machine is slow for a while after its capture, and they mind its queues.
         for point in &taken {
             kept(client, point).await?;
         }
+        workers.ask_all(|_| Ask::Leave)?;
         let part = workers.on(&machines[0].worker)?;
         workers.ask(part, Ask::Gateway { id: machines[0].id.clone(), net: machines[0].net.clone() })?;
         let (_, Told::Gateway(gateway)) = workers.next(SOON).await? else { bail!("a server did not name the gateway") };
@@ -321,9 +323,10 @@ async fn finish(
         Ok((parts.into_iter().flat_map(|(under_way, _)| under_way).collect(), all))
     }
     .await;
-    // Not before: a server without its programs sends without marks.
-    let left = workers.ask_all(|_| Ask::Leave);
-    done.and_then(|done| left.map(|()| done))
+    if done.is_err() {
+        let _ = workers.ask_all(|_| Ask::Leave);
+    }
+    done
 }
 
 /// Waits until Virtax has the whole point: the machine runs on long before that.
