@@ -16,8 +16,10 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: ./.github/actions/cluster
       - name: Are its captures of one instant?
+        shell: bash # with pipefail, so that tee does not hide a failure
         run: ramify selftest --rounds 3 | tee selftest.log && tail -1 selftest.log | sed 's/^/**Captures** /' >>"$GITHUB_STEP_SUMMARY"
       - name: Would the test notice if they were not?
+        shell: bash # with pipefail, so that tee does not hide a failure
         run: ramify selftest --rounds 3 --control apart | tee control.log && tail -1 control.log | sed 's/^/**The control** /' >>"$GITHUB_STEP_SUMMARY"
       - name: Find a real bug of etcd 3.5.5
         run: |
