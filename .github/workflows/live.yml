@@ -1,0 +1,60 @@
+name: live
+# Captures and forks running networks of stock machines from outside, on GitHub's own machine: makes that a Virtax
+# cluster of one host, and then runs scripts/live-test with the cut, which must hold, and without it, which must not.
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: Forks of each kind
+        default: "5"
+  push:
+    branches: [main]
+    paths: [crates/tap/**, scripts/live-test, .github/workflows/live.yml]
+permissions:
+  contents: read
+concurrency:
+  group: live-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  live:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: numbered messages, test: talk --apart 40 }
+          - { name: numbered messages without the cut, test: talk --apart 40 --plain }
+          - { name: PostgreSQL, test: postgres --apart 500 }
+          - { name: PostgreSQL without the cut, test: postgres --apart 500 --plain }
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    env:
+      ROUNDS: ${{ inputs.rounds || '5' }}
+      TEST: ${{ matrix.test }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools clang libbpf-dev
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: cargo build --locked --release -p ramify-tap --target x86_64-unknown-linux-musl
+      - name: Virtax, from nothing
+        run: |
+          systemctl is-active ssh || sudo systemctl start ssh
+          sudo chmod 666 /dev/kvm
+          scripts/one-host ~/virtax 24GiB
+          echo "::add-mask::$(cat ~/virtax/.virtax-state/api-key)"
+          sed 's/^export //' ~/virtax/env | tr ' ' '\n' | grep ^VIRTAX_API >>"$GITHUB_ENV"
+          echo "$HOME/virtax" >>"$GITHUB_PATH"
+      - name: Capture and fork it while it runs
+        run: |
+          # shellcheck disable=SC2086
+          scripts/live-test $TEST --rounds "$ROUNDS" --cpus 1 --json live.json | tee live.log
+          { echo '```'; cat live.log; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: live-${{ strategy.job-index }}
+          path: live.json
+          if-no-files-found: ignore
+      - if: failure()
+        run: vx machine list; uname -r; free -h; sudo journalctl -p warning --no-pager -n 80

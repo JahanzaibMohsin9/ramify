@@ -1,0 +1,128 @@
+{
+ "kind": "talk",
+ "apart": 40,
+ "plain": false,
+ "bulk": false,
+ "rounds": [
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.64,
+   "apart_ms": 85.604,
+   "still_ms": [
+    34.222,
+    282.524,
+    248.457
+   ],
+   "under_way": 733,
+   "from_behind": 3014,
+   "udp_missing": 35,
+   "udp_refused": 313
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.65,
+   "apart_ms": 89.899,
+   "still_ms": [
+    10.302,
+    18.733,
+    20.151
+   ],
+   "under_way": 762,
+   "from_behind": 412,
+   "udp_missing": 60,
+   "udp_refused": 318
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.64,
+   "apart_ms": 89.686,
+   "still_ms": [
+    9.998,
+    14.857,
+    16.006
+   ],
+   "under_way": 761,
+   "from_behind": 287,
+   "udp_missing": 76,
+   "udp_refused": 308
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.66,
+   "apart_ms": 89.88,
+   "still_ms": [
+    10.837,
+    11.904,
+    18.722
+   ],
+   "under_way": 720,
+   "from_behind": 364,
+   "udp_missing": 157,
+   "udp_refused": 376
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.71,
+   "apart_ms": 96.108,
+   "still_ms": [
+    9.863,
+    12.234,
+    18.74
+   ],
+   "under_way": 837,
+   "from_behind": 394,
+   "udp_missing": 53,
+   "udp_refused": 322
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.74,
+   "apart_ms": 100.71,
+   "still_ms": [
+    9.345,
+    12.674,
+    12.909
+   ],
+   "under_way": 832,
+   "from_behind": 395,
+   "udp_missing": 75,
+   "udp_refused": 408
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.71,
+   "apart_ms": 97.437,
+   "still_ms": [
+    10.595,
+    14.142,
+    14.978
+   ],
+   "under_way": 780,
+   "from_behind": 313,
+   "udp_missing": 89,
+   "udp_refused": 395
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.71,
+   "apart_ms": 89.335,
+   "still_ms": [
+    10.248,
+    13.46,
+    23.669
+   ],
+   "under_way": 797,
+   "from_behind": 385,
+   "udp_missing": 80,
+   "udp_refused": 398
+  }
+ ]
+}

@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
 members = ["crates/*", "targets/virtax/check"]
+# Without crates/tap, which takes clang and libbpf's headers: cargo build --release -p ramify-tap
+default-members = ["crates/agent", "crates/mesh", "crates/ramify", "crates/wire", "targets/virtax/check"]
 
 [workspace.package]
 version = "0.1.2"

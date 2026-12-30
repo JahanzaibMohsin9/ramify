@@ -18,6 +18,19 @@ It found three new bugs. We reported them, and all three are fixed:
 
 It also finds known bugs of etcd and PostgreSQL that it is not told of, and nothing in the releases that fixed them.
 
+## Fork a running cluster with nothing installed in it
+
+`ramify-tap` takes stock machines, such as PostgreSQL with a synchronous standby and a client that writes all the time, and makes a second cluster of them beside the first. The same addresses, every connection open, ready in 0.6 to 0.9 s. There is no agent in the machines and no overlay, and Virtax is unchanged. (A machine of the copy runs a small helper once, as it wakes, that gives it its old address back.)
+
+The machines are not stopped together either, and may be captured a whole second apart: programs in the server's kernel (eBPF) know for each packet whether its sender was captured before or after it was sent. They hold back what comes "from the future" until its receiver is captured too, keep what was under way, and give it to each copy. It is the cut of Chandy and Lamport (1985), for machines that do not know of it.
+
+| Three machines, captured while they work | With the cut | Without it |
+|---|---|---|
+| numbered messages over UDP and TCP, captures 40 ms apart | **16 of 16** forks whole | 0 of 8 |
+| PostgreSQL 18, captures up to 1.2 s apart | **16 of 16** forks whole | 0 of 8 |
+
+The original lost nothing in any of the 32, and each machine stood still for 40 ms (median; the longest 0.43 s). With three such clusters on the server at once: 36 of 36. On [GitHub's own machines](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52700147482): 10 of 10 with the cut, 0 of 10 without. [How it works, and what it does not do](docs/live.md).
+
 ## What it does
 
 - **`ramify explore`** grows a tree of futures from one running cluster. Each future gets its own faults: kills, power cuts, partitions, bad networks, stalls, wrong clocks. At its end the system is asked whether it kept its promises.
@@ -192,6 +205,7 @@ Forking one machine is Virtax's work. Others have captured groups of machines, a
 - [Staghorn](https://www.sandia.gov/research/publications/details/staghorn-an-automated-large-scale-distributed-system-analysis-platform-2016-09-01/) (Sandia, 2016) snapshots a whole emulated network of KVM machines, packets in transit included, in order to analyse it.
 - [Antithesis](https://antithesis.com) explores a whole system in its own deterministic hypervisor. Walk-back is its idea: its reports have a graph of [bug likelihood](https://antithesis.com/docs/reports/likelihood) over time, made by rewinding a failed run and exploring forward from each point. Antithesis can also replay a run exactly, and Ramify cannot.
 - [OpenThesis](https://github.com/openthesis/openthesis) is an open-source explorer that branches from snapshots of a machine.
+- [Samewire](https://github.com/Sacura1/samewire), another entry of this hackathon, forks a network of stock machines with their addresses kept and nothing in them, as `ramify-tap` does, and holds them all still for it. [virtax-cut](https://github.com/Automationbot24x7/virtax-cut), another one, keeps packets in flight, with a service in each machine. [More on whose ideas these are](docs/live.md#whose-ideas).
 - [Multiverse](https://github.com/rhedwan/multiverse), another entry of this hackathon, forks whole running clusters on Virtax too, with their connections open. It also looks through snapshots for the first bad one, and for the smallest set of faults that makes a check fail.
 - [blackout](https://github.com/swiftbotlabs/blackout), another entry, freezes a running cluster at one instant and lives through every combination of power cuts from there. It numbers packets to check that the instant is one, as Ramify does, and it tests Virtax's control nodes too. It takes our bug in Virtax through both releases and sees the repair.
 - [noreturn](https://github.com/17291856/noreturn), another entry, asks the same question as `walkback`: when was it too late? It runs three nodes in the network namespaces of one machine, heals the system in a fork of each moment, and places its forks by a Bayesian search.
@@ -211,6 +225,7 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 |---|---|
 | `crates/agent` | in each machine: overlay, gate, freezer, snapshot watch, faults |
 | `crates/ramify` | the command: group points, explorer, walk-back, blame, report |
+| `crates/tap` | capturing and forking a network from outside: the kernel's programs, and the command |
 | `crates/mesh` | the self-test's app, which streams records that cannot heal unseen |
 | `targets/etcd` | the etcd scenarios, their load and their checker |
 | `targets/postgres` | the same for PostgreSQL, a primary and two replicas |
@@ -218,7 +233,7 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `targets/virtax-upgrade` | the same while they are upgraded from one release to the next |
 | `targets/rqlite` | the same for rqlite, a script that shows its bug without virtual machines, and a trial fix |
 | `targets/drive` | programs that flush too little, or enough, to see what the drive finds |
-| `docs` | [the numbers](docs/measured.md), [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), and [the drive that loses what was not flushed](docs/drives.md) |
+| `docs` | [the numbers](docs/measured.md), [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), [forking from outside](docs/live.md), and [the drive that loses what was not flushed](docs/drives.md) |
 | `.github/workflows` | the proof on GitHub's own machine, the same with the published release, the second bug on 0.1.20, 0.1.21 and 0.1.27, and a hunt on several of them at once |
 | `scripts` | setup, the comparison, and scripts that break captures, and what the checks look at, on purpose |
 | `results` | the logs behind every number here, and the [video's recordings](results/video) |

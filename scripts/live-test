@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Tests capturing and forking a running network from outside, on a worker, with stock images:
+
+    scripts/live-test talk|postgres [--rounds 5] [--apart 40] [--plain] [--bulk] [--json FILE]
+
+talk      three busybox machines, each sending each other numbered messages over UDP and TCP
+postgres  a PostgreSQL primary, a synchronous standby, and a client that writes all the time
+
+--plain is the control: the same captures without the cut. It is expected to break, and the test then says how.
+--keep only makes the machines and leaves them, to try ramify-tap by hand.
+It needs vx and its environment, sudo, and the programs built (see docs/live.md). It removes what it makes.
+"""
+import argparse, json, os, re, struct, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TAP = os.environ.get("RAMIFY_TAP", f"{ROOT}/target/x86_64-unknown-linux-musl/release/ramify-tap")
+TALK = os.environ.get("RAMIFY_TALK", f"{ROOT}/target/x86_64-unknown-linux-musl/release/ramify-talk")
+LABEL = "ramify.live-test"
+IMAGES = {"talk": "docker.io/library/busybox:1.37", "postgres": os.environ.get("POSTGRES", "docker.io/library/postgres:18.7")}
+
+
+def run(*words, check=True, **more):
+    done = subprocess.run(words, capture_output=True, **more)
+    if check and done.returncode:
+        raise SystemExit(f"{' '.join(words)[:200]} failed:\n{(done.stdout + done.stderr).decode(errors='replace')[-2000:]}")
+    return done.stdout.decode(errors="replace")
+
+
+def vx(*words):
+    return json.loads(run("vx", "--json", *words))
+
+
+def inside(machine, line, **more):
+    return run("vx", "machine", "exec", *(["--input"] if "input" in more else []), machine, "--", "sh", "-c", line, **more)
+
+
+def tap(*words, check=True):
+    return run("sudo", "--preserve-env=VIRTAX_API,VIRTAX_API_KEY", TAP, *words, check=check)
+
+
+class Cluster:
+    def __init__(self, kind, bulk, cpus):
+        self.kind, self.bulk, self.cpus, self.machines = kind, bulk, str(cpus), []
+        # What each stream had lost before this round: a plain capture makes the originals lose some too.
+        self.base = {}
+
+    def make(self):
+        image = vx("disk", "from-image", IMAGES[self.kind], "--name", "live-image", "--label", f"{LABEL}={os.getpid()}")["id"]
+        run("vx", "disk", "wait", image)
+        network = vx("network", "create", "--name", "live", "--label", f"{LABEL}={os.getpid()}")["id"]
+        for name in ("one", "two", "three") if self.kind == "talk" else ("db", "standby", "client"):
+            disk = vx("disk", "copy", image, "--name", name, "--label", f"{LABEL}={os.getpid()}")["id"]
+            run("vx", "disk", "wait", disk)
+            self.machines.append(vx(
+                "machine", "create", disk, "--name", name, "--label", f"{LABEL}={os.getpid()}", "--cpus", self.cpus, "--memory", "768M",
+                "--net", f"main={network}", "--known-as", f"main={name}", "--env", "PGPASSWORD=x",
+                "--command", "sleep", "--", "1000000")["id"])
+        for machine in self.machines:
+            run("vx", "machine", "wait", machine, "running")
+        time.sleep(1)
+        getattr(self, f"start_{self.kind}")()
+
+    def start_talk(self):
+        with open(TALK, "rb") as program:
+            program = program.read()
+        for machine in self.machines:
+            inside(machine, "cat >/ramify-talk; chmod +x /ramify-talk", input=program)
+        said = [inside(machine, "ip -4 -o addr show eth0") for machine in self.machines]
+        addresses = [re.search(r"inet ([0-9.]+)", one)[1] for one in said]
+        for machine, mine in zip(self.machines, addresses):
+            peers = " ".join(other for other in addresses if other != mine)
+            bulk = "BULK=1 " if self.bulk else ""
+            inside(machine, f"{bulk}setsid /ramify-talk run {mine} {peers} >/talk.log 2>&1 </dev/null &")
+        time.sleep(6)
+
+    def start_postgres(self):
+        db, standby, client = self.machines
+        serve = "(setsid gosu postgres postgres -D $D {} >/pg.log 2>&1 </dev/null &); sleep 2"
+        inside(db, "D=/data; install -d -o postgres -m 700 $D; install -d -o postgres /var/run/postgresql; "
+               "gosu postgres initdb -D $D >/dev/null; echo 'host all all all trust\nhost replication all all trust' >>$D/pg_hba.conf; "
+               + serve.format("-c listen_addresses='*'"))
+        inside(standby, "D=/data; install -d -o postgres /var/run/postgresql; pg_basebackup -h db -U postgres -D $D -R -X stream; "
+               "chown -R postgres $D; chmod 700 $D; " + serve.format("-c listen_addresses='*'"))
+        inside(db, "psql -U postgres -c \"alter system set synchronous_standby_names='*'\" -c 'select pg_reload_conf()'")
+        inside(client, "pgbench -h db -U postgres -i -s 5 postgres 2>/dev/null; "
+               "(setsid pgbench -h db -U postgres -c 4 -j 2 -T 100000 -P 1 postgres >/pgb.log 2>&1 </dev/null &)")
+        time.sleep(3)
+
+    # What is wrong with a cluster, as a list of words, and what else there is to say of it.
+    def look_talk(self, machines, fork, journal):
+        first = [self.report(machine) for machine in machines]
+        time.sleep(2)
+        wrong, udp_missing, refused = [], 0, 0
+        order = [machine["address"] for machine in journal["machines"]]
+        arrived = {}
+        for packet in journal["under_way"]:
+            data = bytes(packet["bytes"])
+            if data[23] == 17:
+                number = struct.unpack(">Q", data[42:50])[0]
+                arrived.setdefault((packet["to"], order[packet["from"]]), []).append(number)
+        for at, machine in enumerate(machines):
+            now = self.report(machine)
+            refused += now.pop("refused")
+            first[at].pop("refused")
+            for (way, peer), stream in now.items():
+                base = self.base.get((at, way, peer), {})
+                for what in ("missing", "repeated"):
+                    # One that was only late then may have come since.
+                    stream[what] = max(0, stream[what] - base.get(what, 0))
+                called = f"{way} {peer} > {order[at]}"
+                if stream["last"] == first[at][way, peer]["last"]:
+                    wrong.append(f"{called} stands still")
+                if stream["ended"]:
+                    wrong.append(f"{called} ended")
+                if stream["forgotten"]:
+                    wrong.append(f"{called}: the sender does not know what it said")
+                if stream["repeated"]:
+                    wrong.append(f"{called}: {stream['repeated']} came twice")
+                if way == "tcp" or not fork:
+                    if stream["missing"]:
+                        wrong.append(f"{called}: {stream['missing']} missing")
+                    continue
+                udp_missing += stream["missing"]
+                lost = [number for number in arrived.get((at, peer), []) if any(a <= number <= b for a, b in stream["gaps"])]
+                if lost:
+                    wrong.append(f"{called}: {len(lost)} that were under way are missing")
+        return wrong, {"udp_missing": udp_missing, "udp_refused": refused}
+
+    def report(self, machine):
+        said = {"refused": 0}
+        for line in inside(machine, "/ramify-talk report").splitlines():
+            words = line.split()
+            if words[0] == "refused":
+                said["refused"] = int(words[1])
+                continue
+            stream = {words[at]: int(words[at + 1]) for at in range(2, 14, 2)}
+            stream["gaps"] = [tuple(map(int, run.split("-"))) for run in words[16:]]
+            said[words[0], words[1]] = stream
+        return said
+
+    def look_postgres(self, machines, fork, journal):
+        db, standby, client = machines
+        # TCP tries again less and less often, so it may take a second or two until it finds that all is well.
+        time.sleep(5)
+        wrong = []
+        speed = [float(tps) for tps in re.findall(r"([0-9.]+) tps", inside(client, "tail -n 1 /pgb.log"))]
+        if not speed or speed[-1] == 0:
+            wrong.append("the client stands still")
+        if "0 failed" not in inside(client, "tail -n 1 /pgb.log"):
+            wrong.append("the client has failures")
+        ask = ("psql -U postgres -Atc \"set statement_timeout=9000; select coalesce((select state||' '||backend_start from pg_stat_replication),'none')\""
+               " -c \"select (select sum(abalance) from pgbench_accounts)=(select sum(bbalance) from pgbench_branches)"
+               " and (select sum(delta) from pgbench_history)=(select sum(tbalance) from pgbench_tellers)\"")
+        said = inside(db, ask).split("\n")
+        if said[-2] != "t":
+            wrong.append("the books do not balance")
+        if not said[-3].startswith("streaming"):
+            wrong.append(f"the standby is not connected: {said[-3]}")
+        if fork and said[-3] != self.standby:
+            wrong.append("the standby had to connect again")
+        self.standby = said[-3] if not fork else self.standby
+        return wrong, {"tps": speed[-1] if speed else 0}
+
+    def round(self, apart, plain):
+        path = f"/tmp/live-{os.getpid()}.json"
+        look = getattr(self, f"look_{self.kind}")
+        self.base = {}
+        if self.kind == "talk":
+            for at, machine in enumerate(self.machines):
+                said = self.report(machine)
+                said.pop("refused")
+                self.base.update({(at, *stream): is_ for stream, is_ in said.items()})
+        before, _ = look(self.machines, False, {"machines": [{"address": f"machine {at + 1}"} for at in range(3)], "under_way": []})
+        # A busy server loses a datagram now and then without anybody's help.
+        before = [one for one in before if not (one.startswith("udp") and one.endswith("missing"))]
+        if before:
+            raise SystemExit(f"the cluster is not well before the capture: {before}")
+        said = tap("capture", *self.machines, "--json", "--journal", path, "--apart", str(apart), *(["--plain"] if plain else []))
+        went = [json.loads(line[line.index("{"):]) for line in said.splitlines() if "{" in line]
+        run("sudo", "chmod", "a+r", path)
+        with open(path) as journal:
+            journal = json.load(journal)
+        begun = time.time()
+        said = tap("fork", path)
+        took = time.time() - begun
+        name = re.search(r"^fork (\S+)", said)[1]
+        forks = re.findall(r"(mch_\S+) ready after", said)
+        try:
+            wrong, more = look(forks, True, journal)
+        finally:
+            tap("remove", name)
+        original, _ = look(self.machines, False, journal)
+        for machine in journal["machines"]:
+            run("vx", "point", "remove", machine["point"], check=False)
+        run("sudo", "rm", "-f", path)
+        return {
+            "fork": wrong, "original": original, "fork_s": round(took, 2),
+            "apart_ms": max(one["stopped_after_us"] for one in went) / 1000,
+            "still_ms": [one["stood_still_us"] / 1000 for one in went],
+            "under_way": sum(one["under_way"] for one in went), "from_behind": sum(one["from_behind"] for one in went), **more,
+        }
+
+    def remove(self):
+        for machine in self.machines:
+            run("vx", "machine", "stop", "--force", machine, check=False)
+        for machine in self.machines:
+            run("vx", "machine", "wait", machine, "stopped", check=False)
+            run("vx", "machine", "remove", machine, "--disks", "all", check=False)
+        for kind in ("disk", "network"):
+            for line in run("vx", kind, "list", "--label", f"{LABEL}={os.getpid()}", check=False).splitlines()[1:]:
+                run("vx", kind, "remove", line.split()[0], check=False)
+
+
+def main():
+    asks = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    asks.add_argument("kind", choices=IMAGES)
+    asks.add_argument("--rounds", type=int, default=5)
+    asks.add_argument("--apart", type=int, default=40, help="milliseconds from one machine's capture to the next one's")
+    asks.add_argument("--plain", action="store_true")
+    asks.add_argument("--bulk", action="store_true", help="TCP sends as much as goes through")
+    asks.add_argument("--cpus", type=int, default=2, help="of each machine")
+    asks.add_argument("--keep", action="store_true", help="make the machines, say which they are, and leave them")
+    asks.add_argument("--json")
+    how = asks.parse_args()
+    cluster, rounds = Cluster(how.kind, how.bulk, how.cpus), []
+    try:
+        cluster.make()
+        if how.keep:
+            print(*cluster.machines)
+            return
+        for at in range(how.rounds):
+            rounds.append(cluster.round(how.apart, how.plain))
+            print(f"round {at + 1}: {json.dumps(rounds[-1])}", flush=True)
+    finally:
+        if not how.keep:
+            cluster.remove()
+    good = sum(not one["fork"] for one in rounds)
+    whole = sum(not one["original"] for one in rounds)
+    print(f"{how.kind}{' plain' if how.plain else ''}, {how.apart} ms apart: {good} of {len(rounds)} forks are whole, {whole} of {len(rounds)} originals untouched")
+    if how.json:
+        with open(how.json, "w") as out:
+            json.dump({"kind": how.kind, "apart": how.apart, "plain": how.plain, "bulk": how.bulk, "rounds": rounds}, out, indent=1)
+    if (whole < len(rounds) and not how.plain) or (good == len(rounds)) == how.plain:
+        sys.exit("not as it should be" + (": the control did not break" if how.plain and good == len(rounds) else ""))
+
+
+main()
