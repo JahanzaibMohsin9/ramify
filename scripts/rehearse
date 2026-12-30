@@ -139,6 +139,7 @@ def from_backup(point, says):
 def main():
     asks = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     asks.add_argument("--on", type=lambda said: said.split(","), default=[], help="the servers to put the machines on")
+    asks.add_argument("--cpus", type=int, default=2, help="of each machine")
     asks.add_argument("--elsewhere", action="store_true", help="run each machine of the forks on another server than its original")
     asks.add_argument("--apply", action="store_true", help="do the careful one to the original in the end")
     asks.add_argument("--json")
@@ -149,7 +150,7 @@ def main():
         told.append((round(time.time() - begun, 1), what))
         print(what, flush=True)
 
-    cluster, forks, journal, seen = live.Cluster("postgres", False, 2, how.on), {}, f"/tmp/rehearse-{os.getpid()}.json", []
+    cluster, forks, journal, seen = live.Cluster("postgres", False, how.cpus, how.on), {}, f"/tmp/rehearse-{os.getpid()}.json", []
     points, results = [], {}
     try:
         cluster.make()

@@ -1,6 +1,7 @@
 name: live
 # Captures and forks running networks of stock machines from outside, on GitHub's own machine: makes that a Virtax
 # cluster of one host, and then runs scripts/live-test with the cut, which must hold, and without it, which must not.
+# And rehearses a change of a schema on two forks of a running PostgreSQL, with scripts/rehearse.
 on:
   workflow_dispatch:
     inputs:
@@ -9,7 +10,7 @@ on:
         default: "5"
   push:
     branches: [main]
-    paths: [crates/tap/**, scripts/live-test, .github/workflows/live.yml]
+    paths: [crates/tap/**, scripts/live-test, scripts/rehearse, .github/workflows/live.yml]
 permissions:
   contents: read
 concurrency:
@@ -21,16 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: numbered messages, test: talk --apart 40 }
-          - { name: numbered messages without the cut, test: talk --apart 40 --plain }
-          - { name: PostgreSQL, test: postgres --apart 500 }
-          - { name: PostgreSQL without the cut, test: postgres --apart 500 --plain }
+          - { name: numbered messages, run: live-test talk --apart 40 --rounds $ROUNDS }
+          - { name: numbered messages without the cut, run: live-test talk --apart 40 --plain --rounds $ROUNDS }
+          - { name: PostgreSQL, run: live-test postgres --apart 500 --rounds $ROUNDS }
+          - { name: PostgreSQL without the cut, run: live-test postgres --apart 500 --plain --rounds $ROUNDS }
+          - { name: a change tried on two copies, run: rehearse --apply }
     name: ${{ matrix.name }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     env:
       ROUNDS: ${{ inputs.rounds || '5' }}
-      TEST: ${{ matrix.test }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools clang libbpf-dev
@@ -47,8 +48,7 @@ jobs:
           echo "$HOME/virtax" >>"$GITHUB_PATH"
       - name: Capture and fork it while it runs
         run: |
-          # shellcheck disable=SC2086
-          scripts/live-test $TEST --rounds "$ROUNDS" --cpus 1 --json live.json | tee live.log
+          scripts/${{ matrix.run }} --cpus 1 --json live.json | tee live.log
           { echo '```'; cat live.log; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5

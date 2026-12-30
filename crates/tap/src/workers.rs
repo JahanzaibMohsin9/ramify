@@ -3,7 +3,7 @@
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, anyhow, bail};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -133,8 +133,16 @@ impl Drop for Workers {
         for part in self.parts.drain(..) {
             // It ends when nobody asks any more, and lets everything go before.
             drop(part.asks);
-            if let Some(mut child) = part.child {
-                let _ = child.wait();
+            let Some(mut child) = part.child else { continue };
+            let until = Instant::now() + Duration::from_secs(10);
+            while matches!(child.try_wait(), Ok(None)) {
+                if Instant::now() > until {
+                    // Its line is dead. The part over there notices that by itself.
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(5));
             }
         }
     }
