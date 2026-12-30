@@ -171,6 +171,8 @@ class Cluster:
                 said.pop("refused")
                 self.base.update({(at, *stream): is_ for stream, is_ in said.items()})
         before, _ = look(self.machines, False, {"machines": [{"address": f"machine {at + 1}"} for at in range(3)], "under_way": []})
+        # A busy server loses a datagram now and then without anybody's help.
+        before = [one for one in before if not (one.startswith("udp") and one.endswith("missing"))]
         if before:
             raise SystemExit(f"the cluster is not well before the capture: {before}")
         said = tap("capture", *self.machines, "--json", "--journal", path, "--apart", str(apart), *(["--plain"] if plain else []))

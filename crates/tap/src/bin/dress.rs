@@ -1,19 +1,27 @@
-//! Run inside a machine that Virtax's init looks after, once, after a fork: gives it back the address that it had, in
-//! the place of the one that init has set. A machine that boots a system of its own needs none of this.
+//! Run inside a machine that Virtax's init looks after, once, after a fork: gives it back the address that it had,
+//! beside the one that init sets. A machine that boots a system of its own needs none of this.
 //!
-//! `ramify-dress HAD HAS SECONDS`: the two addresses, and for how long it stays. It ends when the address is there for
-//! the first time, and leaves a child that watches: init is told of the network again when the server is busy, and
-//! then sets the new address once more.
+//! `ramify-dress HAD HAS`, both addresses.
+//!
+//! Init is told of the network again when the server is busy, and then sets anything on the machine's interface that it
+//! did not put there anew, link and all. So nothing is changed there. The old address goes on the loopback interface,
+//! where Linux takes packets for it just as well, and rules make the machine speak from it.
 use std::io;
 use std::net::Ipv4Addr;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::time::{Duration, Instant};
 
-const NEW: u16 = 20;
-const GONE: u16 = 21;
+/// The table for the ways out from the old address, and the first of the three rules that lead there.
+const TABLE: u32 = 0x7261_6d69;
+const RULES: u32 = 897;
 
-/// The interface that carries the address that init has set.
-fn dressed(has: Ipv4Addr) -> Option<u32> {
+/// `RTNH_F_ONLINK`: the gateway is there, though no network says so.
+const ONLINK: u32 = 4;
+const REPLACE: u16 = 0x100 | 0x400;
+const ONLY_NEW: u16 = 0x200 | 0x400;
+
+/// The name of the interface that carries the address, and its index.
+fn carries(address: Ipv4Addr) -> Option<(String, u32)> {
     let mut found = None;
     // SAFETY: the list is walked while it lives, and freed after.
     unsafe {
@@ -23,14 +31,15 @@ fn dressed(has: Ipv4Addr) -> Option<u32> {
         }
         let mut at = list;
         while let Some(one) = at.as_ref() {
-            if let Some(address) = one.ifa_addr.as_ref()
-                && i32::from(address.sa_family) == libc::AF_INET
+            if let Some(is) = one.ifa_addr.as_ref()
+                && i32::from(is.sa_family) == libc::AF_INET
                 && one.ifa_flags & libc::IFF_UP as u32 != 0
+                && Ipv4Addr::from(
+                    one.ifa_addr.cast::<libc::sockaddr_in>().read_unaligned().sin_addr.s_addr.to_ne_bytes(),
+                ) == address
             {
-                let address = one.ifa_addr.cast::<libc::sockaddr_in>().read_unaligned();
-                if Ipv4Addr::from(address.sin_addr.s_addr.to_ne_bytes()) == has {
-                    found = Some(libc::if_nametoindex(one.ifa_name));
-                }
+                let name = std::ffi::CStr::from_ptr(one.ifa_name);
+                found = Some((name.to_string_lossy().into_owned(), libc::if_nametoindex(one.ifa_name)));
             }
             at = one.ifa_next;
         }
@@ -39,20 +48,29 @@ fn dressed(has: Ipv4Addr) -> Option<u32> {
     found
 }
 
-fn change(kind: u16, index: u32, address: Ipv4Addr) -> io::Result<()> {
-    let mut message = Vec::with_capacity(40);
-    // Asked for, and answered; and for a new address also: made, and not there before.
-    let flags: u16 = if kind == NEW { 0x5 | 0x400 | 0x200 } else { 0x5 };
-    message.extend(40_u32.to_ne_bytes());
+/// The gateway that everything goes through on this interface. Init sets it last.
+fn way_out(interface: &str) -> Option<Ipv4Addr> {
+    std::fs::read_to_string("/proc/net/route").ok()?.lines().find_map(|line| {
+        let mut words = line.split_whitespace();
+        let (on, to, gateway) = (words.next()?, words.next()?, words.next()?);
+        let gateway = u32::from_str_radix(gateway, 16).ok()?;
+        (on == interface && to == "00000000").then(|| Ipv4Addr::from(gateway.to_ne_bytes()))
+    })
+}
+
+/// Asks the kernel for one change of its network. What is there already is as good.
+fn change(kind: u16, how: u16, body: &[u8], attributes: &[(u16, [u8; 4])]) -> io::Result<()> {
+    let mut message = Vec::with_capacity(96);
+    message.extend(((16 + body.len() + attributes.len() * 8) as u32).to_ne_bytes());
     message.extend(kind.to_ne_bytes());
-    message.extend(flags.to_ne_bytes());
+    // Asked for, and answered.
+    message.extend((0x5 | how).to_ne_bytes());
     message.extend([1, 0, 0, 0, 0, 0, 0, 0]);
-    message.extend([libc::AF_INET as u8, 32, 0, 0]);
-    message.extend(index.to_ne_bytes());
-    for what in [1_u16, 2] {
+    message.extend(body);
+    for (what, value) in attributes {
         message.extend(8_u16.to_ne_bytes());
         message.extend(what.to_ne_bytes());
-        message.extend(address.octets());
+        message.extend(value);
     }
     let mut answer = [0_u8; 256];
     // SAFETY: plain system calls on buffers that outlive them, with their true lengths.
@@ -70,97 +88,70 @@ fn change(kind: u16, index: u32, address: Ipv4Addr) -> io::Result<()> {
     if read < 20 {
         return Err(io::Error::last_os_error());
     }
-    match i32::from_ne_bytes([answer[16], answer[17], answer[18], answer[19]]) {
-        0 => Ok(()),
-        error => Err(io::Error::from_raw_os_error(-error)),
+    match -i32::from_ne_bytes([answer[16], answer[17], answer[18], answer[19]]) {
+        0 | libc::EEXIST => Ok(()),
+        error => Err(io::Error::from_raw_os_error(error)),
     }
 }
 
-/// Whether init is done with an interface: the way out through it comes last.
-fn has_way_out(index: u32) -> bool {
-    let mut name = [0_u8; libc::IF_NAMESIZE];
-    // SAFETY: the buffer is as long as the call may write.
-    if unsafe { libc::if_indextoname(index, name.as_mut_ptr().cast()) }.is_null() {
-        return false;
-    }
-    let name = name.split(|byte| *byte == 0).next().unwrap_or_default();
-    std::fs::read_to_string("/proc/net/route").unwrap_or_default().lines().any(|line| {
-        let mut words = line.split_whitespace();
-        words.next().is_some_and(|on| on.as_bytes() == name) && words.next() == Some("00000000")
-    })
+/// `ip addr add HAD/32 dev lo`
+fn keep(had: Ipv4Addr) -> io::Result<()> {
+    // SAFETY: a name that ends as C has it.
+    let loopback = unsafe { libc::if_nametoindex(c"lo".as_ptr()) };
+    let mut body = vec![libc::AF_INET as u8, 32, 0, 0];
+    body.extend(loopback.to_ne_bytes());
+    change(libc::RTM_NEWADDR, ONLY_NEW, &body, &[(libc::IFA_LOCAL, had.octets()), (libc::IFA_ADDRESS, had.octets())])
 }
 
-/// Puts the address that the machine had in the place of the new one, once init has set that. Says whether it did.
-fn dress(had: Ipv4Addr, has: Ipv4Addr) -> io::Result<bool> {
-    let Some(index) = dressed(has).filter(|index| has_way_out(*index)) else { return Ok(false) };
-    match change(NEW, index, had) {
-        Err(error) if error.raw_os_error() != Some(libc::EEXIST) => return Err(error),
-        _ => change(GONE, index, has)?,
-    }
-    Ok(true)
+/// `ip route replace default via GATEWAY dev INDEX onlink src HAD table TABLE`
+fn speak(had: Ipv4Addr, index: u32, gateway: Ipv4Addr) -> io::Result<()> {
+    let mut body = vec![libc::AF_INET as u8, 0, 0, 0, 0, libc::RTPROT_STATIC, libc::RT_SCOPE_UNIVERSE, 1];
+    body.extend(ONLINK.to_ne_bytes());
+    let attributes = [
+        (libc::RTA_TABLE, TABLE.to_ne_bytes()),
+        (libc::RTA_GATEWAY, gateway.octets()),
+        (libc::RTA_OIF, index.to_ne_bytes()),
+        (libc::RTA_PREFSRC, had.octets()),
+    ];
+    change(libc::RTM_NEWROUTE, REPLACE, &body, &attributes)
 }
 
-/// A socket on which the kernel tells of every change of links, addresses and routes.
-fn news() -> io::Result<OwnedFd> {
-    // SAFETY: plain system calls, with arguments that outlive them. The descriptor is new and has no other owner.
-    unsafe {
-        let socket = libc::socket(libc::AF_NETLINK, libc::SOCK_RAW | libc::SOCK_CLOEXEC, libc::NETLINK_ROUTE);
-        if socket < 0 {
-            return Err(io::Error::last_os_error());
-        }
-        let socket = OwnedFd::from_raw_fd(socket);
-        let mut of: libc::sockaddr_nl = std::mem::zeroed();
-        of.nl_family = libc::AF_NETLINK as u16;
-        of.nl_groups = (libc::RTMGRP_LINK | libc::RTMGRP_IPV4_IFADDR | libc::RTMGRP_IPV4_ROUTE) as u32;
-        if libc::bind(socket.as_raw_fd(), (&raw const of).cast(), size_of_val(&of) as libc::socklen_t) < 0 {
-            return Err(io::Error::last_os_error());
-        }
-        Ok(socket)
+/// `ip rule add pref PLACE ... lookup TABLE`
+fn rule(place: u32, table: u32, to: Option<Ipv4Addr>, only_narrow: bool) -> io::Result<()> {
+    const TO: u16 = 1;
+    const PLACE: u16 = 6;
+    const NARROWER_THAN: u16 = 14;
+    const LOOK_IN: u16 = 15;
+    let body = [libc::AF_INET as u8, if to.is_some() { 32 } else { 0 }, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0];
+    let mut attributes = vec![(PLACE, place.to_ne_bytes()), (LOOK_IN, table.to_ne_bytes())];
+    attributes.extend(to.map(|to| (TO, to.octets())));
+    if only_narrow {
+        attributes.push((NARROWER_THAN, 0_u32.to_ne_bytes()));
     }
-}
-
-/// Waits for the next change, or a moment.
-fn wait(news: &OwnedFd) {
-    let (mut one, mut buffer) =
-        (libc::pollfd { fd: news.as_raw_fd(), events: libc::POLLIN, revents: 0 }, [0_u8; 1 << 14]);
-    // SAFETY: one descriptor and one buffer, which outlive the calls.
-    unsafe {
-        if libc::poll(&raw mut one, 1, 20) > 0 {
-            while libc::recv(news.as_raw_fd(), buffer.as_mut_ptr().cast(), buffer.len(), libc::MSG_DONTWAIT) > 0 {}
-        }
-    }
+    change(libc::RTM_NEWRULE, ONLY_NEW, &body, &attributes)
 }
 
 fn main() -> io::Result<()> {
-    let words: Vec<String> = std::env::args().skip(1).collect();
-    let read = || Some((words.first()?.parse().ok()?, words.get(1)?.parse().ok()?, words.get(2)?.parse().ok()?));
-    let Some((had, has, seconds)): Option<(Ipv4Addr, Ipv4Addr, u64)> = read() else {
-        eprintln!("ramify-dress HAD HAS SECONDS");
+    let words: Vec<Ipv4Addr> = std::env::args().skip(1).filter_map(|word| word.parse().ok()).collect();
+    let [had, has] = words[..] else {
+        eprintln!("ramify-dress HAD HAS");
         std::process::exit(2)
     };
-    let (news, begun) = (news()?, Instant::now());
-    while !dress(had, has)? {
+    keep(had)?;
+    let begun = Instant::now();
+    let (index, gateway) = loop {
+        let there = carries(has).and_then(|(name, index)| Some((index, way_out(&name)?)));
+        if let Some(there) = there {
+            break there;
+        }
         if begun.elapsed() > Duration::from_secs(20) {
             return Err(io::Error::other(format!("init has not set {has}")));
         }
-        wait(&news);
-    }
-    // SAFETY: there is one thread. The child leaves the session and the files of whoever waits for this program.
-    unsafe {
-        if libc::fork() != 0 {
-            return Ok(());
-        }
-        libc::setsid();
-        let nothing = libc::open(c"/dev/null".as_ptr(), libc::O_RDWR);
-        for file in 0..3 {
-            libc::dup2(nothing, file);
-        }
-    }
-    let begun = Instant::now();
-    while begun.elapsed() < Duration::from_secs(seconds) {
-        // One that fails here is tried again at the next change.
-        let _ = dress(had, has);
-        wait(&news);
-    }
-    Ok(())
+        std::thread::sleep(Duration::from_millis(1));
+    };
+    speak(had, index, gateway)?;
+    // The gateway, then the ways of the machine's own that are narrower than "everything", then everything.
+    rule(RULES, TABLE, Some(gateway), false)?;
+    rule(RULES + 1, u32::from(libc::RT_TABLE_MAIN), None, true)?;
+    rule(RULES + 2, TABLE, None, false)
 }
