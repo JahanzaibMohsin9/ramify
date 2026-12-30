@@ -1,0 +1,136 @@
+exploring virtax-control from 4206faf937a101f5 with seed 4001
+ok      branch   1  depth  0   8.0 s  at 529 ms kill control on 2, down 366 ms | at 630 ms kill control on 3, down 431 ms | at 528 ms isolate 1 for 846 ms
+ok      branch   2  depth  3   7.1 s  at 120 ms isolate 2 for 1011 ms | at 141 ms kill control on 2, down 279 ms | at 450 ms stall control on 2 for 823 ms
+ok      branch   3  depth  3   8.7 s  at 549 ms isolate 2 for 504 ms | at 545 ms stall control on 3 for 192 ms | at 65 ms kill control on 3, down 186 ms
+ok      branch   4  depth  6  10.2 s  run on for 1500 ms | at 443 ms kill control on 1, down 304 ms | at 266 ms stall control on 1 for 1198 ms
+ok      branch   5  depth  0   8.7 s  at 479 ms cut the power of 1, off 225 ms | at 250 ms kill control on 1, down 97 ms | run on for 1500 ms
+ok      branch   6  depth  0   8.8 s  at 166 ms kill control on 3, down 157 ms | at 603 ms isolate 3 for 437 ms | at 667 ms kill control on 1, down 273 ms
+ok      branch   7  depth  3   8.8 s  at 653 ms cut the power of 1, off 175 ms | at 195 ms stall control on 2 for 1161 ms | at 367 ms isolate 1 for 367 ms
+ok      branch   8  depth  3   8.9 s  run on for 1500 ms | at 93 ms stall control on 2 for 613 ms | at 145 ms kill control on 3, down 559 ms
+ok      branch   9  depth  6   9.1 s  at 640 ms cut the power of 3, off 74 ms | run on for 1500 ms | at 16 ms stall control on 3 for 178 ms
+ok      branch  10  depth  9   7.2 s  at 228 ms stall control on 1 for 387 ms | at 91 ms isolate 2 for 958 ms | at 36 ms kill control on 2, down 277 ms
+ok      branch  11  depth 12   7.5 s  at 115 ms kill control on 3, down 171 ms | at 423 ms stall control on 1 for 1042 ms | at 287 ms stall control on 3 for 1026 ms
+ok      branch  12  depth 15   8.0 s  at 384 ms cut the power of 2, off 49 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  13  depth  0   8.2 s  at 365 ms stall control on 3 for 256 ms | run on for 1500 ms | at 187 ms cut the power of 2, off 135 ms
+ok      branch  14  depth 18   9.3 s  at 556 ms stall control on 2 for 264 ms | at 112 ms isolate 3 for 1379 ms | at 274 ms kill control on 1, down 232 ms
+ok      branch  15  depth  0   7.2 s  at 95 ms kill control on 1, down 546 ms | run on for 1500 ms | at 217 ms kill control on 3, down 121 ms
+ok      branch  16  depth  3  11.0 s  at 559 ms cut the power of 3, off 71 ms | at 594 ms cut the power of 3, off 159 ms | at 440 ms stall control on 2 for 1057 ms
+ok      branch  17  depth  0   8.7 s  at 405 ms stall control on 1 for 167 ms | at 36 ms stall control on 1 for 859 ms | at 536 ms kill control on 3, down 365 ms
+ok      branch  18  depth  3   7.4 s  run on for 1500 ms | at 733 ms isolate 3 for 410 ms | at 624 ms isolate 2 for 579 ms
+ok      branch  19  depth  6   8.6 s  at 286 ms cut the power of 1, off 60 ms | at 333 ms stall control on 2 for 266 ms | at 710 ms stall control on 1 for 234 ms
+ok      branch  20  depth  9  10.5 s  at 583 ms isolate 2 for 870 ms | at 675 ms cut the power of 2, off 149 ms | at 171 ms cut the power of 2, off 329 ms
+ok      branch  21  depth 12   8.7 s  run on for 1500 ms | at 314 ms cut the power of 1, off 146 ms | run on for 1500 ms
+ok      branch  22  depth  0   8.3 s  run on for 1500 ms | at 105 ms stall control on 3 for 359 ms | at 383 ms kill control on 3, down 62 ms
+ok      branch  23  depth  6   7.5 s  run on for 1500 ms | at 529 ms stall control on 2 for 620 ms | at 627 ms stall control on 1 for 630 ms
+ok      branch  24  depth  3  10.1 s  at 426 ms stall control on 1 for 320 ms | at 608 ms isolate 1 for 870 ms | at 569 ms cut the power of 1, off 39 ms
+24 branches, 0 findings, 234 s
+the journal is in runs/virtax-control-1798600167
+exploring virtax-control from 50d523f7725084d9 with seed 4002
+ok      branch   1  depth  0   9.4 s  at 129 ms stall control on 3 for 1083 ms | at 274 ms stall control on 2 for 1004 ms | at 184 ms cut the power of 3, off 305 ms
+ok      branch   2  depth  3  11.2 s  at 266 ms isolate 1 for 388 ms | at 609 ms cut the power of 2, off 190 ms | at 741 ms cut the power of 1, off 59 ms
+ok      branch   3  depth  6   7.9 s  at 185 ms cut the power of 2, off 283 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch   4  depth  3   8.7 s  at 718 ms stall control on 2 for 171 ms | at 440 ms isolate 1 for 433 ms | at 254 ms kill control on 1, down 380 ms
+ok      branch   5  depth  9   7.7 s  run on for 1500 ms | run on for 1500 ms | at 293 ms isolate 2 for 641 ms
+ok      branch   6  depth  6   7.3 s  at 356 ms isolate 3 for 1016 ms | run on for 1500 ms | at 319 ms isolate 2 for 734 ms
+ok      branch   7  depth 12   9.3 s  at 169 ms cut the power of 1, off 197 ms | at 358 ms stall control on 1 for 1048 ms | at 275 ms stall control on 3 for 514 ms
+ok      branch   8  depth  0   7.3 s  at 307 ms isolate 1 for 445 ms | run on for 1500 ms | at 335 ms isolate 1 for 1057 ms
+ok      branch   9  depth  9   9.7 s  at 180 ms stall control on 3 for 1241 ms | at 227 ms cut the power of 3, off 291 ms | run on for 1500 ms
+ok      branch  10  depth  9   7.5 s  at 302 ms kill control on 1, down 266 ms | at 448 ms stall control on 2 for 622 ms | at 286 ms kill control on 2, down 502 ms
+ok      branch  11  depth 12   8.6 s  at 713 ms isolate 1 for 112 ms | run on for 1500 ms | at 92 ms isolate 1 for 370 ms
+ok      branch  12  depth  0  10.6 s  at 200 ms kill control on 1, down 455 ms | at 422 ms cut the power of 1, off 49 ms | at 317 ms cut the power of 1, off 271 ms
+ok      branch  13  depth 12   9.8 s  at 747 ms stall control on 2 for 403 ms | at 216 ms stall control on 3 for 1259 ms | at 161 ms cut the power of 1, off 78 ms
+ok      branch  14  depth  3   7.3 s  at 697 ms kill control on 2, down 386 ms | run on for 1500 ms | at 182 ms isolate 3 for 1175 ms
+ok      branch  15  depth  6   7.6 s  at 152 ms kill control on 2, down 412 ms | at 707 ms isolate 3 for 226 ms | at 272 ms isolate 2 for 1120 ms
+ok      branch  16  depth  9   9.9 s  at 396 ms cut the power of 2, off 90 ms | run on for 1500 ms | at 713 ms cut the power of 2, off 180 ms
+ok      branch  17  depth 12   8.6 s  at 563 ms cut the power of 2, off 47 ms | at 70 ms isolate 1 for 1154 ms | at 132 ms cut the power of 2, off 101 ms
+ok      branch  18  depth 15  10.5 s  at 692 ms stall control on 3 for 731 ms | at 645 ms stall control on 2 for 482 ms | at 460 ms cut the power of 3, off 86 ms
+ok      branch  19  depth  6   7.2 s  at 346 ms stall control on 3 for 539 ms | at 479 ms isolate 2 for 500 ms | run on for 1500 ms
+ok      branch  20  depth 18   8.0 s  run on for 1500 ms | at 638 ms stall control on 3 for 773 ms | at 235 ms stall control on 1 for 627 ms
+ok      branch  21  depth  0   8.7 s  at 249 ms kill control on 1, down 246 ms | at 407 ms stall control on 2 for 1064 ms | at 413 ms kill control on 3, down 58 ms
+ok      branch  22  depth  3   9.1 s  at 332 ms stall control on 1 for 598 ms | at 669 ms isolate 3 for 551 ms | at 715 ms kill control on 3, down 214 ms
+ok      branch  23  depth  6  10.4 s  at 588 ms kill control on 2, down 110 ms | at 580 ms cut the power of 1, off 187 ms | at 289 ms kill control on 2, down 299 ms
+ok      branch  24  depth  9   8.7 s  at 237 ms isolate 3 for 436 ms | at 280 ms isolate 2 for 506 ms | at 673 ms kill control on 2, down 282 ms
+24 branches, 0 findings, 240 s
+the journal is in runs/virtax-control-1798600401
+exploring virtax-control from 2fd8d01210cfdd95 with seed 4003
+ok      branch   1  depth  0   9.4 s  run on for 1500 ms | at 183 ms cut the power of 2, off 77 ms | at 205 ms cut the power of 3, off 153 ms
+ok      branch   2  depth  3   7.6 s  run on for 1500 ms | at 623 ms kill control on 1, down 311 ms | at 267 ms isolate 1 for 990 ms
+ok      branch   3  depth  3  10.2 s  at 128 ms cut the power of 1, off 296 ms | at 315 ms stall control on 2 for 1164 ms | at 25 ms kill control on 3, down 287 ms
+ok      branch   4  depth  6   7.5 s  run on for 1500 ms | at 64 ms kill control on 3, down 72 ms | at 337 ms stall control on 2 for 535 ms
+ok      branch   5  depth  6   9.1 s  run on for 1500 ms | at 116 ms isolate 1 for 415 ms | at 32 ms kill control on 3, down 700 ms
+ok      branch   6  depth  9   7.6 s  run on for 1500 ms | at 425 ms stall control on 3 for 644 ms | run on for 1500 ms
+ok      branch   7  depth  6   8.8 s  run on for 1500 ms | at 282 ms kill control on 2, down 354 ms | at 663 ms kill control on 2, down 386 ms
+ok      branch   8  depth  9   9.2 s  at 537 ms isolate 3 for 624 ms | at 722 ms isolate 3 for 710 ms | at 449 ms kill control on 1, down 512 ms
+ok      branch   9  depth 12  25.1 s  at 256 ms stall control on 3 for 761 ms | at 254 ms cut the power of 2, off 301 ms | at 292 ms isolate 3 for 859 ms
+ok      branch  10  depth  0   7.4 s  at 204 ms stall control on 1 for 1176 ms | at 164 ms isolate 1 for 388 ms | at 617 ms kill control on 3, down 178 ms
+ok      branch  11  depth  3   8.8 s  at 356 ms cut the power of 3, off 244 ms | at 276 ms stall control on 3 for 879 ms | at 129 ms isolate 1 for 824 ms
+ok      branch  12  depth 15  19.2 s  at 481 ms stall control on 1 for 102 ms | at 455 ms stall control on 3 for 941 ms | at 356 ms cut the power of 3, off 188 ms
+ok      branch  13  depth 15  19.2 s  at 359 ms kill control on 3, down 290 ms | run on for 1500 ms | run on for 1500 ms
+ok      branch  14  depth 18  13.1 s  at 65 ms isolate 3 for 1258 ms | at 688 ms isolate 2 for 555 ms | run on for 1500 ms
+ok      branch  15  depth  0   9.1 s  at 381 ms cut the power of 2, off 29 ms | at 330 ms cut the power of 1, off 201 ms | at 521 ms stall control on 3 for 413 ms
+ok      branch  16  depth  3   7.9 s  at 314 ms isolate 2 for 792 ms | at 634 ms cut the power of 2, off 76 ms | at 388 ms isolate 1 for 331 ms
+ok      branch  17  depth  0  10.5 s  at 370 ms cut the power of 1, off 256 ms | at 506 ms kill control on 1, down 248 ms | at 24 ms cut the power of 1, off 256 ms
+ok      branch  18  depth  3   7.4 s  run on for 1500 ms | at 199 ms kill control on 3, down 150 ms | run on for 1500 ms
+ok      branch  19  depth  6  13.1 s  at 681 ms cut the power of 3, off 34 ms | at 37 ms kill control on 3, down 611 ms | at 30 ms kill control on 3, down 106 ms
+ok      branch  20  depth  3   7.4 s  at 128 ms stall control on 1 for 785 ms | run on for 1500 ms | at 645 ms isolate 3 for 211 ms
+ok      branch  21  depth  6   8.6 s  at 162 ms cut the power of 1, off 310 ms | at 688 ms isolate 3 for 489 ms | at 332 ms isolate 1 for 127 ms
+ok      branch  22  depth  9   7.5 s  at 86 ms kill control on 1, down 84 ms | at 523 ms stall control on 3 for 128 ms | run on for 1500 ms
+ok      branch  23  depth  9   9.2 s  at 626 ms isolate 1 for 555 ms | at 663 ms cut the power of 1, off 77 ms | at 477 ms isolate 2 for 142 ms
+ok      branch  24  depth 12   9.0 s  at 259 ms cut the power of 3, off 212 ms | at 94 ms kill control on 3, down 548 ms | at 207 ms stall control on 2 for 1015 ms
+24 branches, 0 findings, 282 s
+the journal is in runs/virtax-control-1798600641
+exploring virtax-control from d599887f5e5189f9 with seed 4004
+ok      branch   1  depth  0   7.0 s  at 251 ms stall control on 2 for 1160 ms | at 343 ms isolate 1 for 362 ms | run on for 1500 ms
+ok      branch   2  depth  3   7.2 s  run on for 1500 ms | at 701 ms kill control on 3, down 93 ms | at 177 ms stall control on 2 for 446 ms
+ok      branch   3  depth  0   7.2 s  at 511 ms isolate 3 for 458 ms | at 662 ms kill control on 2, down 310 ms | at 328 ms stall control on 1 for 274 ms
+ok      branch   4  depth  3   7.4 s  at 549 ms stall control on 3 for 612 ms | at 415 ms isolate 3 for 1070 ms | at 514 ms stall control on 1 for 530 ms
+ok      branch   5  depth  6   7.4 s  at 237 ms stall control on 3 for 522 ms | at 511 ms kill control on 2, down 433 ms | run on for 1500 ms
+ok      branch   6  depth  6   7.8 s  at 657 ms isolate 3 for 227 ms | at 5 ms cut the power of 2, off 152 ms | at 422 ms isolate 3 for 1060 ms
+ok      branch   7  depth  9  10.1 s  at 409 ms cut the power of 3, off 116 ms | at 612 ms isolate 3 for 296 ms | at 239 ms stall control on 1 for 842 ms
+ok      branch   8  depth 12   8.4 s  at 34 ms cut the power of 2, off 88 ms | at 313 ms stall control on 1 for 206 ms | at 108 ms stall control on 1 for 862 ms
+ok      branch   9  depth  0   7.2 s  at 594 ms stall control on 2 for 226 ms | at 56 ms isolate 1 for 636 ms | run on for 1500 ms
+ok      branch  10  depth 15   7.6 s  at 701 ms kill control on 1, down 145 ms | run on for 1500 ms | at 64 ms isolate 1 for 208 ms
+ok      branch  11  depth 18  11.9 s  at 706 ms kill control on 3, down 168 ms | at 303 ms cut the power of 2, off 166 ms | at 687 ms kill control on 3, down 267 ms
+ok      branch  12  depth  0   7.0 s  run on for 1500 ms | at 476 ms stall control on 2 for 995 ms | at 596 ms kill control on 2, down 323 ms
+ok      branch  13  depth  0   7.3 s  at 219 ms isolate 3 for 489 ms | at 361 ms kill control on 2, down 294 ms | at 192 ms stall control on 3 for 364 ms
+ok      branch  14  depth  3   9.4 s  at 479 ms isolate 2 for 814 ms | at 655 ms cut the power of 3, off 205 ms | at 497 ms kill control on 1, down 121 ms
+ok      branch  15  depth  3   7.9 s  at 77 ms cut the power of 2, off 115 ms | at 535 ms isolate 1 for 275 ms | at 378 ms stall control on 2 for 954 ms
+ok      branch  16  depth  3  10.5 s  at 324 ms cut the power of 1, off 270 ms | at 50 ms isolate 1 for 891 ms | at 232 ms cut the power of 3, off 308 ms
+ok      branch  17  depth  6   8.8 s  at 180 ms stall control on 1 for 1271 ms | at 365 ms cut the power of 2, off 213 ms | run on for 1500 ms
+ok      branch  18  depth  0   8.8 s  at 529 ms stall control on 2 for 930 ms | at 431 ms stall control on 1 for 1047 ms | at 344 ms kill control on 3, down 471 ms
+ok      branch  19  depth  0   7.3 s  at 96 ms isolate 3 for 546 ms | at 729 ms isolate 3 for 706 ms | at 281 ms stall control on 1 for 1139 ms
+ok      branch  20  depth  6   7.2 s  at 429 ms stall control on 2 for 622 ms | at 318 ms stall control on 3 for 296 ms | at 277 ms kill control on 2, down 113 ms
+ok      branch  21  depth  9  12.2 s  at 603 ms cut the power of 1, off 180 ms | run on for 1500 ms | at 444 ms kill control on 1, down 439 ms
+ok      branch  22  depth 12   8.1 s  at 427 ms kill control on 3, down 135 ms | at 472 ms stall control on 1 for 504 ms | at 403 ms stall control on 3 for 804 ms
+ok      branch  23  depth 12   7.6 s  run on for 1500 ms | at 432 ms stall control on 2 for 367 ms | run on for 1500 ms
+ok      branch  24  depth 15  11.1 s  at 341 ms cut the power of 1, off 44 ms | at 100 ms cut the power of 1, off 283 ms | at 273 ms kill control on 3, down 271 ms
+24 branches, 0 findings, 232 s
+the journal is in runs/virtax-control-1798600923
+exploring virtax-control from de0ed3a4b0426e52 with seed 4005
+ok      branch   1  depth  0   9.6 s  at 204 ms kill control on 1, down 297 ms | run on for 1500 ms | at 522 ms cut the power of 3, off 95 ms
+ok      branch   2  depth  3   8.7 s  at 17 ms cut the power of 2, off 177 ms | at 573 ms kill control on 1, down 312 ms | run on for 1500 ms
+ok      branch   3  depth  3   8.1 s  at 711 ms kill control on 1, down 374 ms | at 564 ms cut the power of 3, off 77 ms | run on for 1500 ms
+ok      branch   4  depth  3   8.5 s  run on for 1500 ms | at 119 ms cut the power of 3, off 225 ms | at 81 ms isolate 1 for 856 ms
+ok      branch   5  depth  6   7.5 s  at 741 ms stall control on 3 for 619 ms | at 463 ms stall control on 2 for 259 ms | at 336 ms kill control on 3, down 239 ms
+ok      branch   6  depth  9   7.6 s  at 456 ms stall control on 2 for 962 ms | at 556 ms kill control on 2, down 437 ms | run on for 1500 ms
+ok      branch   7  depth  0  11.1 s  at 28 ms isolate 2 for 1250 ms | at 676 ms cut the power of 2, off 139 ms | at 701 ms cut the power of 1, off 129 ms
+ok      branch   8  depth  3   8.2 s  run on for 1500 ms | at 313 ms isolate 2 for 1126 ms | at 425 ms cut the power of 2, off 185 ms
+ok      branch   9  depth  6   7.3 s  at 115 ms isolate 1 for 1064 ms | at 717 ms stall control on 2 for 153 ms | run on for 1500 ms
+ok      branch  10  depth  6   8.8 s  at 508 ms stall control on 1 for 371 ms | run on for 1500 ms | at 462 ms cut the power of 2, off 191 ms
+ok      branch  11  depth  6   8.8 s  at 671 ms isolate 2 for 375 ms | at 182 ms isolate 3 for 1086 ms | at 450 ms kill control on 1, down 225 ms
+ok      branch  12  depth  9   9.6 s  at 435 ms isolate 3 for 520 ms | at 391 ms cut the power of 3, off 216 ms | at 549 ms isolate 2 for 692 ms
+ok      branch  13  depth 12   9.8 s  at 681 ms stall control on 1 for 688 ms | run on for 1500 ms | at 672 ms cut the power of 2, off 70 ms
+ok      branch  14  depth 15  11.0 s  at 98 ms cut the power of 3, off 336 ms | at 197 ms cut the power of 3, off 212 ms | at 657 ms stall control on 3 for 326 ms
+ok      branch  15  depth 18  10.3 s  at 111 ms cut the power of 1, off 318 ms | run on for 1500 ms | at 253 ms stall control on 1 for 335 ms
+ok      branch  16  depth 21  26.3 s  at 432 ms isolate 1 for 862 ms | at 659 ms cut the power of 2, off 172 ms | run on for 1500 ms
+ok      branch  17  depth  0   9.3 s  at 193 ms stall control on 3 for 721 ms | at 725 ms isolate 3 for 611 ms | at 449 ms cut the power of 3, off 189 ms
+ok      branch  18  depth  3   7.3 s  run on for 1500 ms | at 697 ms stall control on 3 for 614 ms | run on for 1500 ms
+ok      branch  19  depth  3   8.0 s  run on for 1500 ms | at 433 ms cut the power of 2, off 133 ms | at 428 ms stall control on 2 for 148 ms
+ok      branch  20  depth  6  10.0 s  at 565 ms stall control on 1 for 178 ms | at 698 ms stall control on 3 for 404 ms | at 293 ms cut the power of 1, off 258 ms
+ok      branch  21  depth  6   7.4 s  at 206 ms kill control on 1, down 557 ms | at 532 ms kill control on 2, down 376 ms | run on for 1500 ms
+ok      branch  22  depth  9   7.9 s  at 556 ms kill control on 1, down 115 ms | run on for 1500 ms | at 695 ms stall control on 3 for 784 ms
+ok      branch  23  depth 12   8.5 s  at 737 ms isolate 1 for 474 ms | at 474 ms stall control on 1 for 359 ms | at 699 ms kill control on 2, down 393 ms
+ok      branch  24  depth 15  10.4 s  at 748 ms kill control on 1, down 54 ms | at 641 ms kill control on 3, down 395 ms | at 313 ms kill control on 3, down 465 ms
+24 branches, 0 findings, 260 s
+the journal is in runs/virtax-control-1798601155
+5 explorations

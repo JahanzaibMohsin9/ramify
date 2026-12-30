@@ -61,7 +61,7 @@ You need no server to check this. [One workflow](https://github.com/JahanzaibMoh
 3. it does the same with the machines captured one after another, which **must fail**, and does;
 4. it finds a real bug of etcd 3.5.5, and walks back to when it was certain.
 
-Another one takes three releases of Virtax and [shows the second bug](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52532946681): the node stays locked out on 0.1.20, 3 of 3, and recovers on 0.1.21 and 0.1.26, 3 of 3 each.
+Another one takes three releases of Virtax and [shows the second bug](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52666649399): the node stays locked out on 0.1.20, 3 of 3, and recovers on 0.1.21 and 0.1.27, 3 of 3 each.
 
 Fork this repository, and you can run them yourself, under Actions.
 
@@ -125,7 +125,7 @@ New to all of this? [The tutorial](docs/tutorial.md) goes from an empty server t
 
 On an empty Ubuntu 26.04 with KVM, `scripts/one-host` makes the server a Virtax cluster first.
 
-You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; the numbers here were measured on 0.1.17, and it is tested on 0.1.26), with `vx` and `virtax-install`.
+You need a [Virtax](https://virtax.dev) cluster of x86-64 hosts (one server is fine; the numbers here were measured on 0.1.17, and it is tested on 0.1.27), with `vx` and `virtax-install`.
 
 **Without building anything**, from the [release](https://github.com/JahanzaibMohsin9/ramify/releases/latest). Virtax changes its guest services only while no machine runs, so stop yours first.
 
@@ -219,7 +219,7 @@ What is new here is doing this with ordinary virtual machines. As far as we know
 | `targets/rqlite` | the same for rqlite, a script that shows its bug without virtual machines, and a trial fix |
 | `targets/drive` | programs that flush too little, or enough, to see what the drive finds |
 | `docs` | [the numbers](docs/measured.md), [the tutorial](docs/tutorial.md), [how to run it on two servers](docs/two-servers.md), and [the drive that loses what was not flushed](docs/drives.md) |
-| `.github/workflows` | the proof on GitHub's own machine, the same with the published release, the second bug on 0.1.20, 0.1.21 and 0.1.26, and a hunt on several of them at once |
+| `.github/workflows` | the proof on GitHub's own machine, the same with the published release, the second bug on 0.1.20, 0.1.21 and 0.1.27, and a hunt on several of them at once |
 | `scripts` | setup, the comparison, and scripts that break captures, and what the checks look at, on purpose |
 | `results` | the logs behind every number here, and the [video's recordings](results/video) |
 
