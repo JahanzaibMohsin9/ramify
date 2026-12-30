@@ -105,7 +105,8 @@ class Cluster:
             for (way, peer), stream in now.items():
                 base = self.base.get((at, way, peer), {})
                 for what in ("missing", "repeated"):
-                    stream[what] -= base.get(what, 0)
+                    # One that was only late then may have come since.
+                    stream[what] = max(0, stream[what] - base.get(what, 0))
                 called = f"{way} {peer} > {order[at]}"
                 if stream["last"] == first[at][way, peer]["last"]:
                     wrong.append(f"{called} stands still")

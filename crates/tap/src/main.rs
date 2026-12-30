@@ -241,11 +241,8 @@ async fn fork_of(client: &Client, journal: &Journal, name: &str, outside: bool) 
     let mut paths =
         Arc::into_inner(paths).and_then(|paths| paths.into_inner().ok()).context("the programs are in use")?;
     let taps: Vec<u32> = asked.iter().map(|(_, _, tap)| *tap).collect();
-    let cards = journal
-        .machines
-        .iter()
-        .zip(&asked)
-        .map(|(machine, (_, is, _))| fork::card(machine.own_system, machine.address, *is));
+    let cards =
+        journal.machines.iter().zip(&asked).map(|(machine, (_, is, _))| (!machine.own_system).then(|| fork::card(*is)));
     let waiting = paths.waiting(&taps, cards.collect())?;
     let mut under_way = vec![VecDeque::new(); taps.len()];
     for packet in &journal.under_way {
@@ -253,12 +250,15 @@ async fn fork_of(client: &Client, journal: &Journal, name: &str, outside: bool) 
     }
     let given: Vec<usize> = under_way.iter().map(VecDeque::len).collect();
     let (says, ready) = std::sync::mpsc::channel();
+    let paths = &paths;
     let serve = tokio::task::spawn_blocking(move || waiting.serve(&ready, under_way));
     let dressed = try_join_all(journal.machines.iter().zip(&asked).zip(0..).map(|((machine, (id, is, _)), at)| {
         let says = says.clone();
         async move {
             running(client, id).await?;
-            if !machine.own_system {
+            if machine.own_system {
+                paths.settles(at).await;
+            } else {
                 dress(client, id, machine.address, *is).await.with_context(|| format!("machine {id}"))?;
             }
             says.send(at)?;
@@ -299,7 +299,7 @@ async fn running(client: &Client, id: &str) -> Result<()> {
     }
 }
 
-/// Gives a machine that Virtax's init looks after its old address back, with a small program that is gone after.
+/// Gives a machine that Virtax's init looks after its old address back, with a small program that stays there for ten seconds.
 async fn dress(client: &Client, id: &str, had: Ipv4Addr, has: Ipv4Addr) -> Result<()> {
     let program = std::env::current_exe()?.with_file_name("ramify-dress");
     let program = std::fs::read(&program).with_context(|| format!("reading {}", program.display()))?;
@@ -307,7 +307,7 @@ async fn dress(client: &Client, id: &str, had: Ipv4Addr, has: Ipv4Addr) -> Resul
     let written = futures_util::stream::iter(program.chunks(32 << 10).map(<[u8]>::to_vec).collect::<Vec<_>>());
     let place = "/.ramify-dress";
     machine.fs().user("root").write(place, written, Some(0o700), None).await.context("writing the program")?;
-    let exec = Exec::new([place, &had.to_string(), &has.to_string()]).user("root");
+    let exec = Exec::new([place, &had.to_string(), &has.to_string(), "10"]).user("root");
     let said = machine.exec(exec, futures_util::stream::iter([Typed::End])).await?;
     let done = ended(said).await;
     machine.fs().user("root").remove(place, false).await.context("removing the program")?;

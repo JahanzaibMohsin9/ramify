@@ -35,7 +35,7 @@ struct Peer {
     sent: u64,
     waited: u64,
     filled: u32,
-    unused: u32,
+    settled: u32,
 }
 // SAFETY: plain numbers, without padding.
 unsafe impl Pod for Peer {}
@@ -113,8 +113,9 @@ impl Paths {
     }
 
     /// What will keep the packets that have to wait, and then give them.
-    /// `cards` are the hardware addresses that the machines have when they are ready.
-    pub fn waiting(&mut self, taps: &[u32], cards: Vec<[u8; 6]>) -> Result<Waiting> {
+    /// `cards` are the hardware addresses that the machines have when they are ready, where that is known. Any other
+    /// is the one that the machine last spoke with.
+    pub fn waiting(&mut self, taps: &[u32], cards: Vec<Option<[u8; 6]>>) -> Result<Waiting> {
         let out = self.out.take().context("the packets that wait are kept elsewhere already")?;
         let doors = taps.iter().map(|tap| Door::open(*tap)).collect::<Result<Vec<_>, _>>()?;
         Ok(Waiting {
@@ -124,6 +125,23 @@ impl Paths {
             doors,
             cards,
         })
+    }
+
+    /// Waits until a machine with a system of its own has its network again: Virtax gives it another card when it
+    /// wakes, and what is given to the one before is lost. One that does not ask for its address is not waited for
+    /// long.
+    pub async fn settles(&self, at: usize) {
+        let (begun, mut told) = (Instant::now(), None);
+        loop {
+            match self.shared.number(at, std::mem::offset_of!(Peer, settled)).load(SeqCst) {
+                0 if begun.elapsed() > Duration::from_secs(3) => return,
+                0 => {}
+                1 if told.get_or_insert_with(Instant::now).elapsed() > Duration::from_millis(100) => return,
+                1 => {}
+                _ => return,
+            }
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
     }
 
     pub fn lost(&self, machines: usize) -> Result<u32> {
@@ -136,7 +154,7 @@ pub struct Waiting {
     shared: Arc<Shared<Peer>>,
     held: Vec<VecDeque<Packet>>,
     doors: Vec<Door>,
-    cards: Vec<[u8; 6]>,
+    cards: Vec<Option<[u8; 6]>>,
 }
 
 impl Waiting {
@@ -153,22 +171,36 @@ impl Waiting {
         let number = |at: usize, field: usize| shared.number(at, field);
         let (open, holding, filled) =
             (std::mem::offset_of!(Peer, open), std::mem::offset_of!(Peer, holding), std::mem::offset_of!(Peer, filled));
+        let cards = std::mem::take(&mut self.cards);
+        let card = |at: usize| {
+            cards[at].unwrap_or_else(|| {
+                let part = |from: usize| number(at, std::mem::offset_of!(Peer, mac) + from).load(SeqCst).to_ne_bytes();
+                let ([a, b, c, d], [e, f, ..]) = (part(0), part(4));
+                [a, b, c, d, e, f]
+            })
+        };
         let (mut waited, mut is_ready) = (vec![0; machines], vec![false; machines]);
         loop {
             let mut some = false;
             while let Some(item) = self.out.next() {
                 some = true;
                 let of = word(&item, 4) as usize;
-                let card = self.cards.get(of).context("a packet for a machine that is not there")?;
-                // It was held for the card as it was then, and init may have given it another address since.
-                let packet = Packet::read(&item).context("a packet came broken")?.for_card(card);
+                if of >= machines {
+                    bail!("a packet for a machine that is not there");
+                }
+                let packet = Packet::read(&item).context("a packet came broken")?;
+                let packet = if is_ready[of] { packet.for_card(&card(of)) } else { packet };
                 self.held[of].push_back(packet);
                 waited[of] += 1;
             }
             match ready.try_recv() {
                 Ok(at) => {
                     is_ready[at] = true;
-                    under_way[at] = under_way[at].drain(..).map(|packet| packet.for_card(&self.cards[at])).collect();
+                    // They were sent to its card as it was then.
+                    let card = card(at);
+                    for packets in [&mut under_way[at], &mut self.held[at]] {
+                        *packets = packets.drain(..).map(|packet| packet.for_card(&card)).collect();
+                    }
                 }
                 Err(Disconnected) if is_ready.contains(&false) => bail!("not every machine of the fork got ready"),
                 Err(_) => {}
@@ -200,11 +232,10 @@ impl Packet {
     }
 }
 
-/// The hardware address that a machine's card has in a fork: Virtax's init sets that of the new address, and a system
-/// of its own keeps the one it had.
+/// The hardware address that Virtax's init gives a machine's card in a fork: that of the new address.
 #[must_use]
-pub fn card(own_system: bool, was: Ipv4Addr, is: Ipv4Addr) -> [u8; 6] {
-    let of = mac(if own_system { was } else { is });
+pub fn card(is: Ipv4Addr) -> [u8; 6] {
+    let of = mac(is);
     [of[0], of[1], of[2], of[3], of[4], of[5]]
 }
 

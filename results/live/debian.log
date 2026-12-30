@@ -1,0 +1,244 @@
+round 1
+deb-1        10.64.0.21      captured    0.0 ms after the first, stood still  13.7 ms:  915 packets under way kept,    0 from the future held
+deb-2        10.64.0.22      captured   80.6 ms after the first, stood still  73.6 ms:  368 packets under way kept,  294 from the future held
+deb-3        10.64.0.23      captured  165.1 ms after the first, stood still  88.2 ms:    0 packets under way kept,  788 from the future held
+[capture 0]
+fork 413219cb
+deb-1        10.64.0.21      mch_f12eaf45a5a9e1cca69b ready after 1.03 s, got  915 packets that were under way
+deb-2        10.64.0.22      mch_223f2f8529969f74a5c7 ready after 0.96 s, got  368 packets that were under way
+deb-3        10.64.0.23      mch_e5c2ded1de24109a5379 ready after 1.06 s, got    0 packets that were under way
+-- the fork
+f12e @@ 10.64.0.21 
+udp 10.64.0.22 last 1864521 missing 20 late 4269 repeated 0 forgotten 0 ended 0 gaps 1 1848588-1848607
+tcp 10.64.0.22 last 153644000 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1868900 missing 43 late 3558 repeated 0 forgotten 0 ended 0 gaps 1 1853295-1853337
+tcp 10.64.0.23 last 153313000 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 535 still_us 460068
+223f @@ 10.64.0.22 
+tcp 10.64.0.21 last 152637000 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1864422 missing 42 late 3329 repeated 0 forgotten 0 ended 0 gaps 1 1853214-1853255
+tcp 10.64.0.23 last 153009000 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 693 still_us 173759
+@@ 10.64.0.22 e5c2 @@ 10.64.0.23 
+udp 10.64.0.21 last 1861396 missing 16 late 3333 repeated 0 forgotten 0 ended 0 gaps 1 1847395-1847410
+tcp 10.64.0.21 last 152809600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.22 last 1863522 missing 35 late 3504 repeated 0 forgotten 0 ended 0 gaps 1 1849661-1849695
+tcp 10.64.0.22 last 153617400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 606 still_us 308761
+-- the originals
+e874 @@ 10.64.0.21 
+udp 10.64.0.22 last 1877073 missing 0 late 4099 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.22 last 154754400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1880773 missing 0 late 3602 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.23 last 154313200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 460068
+4e55 @@ 10.64.0.22 
+udp 10.64.0.21 last 1864877 missing 0 late 3275 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 153867800 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1876571 missing 0 late 3386 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.23 last 154118600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 173759
+b303 @@ 10.64.0.23 
+udp 10.64.0.21 last 1874722 missing 0 late 3687 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 153868600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.22 last 1876300 missing 0 late 3541 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.22 last 154727600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 308761
+-- taps
+[removed 0]
+round 2
+deb-1        10.64.0.21      captured    0.0 ms after the first, stood still  22.9 ms:  515 packets under way kept,    0 from the future held
+deb-2        10.64.0.22      captured   69.2 ms after the first, stood still  28.0 ms:  101 packets under way kept,   75 from the future held
+deb-3        10.64.0.23      captured   95.4 ms after the first, stood still  85.7 ms:    0 packets under way kept,  342 from the future held
+[capture 0]
+fork 7726e6f0
+deb-1        10.64.0.21      mch_dd7081b6cc824ab38bad ready after 1.08 s, got  515 packets that were under way
+deb-2        10.64.0.22      mch_617fa0c339a5c77fcbc7 ready after 1.00 s, got  101 packets that were under way
+deb-3        10.64.0.23      mch_58e95d989818c956287b ready after 1.04 s, got    0 packets that were under way
+-- the fork
+dd70 @@ 10.64.0.21 
+udp 10.64.0.22 last 1898414 missing 19 late 4201 repeated 0 forgotten 0 ended 0 gaps 1 1881879-1881897
+tcp 10.64.0.22 last 156581400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1901774 missing 8 late 3907 repeated 0 forgotten 0 ended 0 gaps 1 1885630-1885637
+tcp 10.64.0.23 last 156108200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 539 still_us 460068
+617f @@ 10.64.0.22 
+udp 10.64.0.21 last 1885691 missing 11 late 3357 repeated 0 forgotten 0 ended 0 gaps 1 1873626-1873636
+tcp 10.64.0.21 last 155622400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1897549 missing 1 late 3457 repeated 0 forgotten 0 ended 0 gaps 1 1885158-1885158
+tcp 10.64.0.23 last 155910400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 577 still_us 173759
+58e9 @@ 10.64.0.23 
+udp 10.64.0.21 last 1895788 missing 21 late 3762 repeated 0 forgotten 0 ended 0 gaps 1 1881578-1881598
+tcp 10.64.0.21 last 155652800 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.22 last 1897359 missing 17 late 3617 repeated 0 forgotten 0 ended 0 gaps 1 1883100-1883116
+tcp 10.64.0.22 last 156549400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 630 still_us 308761
+-- the originals
+e874 @@ 10.64.0.21 
+udp 10.64.0.22 last 1910682 missing 0 late 4242 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.22 last 157640249 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1913933 missing 0 late 3733 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.23 last 157210600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 460068
+4e55 @@ 10.64.0.22 
+udp 10.64.0.21 last 1904977 missing 0 late 3407 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 157314800 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1915516 missing 0 late 3519 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.23 last 157513200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 173759
+b303 @@ 10.64.0.23 
+udp 10.64.0.21 last 1908906 missing 0 late 3764 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 156824600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.22 last 1910274 missing 0 late 3665 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.22 last 157668600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 308761
+-- taps
+[removed 0]
+round 3
+deb-1        10.64.0.21      captured    0.0 ms after the first, stood still  29.9 ms:  630 packets under way kept,    0 from the future held
+deb-2        10.64.0.22      captured   76.2 ms after the first, stood still  32.7 ms:   95 packets under way kept,    3 from the future held
+deb-3        10.64.0.23      captured   98.8 ms after the first, stood still  42.3 ms:    0 packets under way kept,   11 from the future held
+[capture 0]
+fork 59a9af28
+deb-1        10.64.0.21      mch_efa57008da66a3a811fa ready after 1.07 s, got  630 packets that were under way
+deb-2        10.64.0.22      mch_b777cec800e46f4e48d0 ready after 1.06 s, got   95 packets that were under way
+deb-3        10.64.0.23      mch_1604efaa1301a68c97d2 ready after 1.09 s, got    0 packets that were under way
+-- the fork
+efa5 @@ 10.64.0.21 
+udp 10.64.0.22 last 1933008 missing 36 late 4299 repeated 0 forgotten 0 ended 0 gaps 1 1916777-1916812
+tcp 10.64.0.22 last 159547400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1937122 missing 64 late 3786 repeated 0 forgotten 0 ended 0 gaps 1 1920376-1920439
+tcp 10.64.0.23 last 159125400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 482 still_us 460068
+b777 @@ 10.64.0.22 
+udp 10.64.0.21 last 1924998 missing 13 late 3460 repeated 0 forgotten 0 ended 0 gaps 1 1908692-1908704
+tcp 10.64.0.21 last 159011600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1935834 missing 17 late 3598 repeated 0 forgotten 0 ended 0 gaps 1 1919652-1919668
+tcp 10.64.0.23 last 159304200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 615 still_us 173759
+1604 @@ 10.64.0.23 
+udp 10.64.0.21 last 1929244 missing 0 late 3807 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 158577400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.22 last 1931243 missing 35 late 3697 repeated 0 forgotten 0 ended 0 gaps 1 1918255-1918289
+tcp 10.64.0.22 last 159473600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 644 still_us 308761
+-- the originals
+e874 @@ 10.64.0.21 
+udp 10.64.0.22 last 1945048 missing 0 late 4349 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.22 last 160566400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1948629 missing 0 late 3845 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.23 last 160123000 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 460068
+4e55 @@ 10.64.0.22 
+udp 10.64.0.21 last 1939013 missing 0 late 3513 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 160211800 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1949663 missing 0 late 3644 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.23 last 160451800 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 173759
+b303 @@ 10.64.0.23 
+udp 10.64.0.21 last 1942932 missing 0 late 3795 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 159747200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.22 last 1944359 missing 0 late 3757 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.22 last 160602200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 308761
+-- taps
+[removed 0]
+round 4
+deb-1        10.64.0.21      captured    0.0 ms after the first, stood still  30.3 ms:  609 packets under way kept,    0 from the future held
+deb-2        10.64.0.22      captured   53.9 ms after the first, stood still  33.8 ms:  340 packets under way kept,   16 from the future held
+deb-3        10.64.0.23      captured  157.1 ms after the first, stood still  54.0 ms:    0 packets under way kept,  592 from the future held
+[capture 0]
+fork 4120a544
+deb-1        10.64.0.21      mch_12b9e23342513929d50a ready after 1.06 s, got  609 packets that were under way
+deb-2        10.64.0.22      mch_144a096807cd08d65b14 ready after 1.01 s, got  340 packets that were under way
+deb-3        10.64.0.23      mch_ef3c71a0be1fd7e41b46 ready after 1.06 s, got    0 packets that were under way
+-- the fork
+12b9 @@ 10.64.0.21 
+udp 10.64.0.22 last 1966824 missing 30 late 4426 repeated 0 forgotten 0 ended 0 gaps 1 1952259-1952288
+tcp 10.64.0.22 last 162416800 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1970160 missing 17 late 3883 repeated 0 forgotten 0 ended 0 gaps 1 1955845-1955861
+tcp 10.64.0.23 last 161948000 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 621 still_us 460068
+144a @@ 10.64.0.22 
+udp 10.64.0.21 last 1960152 missing 23 late 3583 repeated 0 forgotten 0 ended 0 gaps 1 1943965-1943987
+tcp 10.64.0.21 last 162030200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1970788 missing 20 late 3728 repeated 0 forgotten 0 ended 0 gaps 1 1955281-1955300
+tcp 10.64.0.23 last 162291200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 706 still_us 173759
+ef3c @@ 10.64.0.23 
+udp 10.64.0.21 last 1963743 missing 23 late 3842 repeated 0 forgotten 0 ended 0 gaps 1 1951639-1951661
+tcp 10.64.0.21 last 161524600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.22 last 1966070 missing 29 late 3844 repeated 0 forgotten 0 ended 0 gaps 1 1953413-1953441
+tcp 10.64.0.22 last 162447200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 657 still_us 308761
+-- the originals
+e874 @@ 10.64.0.21 
+udp 10.64.0.22 last 1979246 missing 0 late 4494 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.22 last 163493400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1982011 missing 0 late 3953 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.23 last 162993200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 460068
+4e55 @@ 10.64.0.22 
+udp 10.64.0.21 last 1973302 missing 0 late 3597 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 163152200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 1982946 missing 0 late 3736 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.23 last 163324600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 173759
+b303 @@ 10.64.0.23 
+udp 10.64.0.21 last 1977059 missing 0 late 3883 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 162664400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.22 last 1978240 missing 0 late 3821 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.22 last 163509000 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 308761
+-- taps
+[removed 0]
+round 5
+deb-1        10.64.0.21      captured    0.0 ms after the first, stood still  24.9 ms:  175 packets under way kept,    0 from the future held
+deb-2        10.64.0.22      captured   19.5 ms after the first, stood still  56.8 ms:    0 packets under way kept,   17 from the future held
+deb-3        10.64.0.23      captured   19.6 ms after the first, stood still  81.3 ms:    0 packets under way kept,  105 from the future held
+[capture 0]
+fork 7047228e
+deb-1        10.64.0.21      mch_dcb54eb6978d1e7c6b04 ready after 1.19 s, got  175 packets that were under way
+deb-2        10.64.0.22      mch_fd34d963f9b0adbdbadf ready after 1.05 s, got    0 packets that were under way
+deb-3        10.64.0.23      mch_6a59e2a30ef60a563df9 ready after 0.98 s, got    0 packets that were under way
+-- the fork
+dcb5 @@ 10.64.0.21 
+udp 10.64.0.22 last 2001632 missing 4 late 4613 repeated 0 forgotten 0 ended 0 gaps 1 1987361-1987364
+tcp 10.64.0.22 last 165342800 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 2003183 missing 5 late 4511 repeated 0 forgotten 0 ended 0 gaps 1 1990164-1990168
+tcp 10.64.0.23 last 164799000 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 611 still_us 460068
+fd34 @@ 10.64.0.22 
+udp 10.64.0.21 last 1994445 missing 29 late 3669 repeated 0 forgotten 0 ended 0 gaps 1 1979235-1979263
+tcp 10.64.0.21 last 164996200 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 2005276 missing 15 late 3824 repeated 0 forgotten 0 ended 0 gaps 1 1989123-1989137
+tcp 10.64.0.23 last 165219600 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 545 still_us 173759
+6a59 @@ 10.64.0.23 
+udp 10.64.0.21 last 2002753 missing 28 late 3956 repeated 0 forgotten 0 ended 0 gaps 1 1986294-1986321
+tcp 10.64.0.21 last 164912400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.22 last 2005606 missing 2 late 3964 repeated 0 forgotten 0 ended 0 gaps 1 1988130-1988131
+tcp 10.64.0.22 last 165739800 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 583 still_us 308761
+-- the originals
+e874 @@ 10.64.0.21 
+udp 10.64.0.22 last 2013402 missing 0 late 4633 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.22 last 166411400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 2016534 missing 0 late 4016 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.23 last 165906400 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 460068
+4e55 @@ 10.64.0.22 
+udp 10.64.0.21 last 2008287 missing 0 late 3741 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 166131800 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.23 last 2016686 missing 0 late 3821 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.23 last 166274800 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 173759
+b303 @@ 10.64.0.23 
+udp 10.64.0.21 last 2016966 missing 0 late 3982 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.21 last 166088000 missing 0 late 0 repeated 0 forgotten 0 ended 0
+udp 10.64.0.22 last 2018621 missing 0 late 3942 repeated 0 forgotten 0 ended 0
+tcp 10.64.0.22 last 166944000 missing 0 late 0 repeated 0 forgotten 0 ended 0
+refused 0 still_us 308761
+-- taps
+[removed 0]

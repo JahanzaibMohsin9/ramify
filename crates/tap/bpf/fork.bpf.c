@@ -28,7 +28,7 @@ struct peer {
 	__u8 gateway[8];
 	__u64 sent, waited;
 	__u32 filled;		/* what waited in its queue when the user last gave it a packet */
-	__u32 unused;
+	__u32 settled;		/* 1 when it was told its address (DHCP), 2 when it has used it since */
 };
 
 struct {
@@ -225,6 +225,8 @@ int from_the_machine(struct __sk_buff *skb)
 		return answer(skb, own);
 	if (head.kind != ETH_IP || bpf_skb_load_bytes(skb, IP, &ip, sizeof(ip)))
 		return TCX_NEXT;
+	if (own->settled == 1 && ip.from == own->was)
+		own->settled = 2;
 	if (between(skb, &ip, 68, 67)) {
 		struct walk walk = { .skb = skb, .at = DHCP + DHCP_OPTIONS, .was = own->was, .is = own->is };
 
@@ -292,6 +294,7 @@ int from_outside(struct __sk_buff *skb)
 		/* Virtax's answer has no checksum but that of IP. */
 		instead(skb, DHCP + DHCP_CLIENT_IS, own->is, own->was);
 		instead(skb, DHCP + DHCP_YOU_ARE, own->is, own->was);
+		own->settled = 1;
 	} else if (!own->open) {
 		return TCX_NEXT;
 	}

@@ -1,7 +1,9 @@
 //! Run inside a machine that Virtax's init looks after, once, after a fork: gives it back the address that it had, in
 //! the place of the one that init has set. A machine that boots a system of its own needs none of this.
 //!
-//! `ramify-dress HAD HAS`, both addresses.
+//! `ramify-dress HAD HAS SECONDS`: the two addresses, and for how long it stays. It ends when the address is there for
+//! the first time, and leaves a child that watches: init is told of the network again when the server is busy, and
+//! then sets the new address once more.
 use std::io;
 use std::net::Ipv4Addr;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
@@ -10,7 +12,7 @@ use std::time::{Duration, Instant};
 const NEW: u16 = 20;
 const GONE: u16 = 21;
 
-/// The interface whose only address is the one that init has set.
+/// The interface that carries the address that init has set.
 fn dressed(has: Ipv4Addr) -> Option<u32> {
     let mut found = None;
     // SAFETY: the list is walked while it lives, and freed after.
@@ -74,22 +76,91 @@ fn change(kind: u16, index: u32, address: Ipv4Addr) -> io::Result<()> {
     }
 }
 
+/// Whether init is done with an interface: the way out through it comes last.
+fn has_way_out(index: u32) -> bool {
+    let mut name = [0_u8; libc::IF_NAMESIZE];
+    // SAFETY: the buffer is as long as the call may write.
+    if unsafe { libc::if_indextoname(index, name.as_mut_ptr().cast()) }.is_null() {
+        return false;
+    }
+    let name = name.split(|byte| *byte == 0).next().unwrap_or_default();
+    std::fs::read_to_string("/proc/net/route").unwrap_or_default().lines().any(|line| {
+        let mut words = line.split_whitespace();
+        words.next().is_some_and(|on| on.as_bytes() == name) && words.next() == Some("00000000")
+    })
+}
+
+/// Puts the address that the machine had in the place of the new one, once init has set that. Says whether it did.
+fn dress(had: Ipv4Addr, has: Ipv4Addr) -> io::Result<bool> {
+    let Some(index) = dressed(has).filter(|index| has_way_out(*index)) else { return Ok(false) };
+    match change(NEW, index, had) {
+        Err(error) if error.raw_os_error() != Some(libc::EEXIST) => return Err(error),
+        _ => change(GONE, index, has)?,
+    }
+    Ok(true)
+}
+
+/// A socket on which the kernel tells of every change of links, addresses and routes.
+fn news() -> io::Result<OwnedFd> {
+    // SAFETY: plain system calls, with arguments that outlive them. The descriptor is new and has no other owner.
+    unsafe {
+        let socket = libc::socket(libc::AF_NETLINK, libc::SOCK_RAW | libc::SOCK_CLOEXEC, libc::NETLINK_ROUTE);
+        if socket < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        let socket = OwnedFd::from_raw_fd(socket);
+        let mut of: libc::sockaddr_nl = std::mem::zeroed();
+        of.nl_family = libc::AF_NETLINK as u16;
+        of.nl_groups = (libc::RTMGRP_LINK | libc::RTMGRP_IPV4_IFADDR | libc::RTMGRP_IPV4_ROUTE) as u32;
+        if libc::bind(socket.as_raw_fd(), (&raw const of).cast(), size_of_val(&of) as libc::socklen_t) < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(socket)
+    }
+}
+
+/// Waits for the next change, or a moment.
+fn wait(news: &OwnedFd) {
+    let (mut one, mut buffer) =
+        (libc::pollfd { fd: news.as_raw_fd(), events: libc::POLLIN, revents: 0 }, [0_u8; 1 << 14]);
+    // SAFETY: one descriptor and one buffer, which outlive the calls.
+    unsafe {
+        if libc::poll(&raw mut one, 1, 20) > 0 {
+            while libc::recv(news.as_raw_fd(), buffer.as_mut_ptr().cast(), buffer.len(), libc::MSG_DONTWAIT) > 0 {}
+        }
+    }
+}
+
 fn main() -> io::Result<()> {
-    let words: Vec<Ipv4Addr> = std::env::args().skip(1).filter_map(|word| word.parse().ok()).collect();
-    let [had, has] = words[..] else {
-        eprintln!("ramify-dress HAD HAS");
+    let words: Vec<String> = std::env::args().skip(1).collect();
+    let read = || Some((words.first()?.parse().ok()?, words.get(1)?.parse().ok()?, words.get(2)?.parse().ok()?));
+    let Some((had, has, seconds)): Option<(Ipv4Addr, Ipv4Addr, u64)> = read() else {
+        eprintln!("ramify-dress HAD HAS SECONDS");
         std::process::exit(2)
     };
-    let begun = Instant::now();
-    let index = loop {
-        if let Some(index) = dressed(has) {
-            break index;
-        }
+    let (news, begun) = (news()?, Instant::now());
+    while !dress(had, has)? {
         if begun.elapsed() > Duration::from_secs(20) {
-            return Err(io::Error::other(format!("no interface has {has}")));
+            return Err(io::Error::other(format!("init has not set {has}")));
         }
-        std::thread::sleep(Duration::from_millis(1));
-    };
-    change(NEW, index, had)?;
-    change(GONE, index, has)
+        wait(&news);
+    }
+    // SAFETY: there is one thread. The child leaves the session and the files of whoever waits for this program.
+    unsafe {
+        if libc::fork() != 0 {
+            return Ok(());
+        }
+        libc::setsid();
+        let nothing = libc::open(c"/dev/null".as_ptr(), libc::O_RDWR);
+        for file in 0..3 {
+            libc::dup2(nothing, file);
+        }
+    }
+    let begun = Instant::now();
+    while begun.elapsed() < Duration::from_secs(seconds) {
+        // One that fails here is tried again at the next change.
+        let _ = dress(had, has);
+        wait(&news);
+    }
+    Ok(())
 }
