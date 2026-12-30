@@ -1,0 +1,136 @@
+{
+ "kind": "postgres",
+ "apart": 500,
+ "plain": true,
+ "bulk": false,
+ "rounds": [
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.63,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.66,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.61,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.6,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.62,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.61,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.67,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.66,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  }
+ ]
+}

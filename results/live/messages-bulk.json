@@ -1,0 +1,128 @@
+{
+ "kind": "talk",
+ "apart": 40,
+ "plain": false,
+ "bulk": true,
+ "rounds": [
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.74,
+   "apart_ms": 86.138,
+   "still_ms": [
+    31.195,
+    52.689,
+    309.522
+   ],
+   "under_way": 818,
+   "from_behind": 2096,
+   "udp_missing": 74,
+   "udp_refused": 327
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.68,
+   "apart_ms": 119.632,
+   "still_ms": [
+    14.441,
+    16.187,
+    116.299
+   ],
+   "under_way": 1077,
+   "from_behind": 840,
+   "udp_missing": 95,
+   "udp_refused": 321
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.74,
+   "apart_ms": 89.139,
+   "still_ms": [
+    14.209,
+    26.555,
+    56.113
+   ],
+   "under_way": 852,
+   "from_behind": 457,
+   "udp_missing": 134,
+   "udp_refused": 332
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.73,
+   "apart_ms": 88.133,
+   "still_ms": [
+    15.479,
+    24.758,
+    28.691
+   ],
+   "under_way": 675,
+   "from_behind": 256,
+   "udp_missing": 53,
+   "udp_refused": 419
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.7,
+   "apart_ms": 106.927,
+   "still_ms": [
+    13.728,
+    34.306,
+    66.585
+   ],
+   "under_way": 937,
+   "from_behind": 554,
+   "udp_missing": 75,
+   "udp_refused": 347
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.7,
+   "apart_ms": 185.424,
+   "still_ms": [
+    14.157,
+    45.027,
+    122.154
+   ],
+   "under_way": 1614,
+   "from_behind": 1337,
+   "udp_missing": 29,
+   "udp_refused": 382
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.78,
+   "apart_ms": 123.529,
+   "still_ms": [
+    13.311,
+    11.147,
+    57.268
+   ],
+   "under_way": 1060,
+   "from_behind": 535,
+   "udp_missing": 78,
+   "udp_refused": 397
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.81,
+   "apart_ms": 93.244,
+   "still_ms": [
+    14.504,
+    28.322,
+    45.844
+   ],
+   "under_way": 823,
+   "from_behind": 216,
+   "udp_missing": 115,
+   "udp_refused": 389
+  }
+ ]
+}
