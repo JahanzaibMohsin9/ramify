@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Asks a running cluster whether a change will hurt it, by trying it on copies of it that run as well.
+
+The cluster is PostgreSQL 18 from its own image: a primary, a synchronous standby, and a client with two programs. One is
+pgbench, which writes all the time. The other is a report that somebody has left open: it has read the accounts, and its
+transaction has not ended. The change is one that everybody takes for harmless, since it writes one line of a catalogue:
+
+  alter table pgbench_accounts add column note text
+
+It is tried three times, on what one capture of the running cluster has given:
+
+  backup    a database started from the primary's disk alone, as one restores a backup to try things on
+  direct    a fork of the whole cluster, with its connections open and its load going on
+  careful   another fork of the same second, where the change first asks who is in its way, and never waits for long
+
+Then the careful one is done to the original, if --apply is given.
+
+Needs what live-test needs. --on w0,w1 puts the cluster on several servers: see live-test. --json keeps what was seen.
+"""
+import argparse, importlib.machinery, importlib.util, json, os, re, subprocess, sys, threading, time
+
+loader = importlib.machinery.SourceFileLoader("live_test", os.path.join(os.path.dirname(os.path.realpath(__file__)), "live-test"))
+live = importlib.util.module_from_spec(importlib.util.spec_from_loader("live_test", loader))
+loader.exec_module(live)
+
+CHANGE = "alter table pgbench_accounts add column note text"
+REPORT = "monthly report"
+IN_THE_WAY = ("select pid, application_name, state, round(extract(epoch from now() - xact_start)) from pg_stat_activity "
+              "where pid in (select pid from pg_locks where relation = 'pgbench_accounts'::regclass and granted) "
+              "and state = 'idle in transaction' and now() - xact_start > interval '5 s'")
+THERE = "select count(*) from pg_attribute where attrelid = 'pgbench_accounts'::regclass and attname = 'note' and not attisdropped"
+BOOKS = ("select (select sum(abalance) from pgbench_accounts) = (select sum(bbalance) from pgbench_branches)"
+         " and (select sum(delta) from pgbench_history) = (select sum(tbalance) from pgbench_tellers)")
+
+
+def psql(db, *asked):
+    """Gives the answers, or what went wrong, and how long it took in milliseconds."""
+    words = ["vx", "machine", "exec", "--input", db, "--", "psql", "-U", "postgres", "-qAtv", "ON_ERROR_STOP=1", "-F", " | "]
+    done = subprocess.run(words, input=("\\timing on\n" + ";\n".join(asked) + ";\n").encode(), capture_output=True)
+    said, took = [], 0.0
+    for line in done.stdout.decode(errors="replace").splitlines():
+        if found := re.match(r"Time: ([0-9.]+) ms", line):
+            took = float(found[1])
+        elif line and not line.startswith("Timing"):
+            said.append(line)
+    wrong = done.stderr.decode(errors="replace").strip()
+    return said, wrong if done.returncode else "", took
+
+
+class Seen:
+    """What a client says of its speed, a line each second."""
+
+    def __init__(self, name, client):
+        self.name, self.lines = name, []
+        self.reads = subprocess.Popen(["vx", "machine", "exec", client, "--", "tail", "-n", "0", "-f", "/pgb.log"],
+                                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        threading.Thread(target=self.follow, daemon=True).start()
+
+    def follow(self):
+        for line in self.reads.stdout:
+            if found := re.search(r"([0-9.]+) tps, lat ([0-9.]+) ms.* (\d+) failed", line):
+                self.lines.append((time.time(), float(found[1]), float(found[2]), int(found[3])))
+
+    def stood_still(self, since=0.0):
+        """The most seconds in a row without one transaction."""
+        most = now = 0
+        for at, tps, _, _ in self.lines:
+            now = now + 1 if tps == 0 and at >= since else 0
+            most = max(most, now)
+        return most
+
+    def failed(self):
+        return self.lines[-1][3]
+
+
+def careful(db, tell):
+    """The change, without anybody waiting for it: it gives up after 0.1 s, and first ends what is in its way."""
+    said, wrong, took = psql(db, "set lock_timeout = '100ms'", CHANGE)
+    if not wrong:
+        return took, None
+    who, wrong, _ = psql(db, IN_THE_WAY)
+    if wrong or not who:
+        return None, None
+    tell(f"gives up after 0.1 s, and finds in its way: {who[0]} s")
+    pid = who[0].split(" | ")[0]
+    psql(db, f"select pg_terminate_backend({int(pid)})")
+    for _ in range(20):
+        said, wrong, took = psql(db, "set lock_timeout = '100ms'", CHANGE)
+        if not wrong:
+            return took, pid
+        time.sleep(0.2)
+    return None, pid
+
+
+class Watch(threading.Thread):
+    """Shows how fast each one is, once a second."""
+
+    def __init__(self, seen, most):
+        super().__init__(daemon=True)
+        self.seen, self.most, self.begun, self.over = seen, most, time.time(), threading.Event()
+
+    def run(self):
+        while not self.over.wait(1):
+            line = f"{time.time() - self.begun:4.0f} s"
+            for one in self.seen:
+                tps = one.lines[-1][1] if one.lines else 0
+                line += f"   {one.name:<9}{tps:>5.0f} {('█' * max(1, round(12 * min(tps / self.most, 1))) if tps else 'nobody gets in'):<14}"
+            print(line.rstrip(), flush=True)
+
+
+def well(db, column):
+    """What is wrong with a cluster in the end."""
+    said, wrong, _ = psql(db, THERE, "select count(*) from pg_stat_replication where state = 'streaming'", BOOKS)
+    return wrong or [f"{what}: {is_}" for what, is_, should in zip(("the new column", "standbys", "the books balance"), said, (column, "1", "t")) if is_ != should]
+
+
+def from_backup(point, says):
+    """Tries the change on a database that starts from the primary's disk at that second, without its memory or its clients."""
+    disk = live.vx("point", "get", point)["disks"][0]["disk"]
+    disk = live.vx("disk", "copy", disk, "--name", "backup", "--label", f"{live.LABEL}={os.getpid()}")["id"]
+    live.run("vx", "disk", "wait", disk)
+    machine = live.vx("machine", "create", disk, "--name", "backup", "--label", f"{live.LABEL}={os.getpid()}", "--cpus", "2", "--memory", "768M",
+                      "--command", "sleep", "--", "1000000")["id"]
+    try:
+        live.run("vx", "machine", "wait", machine, "running")
+        time.sleep(1)
+        live.inside(machine, "install -d -o postgres /var/run/postgresql; rm -f /data/postmaster.pid; "
+                             "(setsid gosu postgres postgres -D /data -c synchronous_standby_names= >/pg.log 2>&1 </dev/null &); "
+                             "for i in $(seq 1 60); do pg_isready -qU postgres && break; sleep 0.5; done")
+        _, wrong, took = psql(machine, CHANGE)
+        says(f"On a database restored from its disk the change takes {took:.0f} ms" + (f", and fails: {wrong}" if wrong else ". Harmless, one would say"))
+        return {"took_ms": took, "wrong": wrong}
+    finally:
+        live.run("vx", "machine", "stop", "--force", machine, check=False)
+        live.run("vx", "machine", "wait", machine, "stopped", check=False)
+        live.run("vx", "machine", "remove", machine, "--disks", "all", check=False)
+
+
+def main():
+    asks = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    asks.add_argument("--on", type=lambda said: said.split(","), default=[], help="the servers to put the machines on")
+    asks.add_argument("--elsewhere", action="store_true", help="run each machine of the forks on another server than its original")
+    asks.add_argument("--apply", action="store_true", help="do the careful one to the original in the end")
+    asks.add_argument("--json")
+    how = asks.parse_args()
+    begun, told = time.time(), []
+
+    def say(what):
+        told.append((round(time.time() - begun, 1), what))
+        print(what, flush=True)
+
+    cluster, forks, journal, seen = live.Cluster("postgres", False, 2, how.on), {}, f"/tmp/rehearse-{os.getpid()}.json", []
+    points, results = [], {}
+    try:
+        cluster.make()
+        db, _, client = cluster.machines
+        live.inside(client, f"(echo 'begin; select sum(abalance) from pgbench_accounts;'; sleep 1000000) | PGAPPNAME='{REPORT}' setsid psql -h db -U postgres >/dev/null 2>&1 &")
+        original = Seen("original", client)
+        seen.append(original)
+        time.sleep(8)
+        say(f"The original: a primary, a synchronous standby and a client, {original.lines[-1][1]:.0f} transactions a second")
+        said = live.tap("capture", *cluster.machines, "--journal", journal)
+        say(f"Captured while it runs:\n{said.rstrip()}")
+        with open(journal) as file:
+            points = [machine["point"] for machine in json.load(file)["machines"]]
+        results["backup"] = from_backup(points[0], say)
+
+        before, copies = time.time(), {}
+        def fork(name):
+            copies[name] = live.tap("fork", journal, *(["--elsewhere"] if how.elsewhere else []))
+        forking = [threading.Thread(target=fork, args=(name,)) for name in ("direct", "careful")]
+        for one in forking:
+            one.start()
+        for one in forking:
+            one.join()
+        for name in ("direct", "careful"):
+            forks[name] = (re.search(r"^fork (\S+)", copies[name])[1], re.findall(r"(mch_\S+) ready after", copies[name]))
+        say(f"Two forks of that second, up in {time.time() - before:.1f} s, with every connection open")
+        seen += [Seen(name, machines[2]) for name, (_, machines) in forks.items()]
+        time.sleep(5)
+        watch = Watch(seen, max(tps for one in seen for _, tps, _, _ in one.lines))
+        watch.start()
+        time.sleep(4)
+
+        say(f"  direct:  {CHANGE}")
+        since, direct = time.time(), {}
+        def change():
+            _, direct["wrong"], direct["took_ms"] = psql(forks["direct"][1][0], "set statement_timeout = '15s'", CHANGE)
+        changing = threading.Thread(target=change)
+        changing.start()
+        time.sleep(5)
+        ways = []
+        took, ended = careful(forks["careful"][1][0], lambda what: (ways.append(what), say(f"  careful: {what}")))
+        say(f"  careful: ends process {ended}, and is done in {took:.0f} ms" if took is not None else "  careful: did not get through")
+        changing.join()
+        say(f"  direct:  given up after {direct['took_ms'] / 1000:.0f} s" if direct["wrong"] else f"  direct:  done after {direct['took_ms'] / 1000:.1f} s")
+        time.sleep(4)
+        for name, column in (("direct", "0" if direct["wrong"] else "1"), ("careful", "1")):
+            one = next(one for one in seen if one.name == name)
+            results[name] = {"stood_still_s": one.stood_still(since), "failed": one.failed(), "wrong": well(forks[name][1][0], column)}
+        results["direct"]["took_ms"], results["careful"]["took_ms"], results["careful"]["found"] = direct["took_ms"], took, ways
+        watch.over.set()
+        watch.join()
+        say(f"direct:   nobody got in for {results['direct']['stood_still_s']} s")
+        say(f"careful:  nobody got in for {results['careful']['stood_still_s']} s, {results['careful']['failed']} transactions failed"
+            + (f", and wrong afterwards: {results['careful']['wrong']}" if results["careful"]["wrong"] else ", the column is there, the books balance"))
+        for name in list(forks):
+            live.tap("remove", forks.pop(name)[0])
+        good = took is not None and not results["careful"]["wrong"] and results["careful"]["stood_still_s"] == 0 and results["direct"]["stood_still_s"] > 5
+
+        if how.apply and good:
+            # The very same process: the forks had the original's memory.
+            still, _, _ = psql(db, IN_THE_WAY)
+            say(f"In the original, in the way now: {still[0] if still else 'nothing'} s")
+            watch = Watch(seen[:1], watch.most)
+            watch.start()
+            time.sleep(3)
+            took, end = careful(db, lambda what: say(f"  original: {what}"))
+            say(f"  original: ends process {end}, and is done in {took:.0f} ms" if took is not None else "  original: did not get through")
+            time.sleep(4)
+            watch.over.set()
+            watch.join()
+            results["applied"] = {"took_ms": took, "same_process": end == ended, "wrong": well(db, "1")}
+            good = took is not None and end == ended and not results["applied"]["wrong"]
+        results["original"] = {"stood_still_s": original.stood_still(), "failed": original.failed(), "wrong": well(db, "1" if how.apply and good else "0")}
+        good = good and not original.failed() and not original.stood_still() and not results["original"]["wrong"]
+        say(f"original: nobody got in for {original.stood_still()} s from the beginning to the end, {original.failed()} transactions failed"
+            + (f", and wrong: {results['original']['wrong']}" if results["original"]["wrong"] else ", the books balance"))
+        if how.json:
+            with open(how.json, "w") as out:
+                json.dump({"on": how.on, "results": results, "told": told, "begun": begun, "seen": {one.name: one.lines for one in seen}}, out, indent=1)
+        if not good:
+            sys.exit("not as it should be")
+    finally:
+        for one in seen:
+            one.reads.kill()
+        for name, _ in forks.values():
+            live.tap("remove", name, check=False)
+        cluster.remove()
+        for point in points:
+            live.run("vx", "point", "remove", point, check=False)
+        live.run("sudo", "rm", "-f", journal)
+
+
+if __name__ == "__main__":
+    main()

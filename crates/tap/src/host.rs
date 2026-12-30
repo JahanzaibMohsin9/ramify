@@ -59,7 +59,7 @@ pub fn seat(machine: &str, net: &str) -> Result<Seat> {
             return Ok(Seat { monitor: *monitor, index: index.trim().parse()?, tap, pairs });
         }
     }
-    Err(anyhow!("net {net} of machine {machine} is not on this server"))
+    Err(anyhow!("net {net} of machine {machine} is not on this server: if it runs on another, say how ramify-tap runs there, with --worker"))
 }
 
 #[cfg(test)]

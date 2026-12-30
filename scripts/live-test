@@ -180,7 +180,7 @@ class Cluster:
     def moves(self, at):
         """Moves one of the machines to the next server while it runs, and says which and how long that took."""
         machine, begun = self.machines[at % len(self.machines)], time.time()
-        now = vx("machine", "show", machine)["on"]
+        now = next(one["on"] for one in vx("machine", "list")["machines"] if one["id"] == machine)
         to = self.on[(self.on.index(now) + 1) % len(self.on)]
         run("vx", "machine", "move", machine, "--to", to, "--wait")
         return {"moved": f"{at % len(self.machines) + 1} to {to}", "move_s": round(time.time() - begun, 2)}
@@ -272,4 +272,5 @@ def main():
         sys.exit("not as it should be" + (": the control did not break" if how.plain and good == len(rounds) else ""))
 
 
-main()
+if __name__ == "__main__":
+    main()
