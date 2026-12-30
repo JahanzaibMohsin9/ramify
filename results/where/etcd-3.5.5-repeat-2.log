@@ -1,0 +1,189 @@
+taking it again from 7887e13daf5ec68e: at 157 ms kill etcd on 1, down 390 ms
+  with the fault at other moments within 600 ms, counting the functions of /opt/etcd
+  40576 calls a second counted, with 0 functions left alone
+  37722 calls a second counted, with 63 functions left alone
+  26516 calls a second counted, with 76 functions left alone
+  16859 calls a second counted, with 126 functions left alone
+  15697 calls a second counted, with 137 functions left alone
+  #######............. 13 of 40 broken (20 to 48%)
+  broke with the fault at: 500 530 546 592 607 623 730 853 915 992 1053 1084 1100
+  did not at:              515 561 576 638 653 669 684 700 715 746 761 776 792 807 823 838 869 884 900 930 946 961 976 1007 1023 1038 1069 ms
+when the fault struck, 135 orders of calls tell them apart better than chance would; the first 10:
+  0.78 bits  member 2  in 13 of 13 broken, 1 of 27 others
+      had run:        google.golang.org/protobuf/internal/impl.(*MessageInfo).makeUnknownFieldsFunc.func1
+                     google.golang.org/protobuf/internal/impl.(*uint64Converter).PBValueOf
+        called by    google.golang.org/protobuf/internal/impl.(*messageReflectWrapper).GetUnknown
+        called by    github.com/golang/protobuf/proto.(*textWriter).writeMessage
+        called by    github.com/golang/protobuf/proto.(*TextMarshaler).marshal
+        called by    go.etcd.io/etcd/api/v3/etcdserverpb.(*InternalRaftStringer).String
+        called by    go.etcd.io/etcd/server/v3/etcdserver.warnOfExpensiveGenericRequest
+        called by    go.etcd.io/etcd/server/v3/etcdserver.warnOfExpensiveRequest
+        called by    go.etcd.io/etcd/server/v3/etcdserver.(*applierV3backend).Apply.func1
+        called by    go.etcd.io/etcd/server/v3/etcdserver.(*applierV3backend).Apply
+        called by    go.etcd.io/etcd/server/v3/etcdserver.(*quotaApplierV3).Apply
+        called by    go.etcd.io/etcd/server/v3/etcdserver.(*authApplierV3).Apply
+      since the last go.etcd.io/etcd/api/v3/etcdserverpb.(*DefragmentRequest).Reset
+                     go.etcd.io/etcd/api/v3/etcdserverpb.(*DefragmentRequest).Unmarshal
+                     go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler
+                     go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler.func1 and 10 more
+  0.70 bits  member 1  in 13 of 13 broken, 2 of 27 others
+      had run twice:  go.etcd.io/bbolt.(*Bucket).write
+                     go.etcd.io/bbolt.(*pgids).Len
+        called by    go.etcd.io/bbolt.(*Bucket).spill
+        called by    go.etcd.io/bbolt.(*Tx).Commit
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.defragdb
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).defrag
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).Defrag
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*maintenanceServer).Defragment
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*authMaintenanceServer).Defragment
+        called by    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler.func1
+        called by    github.com/grpc-ecosystem/go-grpc-prometheus.(*ServerMetrics).UnaryServerInterceptor.func1
+        called by    github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1.1.1
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).Commit
+                     google.golang.org/protobuf/internal/filedesc.(*Base).FullName
+                     google.golang.org/protobuf/internal/filedesc.(*Message).FullName
+  0.70 bits  member 1  in 13 of 13 broken, 2 of 27 others
+      had run:        go.etcd.io/bbolt.(*Bucket).CreateBucket
+                     go.etcd.io/bbolt.(*Bucket).CreateBucketIfNotExists
+                     go.etcd.io/bbolt.(*Bucket).ForEach
+                     go.etcd.io/bbolt.(*Cursor).First and 17 more
+        called by    go.etcd.io/bbolt.(*Bucket).CreateBucketIfNotExists
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.defragdb
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).defrag
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).Defrag
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*maintenanceServer).Defragment
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*authMaintenanceServer).Defragment
+        called by    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler.func1
+        called by    github.com/grpc-ecosystem/go-grpc-prometheus.(*ServerMetrics).UnaryServerInterceptor.func1
+        called by    github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1.1.1
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.newUnaryInterceptor.func1
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTx).safePending
+                     go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTxBuffered).Commit
+                     google.golang.org/protobuf/internal/filedesc.(*Base).FullName
+                     google.golang.org/protobuf/internal/filedesc.(*Message).FullName
+  0.63 bits  member 1  in 13 of 13 broken, 3 of 27 others
+      had run twice:  go.etcd.io/bbolt.(*Bucket).write
+        called by    go.etcd.io/bbolt.(*Bucket).spill
+        called by    go.etcd.io/bbolt.(*Tx).Commit
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.defragdb
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).defrag
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).Defrag
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*maintenanceServer).Defragment
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*authMaintenanceServer).Defragment
+        called by    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler.func1
+        called by    github.com/grpc-ecosystem/go-grpc-prometheus.(*ServerMetrics).UnaryServerInterceptor.func1
+        called by    github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1.1.1
+      since the last go.etcd.io/etcd/server/v3/mvcc/backend.(*batchTx).safePending
+  0.63 bits  member 1  in 13 of 13 broken, 3 of 27 others
+      had run twice:  go.etcd.io/bbolt.(*pgids).Len
+        called by    go.etcd.io/bbolt.(*freelist).arrayMergeSpans
+        called by    go.etcd.io/bbolt.(*freelist).arrayMergeSpans-fm
+        called by    go.etcd.io/bbolt.(*freelist).releaseRange
+        called by    go.etcd.io/bbolt.(*DB).freePages
+        called by    go.etcd.io/bbolt.(*DB).beginRWTx
+        called by    go.etcd.io/bbolt.(*DB).Begin
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.defragdb
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).defrag
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).Defrag
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*maintenanceServer).Defragment
+      since the last google.golang.org/protobuf/internal/filedesc.(*File).resolveExtensions
+                     google.golang.org/protobuf/internal/filedesc.(*File).resolveMessageDependency
+                     google.golang.org/protobuf/internal/filedesc.(*File).resolveServices
+                     google.golang.org/protobuf/internal/filedesc.(*PlaceholderMessage).FullName and 2 more
+  0.63 bits  member 1  in 13 of 13 broken, 3 of 27 others
+      had run twice:  go.etcd.io/bbolt.(*pgids).Len
+        called by    go.etcd.io/bbolt.(*freelist).arrayMergeSpans
+        called by    go.etcd.io/bbolt.(*freelist).arrayMergeSpans-fm
+        called by    go.etcd.io/bbolt.(*freelist).releaseRange
+        called by    go.etcd.io/bbolt.(*DB).freePages
+        called by    go.etcd.io/bbolt.(*DB).beginRWTx
+        called by    go.etcd.io/bbolt.(*DB).Begin
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.defragdb
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).defrag
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).Defrag
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*maintenanceServer).Defragment
+      since the last google.golang.org/protobuf/internal/filedesc.(*Builder).optionsUnmarshaler
+                     google.golang.org/protobuf/internal/filedesc.(*Field).unmarshalFull
+                     google.golang.org/protobuf/internal/filedesc.(*File).unmarshalFull
+                     google.golang.org/protobuf/internal/filedesc.(*Message).unmarshalFull and 6 more
+  0.63 bits  member 1  in 13 of 13 broken, 3 of 27 others
+      had run:        go.etcd.io/bbolt.(*DB).init
+                     go.etcd.io/bbolt.(*freelist).arrayMergeSpans
+                     go.etcd.io/bbolt.(*freelist).arrayMergeSpans-fm
+                     go.etcd.io/bbolt.(*freelist).read and 3 more
+        called by    go.etcd.io/bbolt.Open
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).defrag
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).Defrag
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*maintenanceServer).Defragment
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*authMaintenanceServer).Defragment
+        called by    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler.func1
+        called by    github.com/grpc-ecosystem/go-grpc-prometheus.(*ServerMetrics).UnaryServerInterceptor.func1
+        called by    github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1.1.1
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.newUnaryInterceptor.func1
+        called by    github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1.1.1
+      since the last google.golang.org/protobuf/internal/filedesc.(*File).resolveExtensions
+                     google.golang.org/protobuf/internal/filedesc.(*File).resolveMessageDependency
+                     google.golang.org/protobuf/internal/filedesc.(*File).resolveServices
+                     google.golang.org/protobuf/internal/filedesc.(*PlaceholderMessage).FullName and 2 more
+  0.63 bits  member 1  in 13 of 13 broken, 3 of 27 others
+      had run:        go.etcd.io/bbolt.(*Bucket).CreateBucket
+                     go.etcd.io/bbolt.(*Bucket).CreateBucketIfNotExists
+                     go.etcd.io/bbolt.(*DB).init
+                     go.etcd.io/bbolt.(*freelist).arrayMergeSpans and 5 more
+        called by    go.etcd.io/bbolt.(*Bucket).CreateBucketIfNotExists
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.defragdb
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).defrag
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).Defrag
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*maintenanceServer).Defragment
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*authMaintenanceServer).Defragment
+        called by    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler.func1
+        called by    github.com/grpc-ecosystem/go-grpc-prometheus.(*ServerMetrics).UnaryServerInterceptor.func1
+        called by    github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1.1.1
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.newUnaryInterceptor.func1
+      since the last google.golang.org/protobuf/internal/filedesc.(*Base).FullName
+                     google.golang.org/protobuf/internal/filedesc.(*Builder).optionsUnmarshaler
+                     google.golang.org/protobuf/internal/filedesc.(*Field).unmarshalFull
+                     google.golang.org/protobuf/internal/filedesc.(*File).unmarshalFull and 8 more
+  0.63 bits  member 1  in 13 of 13 broken, 3 of 27 others
+      had run twice:  go.etcd.io/bbolt.(*Bucket).openBucket
+                     go.etcd.io/bbolt.(*Bucket).write
+                     go.etcd.io/bbolt.(*DB).Begin
+                     go.etcd.io/bbolt.(*DB).beginRWTx and 19 more
+        called by    go.etcd.io/bbolt.(*Bucket).Bucket
+        called by    go.etcd.io/bbolt.(*Bucket).CreateBucket
+        called by    go.etcd.io/bbolt.(*Bucket).CreateBucketIfNotExists
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.defragdb
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).defrag
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).Defrag
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*maintenanceServer).Defragment
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*authMaintenanceServer).Defragment
+        called by    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler.func1
+        called by    github.com/grpc-ecosystem/go-grpc-prometheus.(*ServerMetrics).UnaryServerInterceptor.func1
+      since the last go.etcd.io/bbolt.(*freelist).hashmapAllocate
+                     go.etcd.io/bbolt.(*freelist).hashmapAllocate-fm
+                     go.etcd.io/etcd/server/v3/etcdserver.(*backendHooks).OnPreCommitUnsafe
+                     go.etcd.io/etcd/server/v3/etcdserver/cindex.(*consistentIndex).UnsafeSave and 8 more
+  0.63 bits  member 1  in 13 of 13 broken, 3 of 27 others
+      had run:        github.com/dustin/go-humanize.humanateBytes
+                     github.com/dustin/go-humanize.logn
+                     go.etcd.io/bbolt.(*Bucket).CreateBucket
+                     go.etcd.io/bbolt.(*Bucket).CreateBucketIfNotExists and 26 more
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).defrag
+        called by    go.etcd.io/etcd/server/v3/mvcc/backend.(*backend).Defrag
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*maintenanceServer).Defragment
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.(*authMaintenanceServer).Defragment
+        called by    go.etcd.io/etcd/api/v3/etcdserverpb._Maintenance_Defragment_Handler.func1
+        called by    github.com/grpc-ecosystem/go-grpc-prometheus.(*ServerMetrics).UnaryServerInterceptor.func1
+        called by    github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1.1.1
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.newUnaryInterceptor.func1
+        called by    github.com/grpc-ecosystem/go-grpc-middleware.ChainUnaryServer.func1.1.1
+        called by    go.etcd.io/etcd/server/v3/etcdserver/api/v3rpc.newLogUnaryInterceptor.func1
+      since the last github.com/google/btree.(*BTree).ReplaceOrInsert
+                     github.com/google/btree.(*node).insert
+                     github.com/google/btree.(*node).maybeSplitChild
+                     github.com/google/btree.(*node).mutableFor and 25 more
+by how often they ran, 4 functions tell them apart better than chance would; the first 4:
+  0.37 bits  member 1  >= 2     calls in 10 of 13 broken,  2 of 27 others  first  2030 ms  go.etcd.io/etcd/server/v3/etcdserver.NewServer.func1
+  0.35 bits  member 1  <  23    calls in  7 of 13 broken,  0 of 27 others  first   508 ms  google.golang.org/protobuf/internal/filedesc.(*Message).Fields
+  0.35 bits  member 1  <  40    calls in  7 of 13 broken,  0 of 27 others  first   540 ms  google.golang.org/protobuf/internal/filedesc.(*Field).IsList
+  0.35 bits  member 1  <  55    calls in  7 of 13 broken,  0 of 27 others  first   540 ms  google.golang.org/protobuf/internal/filedesc.(*Field).IsMap

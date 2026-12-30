@@ -1,7 +1,5 @@
 name: trace-try
-on:
-  push:
-    branches: [where]
+on: workflow_dispatch
 permissions:
   contents: read
 concurrency:

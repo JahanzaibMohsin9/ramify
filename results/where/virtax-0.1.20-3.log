@@ -1,0 +1,109 @@
+taking it again from 8c55fd1a7ab5c58e: at 614 ms cut the power of 2, off 203 ms
+  with the fault at other moments within 600 ms, counting the functions of /opt/virtax-control
+  246328 calls a second counted, with 0 functions left alone
+  the kernel cannot watch 12 of the functions, such as futures_task::waker::clone_arc_raw
+  36637 calls a second counted, with 272 functions left alone
+  20778 calls a second counted, with 397 functions left alone
+  154065 calls a second counted, with 424 functions left alone
+  10928 calls a second counted, with 672 functions left alone
+  ########............ 46 of 120 broken (30 to 47%)
+  broke with the fault at: 500 505 510 515 520 525 530 535 540 570 575 580 585 590 600 605 610 641 646 651 656 661 666 671 676 681 686 691 701 706 721 726 767 777 797 802 807 822 837 852 893 938 963 968 1004 1074
+  did not at:              545 550 555 560 565 595 615 621 626 631 636 696 711 716 731 736 742 747 752 757 762 772 782 787 792 812 817 827 832 842 847 857 863 868 873 878 883 888 898 903 908 913 918 923 928 933 943 948 953 958 973 978 984 989 994 999 1009 1014 1019 1024 1029 1034 1039 1044 1049 1054 1059 1064 1069 1079 1084 1089 1094 1100 ms
+when the fault struck, 5203 orders of calls tell them apart better than chance would; the first 10:
+  0.85 bits  member 3  in 44 of 46 broken, 0 of 74 others
+      had run:        <&str as core::convert::Into>::into
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map
+                     <<virtax_cluster::configuration::Own as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str and 114 more
+        called by    <clap_builder::builder::arg::Arg>::help
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.79 bits  member 3  in 44 of 46 broken, 1 of 74 others
+      had run:        <&str as core::convert::Into>::into
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map
+                     <<virtax_cluster::configuration::Own as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str and 114 more
+        called by    <clap_builder::builder::arg::Arg>::help
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.77 bits  member 3  in 42 of 46 broken, 0 of 74 others
+      had run:        <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+        called by    <virtax_cluster::state::keeper::Keeper>::found
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.74 bits  member 3  in 41 of 46 broken, 0 of 74 others
+      had run:        <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+        called by    <virtax_cluster::state::keeper::Keeper>::found
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.74 bits  member 3  in 41 of 46 broken, 0 of 74 others
+      had run:        <&str as core::convert::Into>::into
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map
+                     <<virtax_cluster::configuration::Own as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str and 114 more
+        called by    <clap_builder::builder::arg::Arg>::help
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.73 bits  member 3  in 45 of 46 broken, 4 of 74 others
+      had run:        <&str as core::convert::Into>::into
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map
+                     <<virtax_cluster::configuration::Own as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str and 114 more
+        called by    <clap_builder::builder::arg::Arg>::help
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.72 bits  member 3  in 44 of 46 broken, 3 of 74 others
+      had run:        <&str as core::convert::Into>::into
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map
+                     <<virtax_cluster::configuration::Own as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str and 114 more
+        called by    <clap_builder::builder::arg::Arg>::help
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.71 bits  member 3  in 42 of 46 broken, 1 of 74 others
+      had run:        <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+        called by    <virtax_cluster::state::keeper::Keeper>::found
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.70 bits  member 3  in 40 of 46 broken, 0 of 74 others
+      had run:        <&str as core::convert::Into>::into
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str
+                     <<virtax_cluster::configuration::Common as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map
+                     <<virtax_cluster::configuration::Own as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str and 114 more
+        called by    <clap_builder::builder::arg::Arg>::help
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.70 bits  member 3  in 45 of 46 broken, 5 of 74 others
+      had run twice:  <hashbrown::map::HashMap>::insert
+                     <hashbrown::raw::RawTable>::reserve_rehash
+                     <hashbrown::set::HashSet as core::iter::traits::collect::Extend>::extend
+                     <lsm_tree::compaction::flavour::StandardCompaction as lsm_tree::compaction::flavour::CompactionFlavour>::finish and 9 more
+        called by    <hashbrown::set::HashSet as core::iter::traits::collect::Extend>::extend
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+by how often they ran, 1244 functions tell them apart better than chance would; the first 25:
+  0.96 bits  member 3  <  2     calls in 46 of 46 broken,  0 of 74 others  first   742 ms  <tonic_prost::codec::ProstDecoder as tonic::codec::Decoder>::decode
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   742 ms  prost::encoding::message::merge
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::kinds::Tables>::read::{closure#0}
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::layer::State>::decode
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::machines::MachineIndexes as virtax_cluster::state::table::Indexes>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table as virtax_cluster::state::kinds::Holding>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table as virtax_cluster::state::kinds::Holding>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table as virtax_cluster::state::kinds::Holding>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table as virtax_cluster::state::kinds::Holding>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table as virtax_cluster::state::kinds::Holding>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table as virtax_cluster::state::kinds::Holding>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table as virtax_cluster::state::kinds::Holding>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table as virtax_cluster::state::kinds::Holding>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+  0.96 bits  member 3  <  1     calls in 46 of 46 broken,  0 of 74 others  first   751 ms  <virtax_cluster::state::table::Table>::of
+
+real	13m42.381s

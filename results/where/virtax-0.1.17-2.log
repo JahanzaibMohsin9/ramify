@@ -1,0 +1,123 @@
+taking it again from 5389106b9887de33: at 558 ms cut the power of 1, off 129 ms
+  with the fault at other moments within 600 ms, counting the functions of /opt/virtax-control
+  173544 calls a second counted, with 0 functions left alone
+  the kernel cannot watch 12 of the functions, such as futures_task::waker::clone_arc_raw
+  130877 calls a second counted, with 155 functions left alone
+  30273 calls a second counted, with 362 functions left alone
+  28315 calls a second counted, with 416 functions left alone
+  24229 calls a second counted, with 453 functions left alone
+  26313 calls a second counted, with 455 functions left alone
+  20905 calls a second counted, with 484 functions left alone
+  24042 calls a second counted, with 490 functions left alone
+  #################... 29 of 35 broken (67 to 92%, 13 unsure)
+  broke with the fault at: 640 717 729 742 755 768 780 806 819 831 844 857 870 882 895 908 921 934 946 959 972 985 997 1010 1023 1036 1048 1074 1100
+  did not at:              500 512 627 793 1061 1087 ms
+when the fault struck, 18 orders of calls tell them apart better than chance would; the first 10:
+  0.66 bits  member 1  in 29 of 29 broken, 0 of 6 others
+      had run:        <fjall::db::Database>::persist
+                     <fjall::journal::Journal>::persist
+                     <tonic::codec::decode::Streaming>::message::{closure#0}
+                     <tracing_core::field::DisplayValue as core::fmt::Debug>::fmt and 12 more
+        called by    <virtax_cluster::state::keeper::Keeper>::found
+      since the last <openraft::core::raft_core::RaftCore>::handle_notification
+                     <openraft::core::raft_core::RaftCore>::handle_notification_inner
+                     <openraft::raft_state::io_state::io_progress::IOProgress>::try_flush
+  0.54 bits  member 2  in 28 of 29 broken, 0 of 6 others
+      had run twice:  <h2::frame::headers::Headers>::trailers
+                     <http_body_util::combinators::map_err::MapErr as http_body::Body>::size_hint
+                     <http_body_util::combinators::map_err::MapErr as http_body::Body>::size_hint
+                     <http_body_util::combinators::map_err::MapErr as http_body::Body>::size_hint and 3 more
+        called by    <hyper::proto::h2::server::H2Stream as core::future::future::Future>::poll
+      since the last rpds::utils::replace
+  0.54 bits  member 2  in 28 of 29 broken, 0 of 6 others
+      had run:        <http_body_util::combinators::map_err::MapErr as http_body::Body>::poll_frame
+        called by    <virtax_program::telemetry::grpc::MeasuredBody as http_body::Body>::poll_frame
+      since the last tokio::runtime::task::raw::poll
+                     tokio::runtime::task::raw::poll
+                     tokio::runtime::task::raw::poll
+                     tokio::runtime::task::raw::poll and 9 more
+  0.54 bits  member 1  in 28 of 29 broken, 0 of 6 others
+      had run:        <openraft::core::raft_core::RaftCore>::fail_pending_reads
+                     <openraft::engine::engine_output::EngineOutput>::prepend_command
+                     <openraft::engine::handler::server_state_handler::ServerStateHandler>::update_server_state_if_changed
+                     <openraft::engine::handler::vote_handler::VoteHandler>::update_internal_server_state and 19 more
+        called by    <openraft::core::raft_core::RaftCore as openraft::runtime::RaftRuntime>::run_command::{closure#0}
+      since the last <&openraft::vote::leader_id::leader_id_adv::LeaderId as core::fmt::Display>::fmt
+                     <display_more::display_option::DisplayOption as core::fmt::Display>::fmt
+                     <display_more::display_option::DisplayOption as core::fmt::Display>::fmt
+                     <openraft::core::raft_core::RaftCore as openraft::runtime::RaftRuntime>::run_command::{closure#0} and 10 more
+  0.54 bits  member 1  in 28 of 29 broken, 0 of 6 others
+      had run twice:  <&str as tonic::metadata::map::into_metadata_key::Sealed>::insert
+                     <h2::codec::framed_read::FrameDecoder>::new
+                     <h2::proto::streams::recv::Recv>::set_target_connection_window
+                     <h2::proto::streams::streams::Inner>::new and 16 more
+        called by    <virtax_cluster_proto::nodes_client::NodesClient>::propose::{closure#0}
+      since the last <&openraft::node::BasicNode as core::fmt::Debug>::fmt
+                     <&openraft::vote::leader_id::leader_id_adv::LeaderId as core::fmt::Display>::fmt
+                     <&usize as core::fmt::Display>::fmt
+                     <display_more::display_option::DisplayOption as core::fmt::Display>::fmt and 15 more
+  0.48 bits  member 2  in 29 of 29 broken, 1 of 6 others
+      had run:        <virtax_cluster::repository::Repository>::reached::{closure#0}
+        called by    <virtax_control::api::Api>::propose::{closure#0}
+      since the last rpds::utils::replace
+  0.48 bits  member 2  in 29 of 29 broken, 1 of 6 others
+      had run twice:  <h2::frame::headers::Headers>::trailers
+                     <http_body_util::combinators::map_err::MapErr as http_body::Body>::size_hint
+                     <http_body_util::combinators::map_err::MapErr as http_body::Body>::size_hint
+                     <http_body_util::combinators::map_err::MapErr as http_body::Body>::size_hint and 3 more
+        called by    <hyper::proto::h2::server::H2Stream as core::future::future::Future>::poll
+      since the last rpds::utils::replace
+  0.48 bits  member 2  in 29 of 29 broken, 1 of 6 others
+      had run twice:  <virtax_cluster_proto::UpdateNetwork as core::clone::Clone>::clone
+        called by    <virtax_cluster_proto::change::Change as core::clone::Clone>::clone
+      since the last tokio::runtime::task::raw::poll
+                     tokio::runtime::task::raw::poll
+                     tokio::runtime::task::raw::poll
+                     tokio::runtime::task::raw::poll and 9 more
+  0.48 bits  member 2  in 29 of 29 broken, 1 of 6 others
+      had run:        <<virtax_control_api::network::network_server::NetworkServer as tower_service::Service>::call::RemoveSvc as tonic::server::service::UnaryService>::call::{closure#0}
+                     <virtax_control::api::Api as virtax_control_api::network::network_server::Network>::remove::{closure#0}
+                     <virtax_control::api::Api>::propose_at::{closure#0}
+                     <virtax_control_api::network::network_server::NetworkServer as tower_service::Service>::call::{closure#4}
+        called by    <virtax_control_api::network::network_server::NetworkServer as tower_service::Service>::call::{closure#4}
+      since the last tokio::runtime::task::raw::poll
+                     virtax_cluster::rules::raisable
+                     virtax_cluster::rules::said
+                     virtax_cluster::rules::said_by_all and 1 more
+  0.48 bits  member 1  in 29 of 29 broken, 1 of 6 others
+      had run:        <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+                     <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind and 3 more
+        called by    <virtax_cluster::state::keeper::Keeper>::found
+      since the last <openraft::core::raft_core::RaftCore>::handle_notification
+                     <openraft::core::raft_core::RaftCore>::handle_notification_inner
+                     <openraft::raft_state::io_state::io_progress::IOProgress>::try_flush
+by how often they ran, 214 functions tell them apart better than chance would; the first 25:
+  0.66 bits  member 2  <  2     calls in 29 of 29 broken,  0 of 6 others  first  1260 ms  <hashbrown::raw::RawTable>::reserve_rehash
+  0.48 bits  member 2  <  46    calls in 29 of 29 broken,  1 of 6 others  first   232 ms  <h2::hpack::table::Table>::index_vacant
+  0.48 bits  member 2  <  6     calls in 29 of 29 broken,  1 of 6 others  first   438 ms  <h2::proto::streams::recv::Recv>::apply_local_settings
+  0.48 bits  member 2  <  3     calls in 29 of 29 broken,  1 of 6 others  first   439 ms  <virtax_cluster::proof::Check as tonic::service::interceptor::Interceptor>::call
+  0.48 bits  member 2  <  10    calls in 29 of 29 broken,  1 of 6 others  first   439 ms  virtax_program::telemetry::grpc::nodes_trace_mode
+  0.48 bits  member 2  <  4     calls in 29 of 29 broken,  1 of 6 others  first   877 ms  <openraft::replication::ReplicationCore>::take_stream_fatal_error::{closure#0}
+  0.48 bits  member 2  <  4     calls in 29 of 29 broken,  1 of 6 others  first  1684 ms  <http_body_util::combinators::map_err::MapErr as http_body::Body>::is_end_stream
+  0.48 bits  member 2  <  1     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  <<virtax_cluster_proto::nodes_server::NodesServer as tower_service::Service>::call::ProposeSvc as tonic::server::service::UnaryService>::call::{closure#0}
+  0.48 bits  member 2  <  2     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  <tonic::codec::decode::Streaming as futures_core::stream::Stream>::poll_next
+  0.48 bits  member 2  <  1     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  <tonic::server::grpc::Grpc>::map_response
+  0.48 bits  member 2  <  1     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  <tonic_prost::codec::ProstDecoder as tonic::codec::Decoder>::decode
+  0.48 bits  member 2  <  1     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  <tracing::instrument::Instrumented as core::future::future::Future>::poll
+  0.48 bits  member 2  <  1     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  <virtax_cluster::proposer::Nodes as virtax_cluster_proto::nodes_server::Nodes>::propose::{closure#0}
+  0.48 bits  member 2  <  1     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  <virtax_cluster_proto::change::Change>::merge
+  0.48 bits  member 2  <  1     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  <virtax_cluster_proto::nodes_server::NodesServer as tower_service::Service>::call::{closure#0}
+  0.48 bits  member 2  <  1     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  prost::encoding::message::merge
+  0.48 bits  member 2  <  1     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  prost::encoding::message::merge
+  0.48 bits  member 2  <  1     calls in 29 of 29 broken,  1 of 6 others  first  2871 ms  prost::encoding::message::merge
+  0.37 bits  member 2  <  37    calls in 28 of 29 broken,  1 of 6 others  first   196 ms  bytes::bytes::shallow_clone_vec
+  0.37 bits  member 2  <  60    calls in 28 of 29 broken,  1 of 6 others  first   232 ms  <bytes::bytes_mut::BytesMut>::reserve_inner
+  0.37 bits  member 2  <  6     calls in 28 of 29 broken,  1 of 6 others  first   232 ms  <h2::codec::framed_read::FrameDecoder>::new
+  0.37 bits  member 2  <  12    calls in 28 of 29 broken,  1 of 6 others  first   232 ms  <h2::frame::settings::Settings>::encode
+  0.37 bits  member 2  <  21    calls in 28 of 29 broken,  1 of 6 others  first   232 ms  <h2::frame::settings::Settings>::encode::{closure#0}
+  0.37 bits  member 2  <  6     calls in 28 of 29 broken,  1 of 6 others  first   232 ms  <h2::proto::streams::recv::Recv>::set_target_connection_window
+  0.37 bits  member 2  <  6     calls in 28 of 29 broken,  1 of 6 others  first   232 ms  <h2::proto::streams::streams::Inner>::new
+
+real	11m37.532s

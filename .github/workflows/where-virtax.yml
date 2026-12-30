@@ -3,8 +3,6 @@ name: where-virtax
 # control program as released. What it should name was written down first, in results/where/expected-virtax.md.
 on:
   workflow_dispatch:
-  push:
-    branches: [fair]
 permissions:
   contents: read
 jobs:

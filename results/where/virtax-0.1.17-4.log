@@ -1,0 +1,45 @@
+taking it again from 9e6d9de5fe989520: at 277 ms cut the power of 3, off 274 ms
+  with the fault at other moments within 600 ms, counting the functions of /opt/virtax-control
+  195801 calls a second counted, with 0 functions left alone
+  the kernel cannot watch 12 of the functions, such as futures_task::waker::clone_arc_raw
+  72213 calls a second counted, with 256 functions left alone
+  27734 calls a second counted, with 584 functions left alone
+  24518 calls a second counted, with 644 functions left alone
+  25104 calls a second counted, with 648 functions left alone
+  23616 calls a second counted, with 655 functions left alone
+  #################... 40 of 47 broken (72 to 93%, 1 unsure)
+  broke with the fault at: 500 512 525 538 551 563 576 589 602 614 627 640 653 665 678 691 704 717 742 755 768 780 793 806 819 831 921 946 959 972 985 997 1010 1023 1036 1048 1061 1074 1087 1100
+  did not at:              729 844 857 870 895 908 934 ms
+when the fault struck, 3 orders of calls tell them apart better than chance would; the first 10:
+  0.38 bits  member 3  in 39 of 40 broken, 1 of 7 others
+      had run:        <h2::frame::settings::Settings>::encode
+                     <hashbrown::raw::RawTable>::reserve_rehash
+        called by    <h2::codec::framed_write::Encoder>::buffer
+      since the last <tokio::runtime::time::entry::TimerEntry as core::ops::drop::Drop>::drop
+  0.36 bits  member 3  in 40 of 40 broken, 2 of 7 others
+      had run twice:  <tokio::runtime::scheduler::Handle>::current
+        called by    <tokio::io::poll_evented::PollEvented>::new_with_interest
+      since the last <&openraft::vote::leader_id::leader_id_adv::LeaderId as core::fmt::Display>::fmt
+                     <&usize as core::fmt::Display>::fmt
+                     <openraft::log_id::LogId as core::fmt::Display>::fmt
+                     <openraft::raft_state::io_state::io_progress::IOProgress>::submit and 1 more
+  0.36 bits  member 3  in 40 of 40 broken, 2 of 7 others
+      had run:        <h2::client::Peer>::convert_send_message
+                     <h2::codec::framed_read::FrameDecoder>::new
+                     <h2::frame::headers::Pseudo>::set_scheme
+                     <h2::frame::settings::Settings>::encode and 14 more
+        called by    <hyper::client::conn::http2::Connection as core::future::future::Future>::poll
+      since the last <openraft::log_id::LogId as core::fmt::Display>::fmt
+                     <openraft::raft_state::io_state::io_progress::IOProgress>::submit
+                     <openraft::raft_state::io_state::io_progress::IOProgress>::try_flush
+                     <virtax_cluster::raft::log::Log as openraft::storage::v2::raft_log_storage::RaftLogStorage>::purge::{closure#0}
+by how often they ran, 7 functions tell them apart better than chance would; the first 7:
+  0.28 bits  member 1  <  12    calls in 39 of 40 broken,  2 of 7 others  first   404 ms  <tokio::runtime::park::Inner>::park
+  0.26 bits  member 1  <  26    calls in 36 of 40 broken,  1 of 7 others  first   562 ms  <tokio_stream::stream_ext::map::Map as futures_core::stream::Stream>::poll_next
+  0.23 bits  member 1  <  11    calls in 38 of 40 broken,  2 of 7 others  first   347 ms  virtax_control::main::{closure#0}
+  0.23 bits  member 1  <  5     calls in 35 of 40 broken,  1 of 7 others  first   560 ms  virtax_control::run::{closure#0}
+  0.23 bits  member 1  <  15    calls in 35 of 40 broken,  1 of 7 others  first   561 ms  <tokio::future::maybe_done::MaybeDone as core::future::future::Future>::poll
+  0.23 bits  member 1  <  15    calls in 35 of 40 broken,  1 of 7 others  first   561 ms  <tonic::transport::server::Server>::serve_internal::{closure#0}
+  0.23 bits  member 1  <  15    calls in 35 of 40 broken,  1 of 7 others  first   561 ms  virtax_program::serve_tcp_within::{closure#0}
+
+real	9m22.133s

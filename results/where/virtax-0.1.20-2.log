@@ -1,0 +1,102 @@
+taking it again from b956dc2b14e5fbb8: at 14 ms cut the power of 1, off 158 ms
+  with the fault at other moments within 600 ms, counting the functions of /opt/virtax-control
+  309902 calls a second counted, with 0 functions left alone
+  the kernel cannot watch 12 of the functions, such as futures_task::waker::clone_arc_raw
+  205232 calls a second counted, with 236 functions left alone
+  47279 calls a second counted, with 377 functions left alone
+  26553 calls a second counted, with 521 functions left alone
+  28810 calls a second counted, with 566 functions left alone
+  14164 calls a second counted, with 631 functions left alone
+  ####................ 21 of 120 broken (12 to 25%)
+  broke with the fault at: 646 676 681 686 696 701 711 716 721 726 731 736 742 747 752 757 762 767 868 883 888
+  did not at:              500 505 510 515 520 525 530 535 540 545 550 555 560 565 570 575 580 585 590 595 600 605 610 615 621 626 631 636 641 651 656 661 666 671 691 706 772 777 782 787 792 797 802 807 812 817 822 827 832 837 842 847 852 857 863 873 878 893 898 903 908 913 918 923 928 933 938 943 948 953 958 963 968 973 978 984 989 994 999 1004 1009 1014 1019 1024 1029 1034 1039 1044 1049 1054 1059 1064 1069 1074 1079 1084 1089 1094 1100 ms
+when the fault struck, 17991 orders of calls tell them apart better than chance would; the first 10:
+  0.54 bits  member 1  in 21 of 21 broken, 4 of 99 others
+      had run twice:  <virtax_cluster::state::listed::Listed as core::clone::Clone>::clone
+        called by    <virtax_cluster::state::kinds::Tables as core::clone::Clone>::clone
+      since the last <triomphe::arc::Arc>::drop_slow
+  0.54 bits  member 2  in 21 of 21 broken, 4 of 99 others
+      had run:        <fjall::journal::writer::Writer>::create_new
+                     <fjall::version::FormatVersion>::write_file_header
+                     <fjall::worker_pool::WorkerPool>::start
+                     <fjall::worker_pool::WorkerPool>::start::{closure#0}::{closure#0} and 5 more
+        called by    <fjall::db::Database as fjall::builder::Openable>::open
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.54 bits  member 1  in 21 of 21 broken, 4 of 99 others
+      had run:        <openraft::membership::membership::Membership as serde_core::ser::Serialize>::serialize
+                     <virtax_cluster::state::kinds::Tables>::fields
+                     <virtax_cluster::state::layer::State>::encode_but
+                     <virtax_cluster::state::maps::PoolSize as prost::message::Message>::encode_raw and 1 more
+        called by    <virtax_cluster::raft::network::Peer as openraft::network::v2::network::RaftNetworkV2>::full_snapshot::{closure#0}::{closure#0}
+      since the last <triomphe::arc::Arc>::drop_slow
+                     <virtax_cluster::lineage::Following>::step
+                     <virtax_cluster::raft::machine::Machine>::hand_over
+                     <virtax_cluster::state::touched::Touched>::is_empty
+  0.54 bits  member 1  in 21 of 21 broken, 4 of 99 others
+      had run twice:  <futures_util::future::try_future::MapErr as core::future::future::Future>::poll
+                     <http::uri::Uri>::from_shared
+                     <openraft::membership::stored_membership::StoredMembership as core::clone::Clone>::clone
+                     <openraft_rt_tokio::oneshot::TokioOneshotSender as openraft_rt::oneshot::OneshotSender>::send and 19 more
+        called by    <openraft::core::raft_core::RaftCore>::send_sm_command::{closure#0}
+      since the last <fjall::batch::WriteBatch>::insert
+                     <fjall::snapshot::Snapshot as fjall::readable::Readable>::range
+                     <fjall::snapshot_nonce::SnapshotNonce as core::clone::Clone>::clone
+                     <flume::Chan>::pull_pending and 57 more
+  0.54 bits  member 1  in 21 of 21 broken, 4 of 99 others
+      had run:        <&openraft::storage::snapshot_meta::SnapshotMeta as core::fmt::Display>::fmt
+                     <http_body_util::combinators::map_err::MapErr as http_body::Body>::poll_frame
+                     <openraft::core::sm::worker::Worker>::get_snapshot::{closure#0}::{closure#0}
+                     <openraft::membership::membership::Membership as serde_core::ser::Serialize>::serialize and 81 more
+      since the last <fjall::batch::WriteBatch>::insert
+                     <fjall::snapshot::Snapshot as fjall::readable::Readable>::range
+                     <fjall::snapshot_nonce::SnapshotNonce as core::clone::Clone>::clone
+                     <flume::Chan>::pull_pending and 58 more
+  0.52 bits  member 2  in 21 of 21 broken, 5 of 99 others
+      had run:        prost::encoding::message::merge
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.52 bits  member 2  in 21 of 21 broken, 5 of 99 others
+      had run:        <openraft::membership::membership::Membership as serde_core::de::Deserialize>::deserialize
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.52 bits  member 2  in 21 of 21 broken, 5 of 99 others
+      had run:        lsm_tree::file::rewrite_atomic
+        called by    lsm_tree::version::persist::persist_version
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.52 bits  member 2  in 21 of 21 broken, 5 of 99 others
+      had run twice:  <openraft::engine::handler::following_handler::FollowingHandler>::truncate_logs
+        called by    <openraft::core::raft_core::RaftCore>::handle_api_msg
+      since the last <virtax_cluster::state::keeper::Opening as virtax_cluster::state::keys::EachKept>::kind
+  0.52 bits  member 1  in 21 of 21 broken, 5 of 99 others
+      had run:        <openraft::membership::membership::Membership as serde_core::ser::Serialize>::serialize
+                     <virtax_cluster::state::kinds::Tables>::fields
+                     <virtax_cluster::state::layer::State>::encode_but
+                     <virtax_cluster::state::maps::PoolSize as prost::message::Message>::encode_raw and 1 more
+        called by    <virtax_cluster::raft::network::Peer as openraft::network::v2::network::RaftNetworkV2>::full_snapshot::{closure#0}::{closure#0}
+      since the last <virtax_cluster::state::kinds::Tables as core::default::Default>::default
+by how often they ran, 1435 functions tell them apart better than chance would; the first 25:
+  0.60 bits  member 2  <  3     calls in 20 of 21 broken,  0 of 99 others  first   521 ms  <serde_json::ser::Compound as serde_core::ser::SerializeStruct>::serialize_field
+  0.55 bits  member 2  <  36    calls in 19 of 21 broken,  0 of 99 others  first   231 ms  <&openraft::vote::leader_id::leader_id_adv::LeaderId as core::fmt::Display>::fmt
+  0.55 bits  member 2  <  3     calls in 19 of 21 broken,  0 of 99 others  first   236 ms  <openraft::vote::vote::Vote as serde_core::ser::Serialize>::serialize
+  0.55 bits  member 2  <  6     calls in 19 of 21 broken,  0 of 99 others  first   268 ms  <display_more::display_option::DisplayOption as core::fmt::Display>::fmt
+  0.55 bits  member 2  <  18    calls in 19 of 21 broken,  0 of 99 others  first   275 ms  <str>::replace
+  0.55 bits  member 2  <  18    calls in 19 of 21 broken,  0 of 99 others  first   285 ms  <display_more::display_option::DisplayOption as core::fmt::Display>::fmt
+  0.55 bits  member 2  <  18    calls in 19 of 21 broken,  0 of 99 others  first   285 ms  <openraft::log_id::LogId as core::fmt::Display>::fmt
+  0.55 bits  member 2  <  6     calls in 19 of 21 broken,  0 of 99 others  first   306 ms  <&openraft::log_id::LogId as core::fmt::Display>::fmt
+  0.55 bits  member 2  <  6     calls in 19 of 21 broken,  0 of 99 others  first   336 ms  <openraft::vote::vote::Vote as core::fmt::Display>::fmt
+  0.50 bits  member 2  <  41    calls in 19 of 21 broken,  1 of 99 others  first   164 ms  <tracing_core::event::Event>::dispatch
+  0.49 bits  member 2  <  9     calls in 20 of 21 broken,  3 of 99 others  first   171 ms  <tracing_core::callsite::DefaultCallsite>::register
+  0.49 bits  member 2  <  9     calls in 20 of 21 broken,  3 of 99 others  first   179 ms  <tracing_core::callsite::DefaultCallsite as tracing_core::callsite::Callsite>::metadata
+  0.49 bits  member 2  <  9     calls in 20 of 21 broken,  3 of 99 others  first   179 ms  <tracing_subscriber::filter::env::EnvFilter>::register_callsite
+  0.49 bits  member 2  <  9     calls in 20 of 21 broken,  3 of 99 others  first   179 ms  <tracing_subscriber::layer::layered::Layered as tracing_core::subscriber::Subscriber>::register_callsite
+  0.49 bits  member 2  <  9     calls in 20 of 21 broken,  3 of 99 others  first   179 ms  tracing_core::callsite::rebuild_callsite_interest
+  0.49 bits  member 2  <  9     calls in 20 of 21 broken,  3 of 99 others  first   180 ms  <tracing_core::callsite::DefaultCallsite as tracing_core::callsite::Callsite>::set_interest
+  0.48 bits  member 3  >= 3     calls in 21 of 21 broken,  7 of 99 others  first   648 ms  <openraft::entry::payload::EntryPayload as openraft::entry::raft_payload::RaftPayload>::get_membership
+  0.48 bits  member 3  >= 2     calls in 21 of 21 broken,  7 of 99 others  first   655 ms  <virtax_cluster::heard::Heard>::now
+  0.48 bits  member 3  >= 5     calls in 21 of 21 broken,  7 of 99 others  first   780 ms  <openraft::entry::entry::Entry as serde_core::de::Deserialize>::deserialize
+  0.48 bits  member 3  >= 1     calls in 21 of 21 broken,  7 of 99 others  first   781 ms  <openraft::engine::handler::following_handler::FollowingHandler>::do_append_entries
+  0.46 bits  member 3  >= 4     calls in 21 of 21 broken,  8 of 99 others  first   653 ms  <<virtax_cluster_proto::replica_server::ReplicaServer as tower_service::Service>::call::LearnSvc as tonic::server::service::UnaryService>::call::{closure#0}
+  0.46 bits  member 3  >= 4     calls in 21 of 21 broken,  8 of 99 others  first   653 ms  <openraft::raft::Raft>::append_entries::{closure#0}::{closure#0}
+  0.46 bits  member 3  >= 4     calls in 21 of 21 broken,  8 of 99 others  first   653 ms  <openraft::raft::api::protocol::ProtocolApi>::append_entries::{closure#0}::{closure#0}
+  0.46 bits  member 3  >= 4     calls in 21 of 21 broken,  8 of 99 others  first   653 ms  <openraft::raft::raft_inner::RaftInner>::call_core::{closure#0}::{closure#0}
+  0.46 bits  member 3  >= 4     calls in 21 of 21 broken,  8 of 99 others  first   653 ms  <openraft::raft::raft_inner::RaftInner>::call_core_oneshot::{closure#0}::{closure#0}
+
+real	10m6.447s

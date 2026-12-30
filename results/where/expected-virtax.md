@@ -42,3 +42,26 @@ A leader loses its power while it sends its whole state to a follower, which the
 The program has 13,527 functions that can be watched. Far fewer run at all in such a short time, and those around
 replication run more than most. So the share of these names among all functions that did run is to be given with the
 result.
+
+## What came of it
+
+Written on 30 December 2026, after the run. Scored by a script, by the rule above.
+
+| | Broke again | Verdict |
+|---|---|---|
+| 0.1.17, machine 1 | 9 of 48 | missed: it says that nothing tells them apart |
+| 0.1.17, machine 2 | 29 of 35 | missed |
+| 0.1.17, machine 3 | 6 of 48 | missed: it says that nothing tells them apart |
+| 0.1.17, machine 4 | 40 of 47 | missed |
+| 0.1.20, machine 1 | 50 of 120 | **found**: `restore_rows` is the sixth name |
+| 0.1.20, machine 2 | 21 of 120 | missed: `full_snapshot` is the twelfth name |
+| 0.1.20, machine 3 | 46 of 120 | missed |
+| 0.1.20, machine 4 | 44 of 120 | near, by a function of the database library |
+
+One of eight. **So `ramify where` does not do what it is for, and is not part of Ramify.** It stays on this branch. On
+0.1.20 it called up to 39,091 orders of calls better than chance, which says that very much differs between an early
+fault and a late one, and that it does not tell what matters from the rest. The share of the expected names among all
+that ran, which was promised above, was not worked out, as there is no success to weigh with it.
+
+etcd 3.5.5 with the frozen method, by its own rule: named on 3 of 5 machines, near on 1, missed on 1. That is the bug
+that the method was made on.

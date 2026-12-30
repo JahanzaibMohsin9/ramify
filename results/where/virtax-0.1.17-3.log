@@ -1,0 +1,17 @@
+taking it again from 550b70c96c654aee: at 446 ms cut the power of 1, off 143 ms
+  with the fault at other moments within 600 ms, counting the functions of /opt/virtax-control
+  310309 calls a second counted, with 0 functions left alone
+  the kernel cannot watch 12 of the functions, such as futures_task::waker::clone_arc_raw
+  116942 calls a second counted, with 357 functions left alone
+  38002 calls a second counted, with 682 functions left alone
+  14002 calls a second counted, with 875 functions left alone
+  10632 calls a second counted, with 896 functions left alone
+  11863 calls a second counted, with 897 functions left alone
+  11806 calls a second counted, with 919 functions left alone
+  ###.................  6 of 48 broken (6 to 25%)
+  broke with the fault at: 551 602 653 972 1074 1100
+  did not at:              500 512 525 538 563 576 589 614 627 640 665 678 691 704 717 729 742 755 768 780 793 806 819 831 844 857 870 882 895 908 921 934 946 959 985 997 1010 1023 1036 1048 1061 1087 ms
+no order of calls at the fault tells them apart better than chance would
+by how often it ran, no function tells them apart better than chance would
+
+real	3m57.808s
