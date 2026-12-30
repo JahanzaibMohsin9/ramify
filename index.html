@@ -2,8 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ramify: find the moment a cluster was doomed</title>
-<meta name="description" content="Fork a whole running cluster of Virtax machines, break each copy differently, and find the moment it was doomed.">
+<title>Ramify: fork a whole running cluster, then ask the copy</title>
+<meta name="description" content="Fork a whole running cluster of Virtax machines, across servers, with nothing installed in them and every connection open. Then ask the copy what you would not dare to ask the original.">
 <style>
   :root { color-scheme: dark; --page: #0d1117; --card: #161b22; --ink: #e6edf3; --soft: #9da7b3; --line: #30363d; --link: #58a6ff; --good: #3fb950; }
   * { box-sizing: border-box; }
@@ -30,23 +30,32 @@
   li b { color: var(--ink); }
 </style>
 <main>
-  <h1>Find the moment your cluster was doomed.</h1>
-  <p class="lead">Ramify forks a whole running cluster of <a href="https://virtax.dev">Virtax</a> machines at one instant, with the connections between them still open. It breaks each copy differently, and walks back from a failure to when it became certain.</p>
+  <h1>Fork a whole running cluster. Then ask the copy.</h1>
+  <p class="lead">Ramify copies a running cluster of <a href="https://virtax.dev">Virtax</a> machines, across servers, with nothing installed in them, without stopping them together, and with the packets that were on the wire. The copy has the same addresses, the same processes, and every connection open.</p>
   <div class="go">
-    <a href="virtax.html">Open a real run</a>
-    <a href="#video">Watch it, 3 minutes</a>
-    <a href="https://github.com/JahanzaibMohsin9/ramify/actions/runs/52532950445">See it prove itself</a>
+    <a href="#video">Watch it, 2½ minutes</a>
+    <a href="https://github.com/JahanzaibMohsin9/ramify/actions/runs/52737422774">See it run on GitHub's machine</a>
+    <a href="https://github.com/JahanzaibMohsin9/ramify/blob/main/docs/live.md">How it works</a>
     <a href="https://github.com/JahanzaibMohsin9/ramify">Code</a>
   </div>
-  <a href="virtax.html"><img src="picture.svg" width="1200" height="556" alt="Two of 15 futures of a running Virtax control plane break. Forks taken before the power cut are well, 12 of 12. Forks taken after it are broken, 12 of 12."></a>
+  <a href="https://github.com/JahanzaibMohsin9/ramify/blob/main/docs/live.md#try-a-change-on-a-running-system"><img src="rehearsal.svg" width="1040" height="480" alt="One change, tried on two copies of the same second. The original goes on. In copy 1 nobody gets in for 14 seconds after the change. In copy 2 the process in the way is found, ended, and the change is done."></a>
 
-  <h2>Fork a running cluster with nothing installed in it</h2>
-  <p>Stock PostgreSQL with a synchronous standby and a client that writes all the time, its machines captured up to 1.2 seconds apart, while they run. Programs in the server's kernel hold back what comes from the future, and give every copy the packets that were on the wire. The copy has the same addresses, and every connection carries on.</p>
+  <h2 id="video">Watch it</h2>
+  <p>2 minutes 34, with subtitles. Everything in the terminal is from real runs, with the waits cut.</p>
+  <video controls preload="metadata" poster="poster.jpg" src="ramify.mp4"></video>
+
+  <h2>PostgreSQL 18 over two servers, captured over two seconds</h2>
+  <p>A primary, a synchronous standby on the other server, and a client that writes all the time, all from stock images. Programs in the servers' kernels mark each packet with the side of the cut that it comes from, hold back what comes from the future, and give every copy what was on the wire.</p>
   <ul>
-    <li><b>With them:</b> 32 of 32 copies whole, and 36 of 36 with three clusters on the server at once.</li>
-    <li><b>Without them:</b> 0 of 16.</li>
+    <li><b>40 of 40 copies went on whole</b>, 10 of them right after a machine had moved to the other server while it ran, and 10 with every machine on the other server than its original. All 40 originals lost nothing.</li>
+    <li><b>Without those programs:</b> 0 of 8.</li>
+    <li><b>Each machine stands still for its own capture:</b> 55 ms in the middle, one second at the worst.</li>
   </ul>
-  <p><a href="https://github.com/JahanzaibMohsin9/ramify/blob/main/docs/live.md">How it works, and what it does not do</a>. <a href="https://github.com/JahanzaibMohsin9/ramify/actions/runs/52700147482">The same test on GitHub's own machines</a>.</p>
+  <p><a href="https://github.com/JahanzaibMohsin9/ramify/blob/main/docs/live.md">Every number, and what it does not do</a>.</p>
+
+  <h2>Part two: find the moment your cluster was doomed</h2>
+  <p>With forks one can break each copy differently, and walk back from a failure to when it became certain.</p>
+  <a href="virtax.html"><img src="picture.svg" width="1200" height="556" alt="Two of 15 futures of a running Virtax control plane break. Forks taken before the power cut are well, 12 of 12. Forks taken after it are broken, 12 of 12."></a>
 
   <h2>Three new bugs, all fixed</h2>
   <ul>
@@ -65,12 +74,9 @@
     <a href="etcd.html"><b>etcd 3.5.5</b><span>Every member says it is healthy, and one holds different data. Three kills: which one did it?</span></a>
   </div>
 
-  <h2 id="video">Watch it</h2>
-  <p>2 minutes 57, with subtitles. Everything in the terminal is from real runs, with the waits cut.</p>
-  <video controls preload="metadata" poster="poster.jpg" src="ramify.mp4"></video>
-
   <h2>Check it yourself</h2>
-  <p>You need no server. <a href="https://github.com/JahanzaibMohsin9/ramify/actions/runs/52532950445">One workflow</a> turns GitHub's own machine into a Virtax cluster, forks three machines under load, shows that the test fails when they are captured one after another, finds the etcd bug, and walks it back. That takes about eight minutes. Fork the repository to run it yourself.</p>
+  <p>You need no server. <a href="https://github.com/JahanzaibMohsin9/ramify/actions/runs/52737422774">One workflow</a> forks a running PostgreSQL on GitHub's own machine, with our programs and without them, and tries the change on two copies. That is on one server.</p>
+  <p><a href="https://github.com/JahanzaibMohsin9/ramify/actions/runs/52532950445">Another one</a> turns GitHub's own machine into a Virtax cluster, forks three machines under load, shows that the test fails when they are captured one after another, finds the etcd bug, and walks it back. That takes about eight minutes. Fork the repository to run it yourself.</p>
   <p>By team Splitbrain, for the Virtax holiday hackathon.</p>
 </main>
 </html>
