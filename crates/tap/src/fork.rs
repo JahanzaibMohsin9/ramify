@@ -207,8 +207,8 @@ pub fn card(own_system: bool, was: Ipv4Addr, is: Ipv4Addr) -> [u8; 6] {
 }
 
 /// Waits for the tap of a machine that is about to run, and gives its name.
-pub fn tap_of(machine: &str, until: Instant) -> Result<String> {
-    let names: Vec<String> = host::names(machine, "main").take(4).collect();
+pub fn tap_of(machine: &str, net: &str, until: Instant) -> Result<String> {
+    let names: Vec<String> = host::names(machine, net).take(4).collect();
     loop {
         if let Some(tap) = names.iter().find(|name| Path::new("/sys/class/net").join(name).exists()) {
             return Ok(tap.clone());

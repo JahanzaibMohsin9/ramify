@@ -115,6 +115,8 @@ fn over_tcp(connection: TcpStream, stream: Arc<Stream>) {
     let _ = connection.set_nodelay(true);
     let Ok(mut to) = connection.try_clone() else { return };
     let ends = Arc::clone(&stream);
+    // As much as goes through, rather than a steady stream.
+    let bulk = std::env::var_os("BULK").is_some();
     std::thread::spawn(move || {
         let mut sender = Sender::default();
         loop {
@@ -124,7 +126,9 @@ fn over_tcp(connection: TcpStream, stream: Arc<Stream>) {
                 ends.ended.store(1, Relaxed);
                 return;
             }
-            std::thread::sleep(Duration::from_micros(500));
+            if !bulk {
+                std::thread::sleep(Duration::from_micros(500));
+            }
         }
     });
     std::thread::spawn(move || {

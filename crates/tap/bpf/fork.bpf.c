@@ -155,6 +155,46 @@ static __always_inline void instead(struct __sk_buff *skb, __u32 at, __be32 was,
 		bpf_skb_store_bytes(skb, at, &is, 4, 0);
 }
 
+/* Virtax answers for the names that a network's machines have, with the new addresses. The fork's programs know them by
+ * the old ones, so that is what they are told. An address in an answer is: type A, class IN, a time, four bytes. */
+#define NAMES_MOST 480
+
+struct look {
+	struct __sk_buff *skb;
+	__u32 at;
+};
+
+static long record(__u32 i, struct look *look)
+{
+	struct {
+		__be16 kind, class;
+		__u8 time[4];
+		__be16 length;
+		__u8 is[4];
+	} __attribute__((packed)) record;
+	__u32 at = look->at + i, *index, was, is;
+	struct peer *peer;
+
+	if (bpf_skb_load_bytes(look->skb, at, &record, sizeof(record)))
+		return 1;
+	if (record.kind != bpf_htons(1) || record.class != bpf_htons(1) || record.length != bpf_htons(4))
+		return 0;
+	__builtin_memcpy(&is, record.is, 4);
+	index = bpf_map_lookup_elem(&are, &is);
+	peer = index ? bpf_map_lookup_elem(&peers, index) : 0;
+	if (!peer)
+		return 0;
+	was = peer->was;
+	bpf_skb_store_bytes(look->skb, at + 10, &was, 4, 0);
+	/* The sum is over pairs of bytes, and this may begin in the middle of one. */
+	if (at & 1) {
+		is = (is & 0xff00ff) << 8 | (is >> 8 & 0xff00ff);
+		was = (was & 0xff00ff) << 8 | (was >> 8 & 0xff00ff);
+	}
+	bpf_l4_csum_replace(look->skb, IP + 20 + 6, is, was, BPF_F_MARK_MANGLED_0 | 4);
+	return 0;
+}
+
 static __always_inline bool between(struct __sk_buff *skb, struct ip *ip, __u16 from, __u16 to)
 {
 	__be16 ports[2];
@@ -255,5 +295,12 @@ int from_outside(struct __sk_buff *skb)
 		return TCX_NEXT;
 	address(skb, &ip, __builtin_offsetof(struct ip, to), own->is, own->was);
 	bpf_skb_store_bytes(skb, 0, own->mac, 6, 0);
+	if (ip.version == 0x45 && ip.protocol == 17 && !__builtin_memcmp(&ip.from, own->gateway + 2, 4)) {
+		struct look look = { .skb = skb, .at = IP + 20 + 8 + 12 };
+		__be16 port;
+
+		if (!bpf_skb_load_bytes(skb, IP + 20, &port, 2) && port == bpf_htons(53))
+			bpf_loop(NAMES_MOST, record, &look, 0);
+	}
 	return TCX_NEXT;
 }

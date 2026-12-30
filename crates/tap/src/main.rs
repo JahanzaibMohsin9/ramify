@@ -11,7 +11,7 @@ use futures_util::future::try_join_all;
 use ramify_tap::cut::{Cut, Went};
 use ramify_tap::journal::{Journal, Machine};
 use ramify_tap::{fork, host};
-use virtax::{Arrival, Client, Ended, Exec, Kind, Net, PointState, RemoveDisks, Typed, Written};
+use virtax::{Arrival, Client, Egress, Ended, Exec, Kind, Net, PointState, RemoveDisks, Typed, Written};
 
 /// On all that a fork is made of: the fork.
 const FORK: &str = "ramify.tap.fork";
@@ -30,6 +30,9 @@ enum Command {
         /// Asks for each capture so many milliseconds after the one before. The cut is as consistent.
         #[arg(long, default_value_t = 0)]
         apart: u64,
+        /// The net that joins them, as the machines call it; needed when they have more than one.
+        #[arg(long)]
+        net: Option<String>,
         /// Only for comparison: captures them just so, without the cut.
         #[arg(long)]
         plain: bool,
@@ -37,6 +40,10 @@ enum Command {
     /// Makes a fork of what was captured, under the same addresses.
     Fork {
         journal: PathBuf,
+        /// Lets the fork reach outside, as the machines could. If not, it talks to nobody but itself: nothing in it
+        /// knows that it is a fork.
+        #[arg(long)]
+        outside: bool,
         /// Only for comparison: does not give the fork what was under way.
         #[arg(long)]
         forget_under_way: bool,
@@ -49,15 +56,17 @@ enum Command {
 async fn main() -> Result<()> {
     let client = Client::from_env().await?;
     match Command::parse() {
-        Command::Capture { machines, journal, apart, plain } => capture(&client, &machines, &journal, apart, plain).await,
-        Command::Fork { journal, forget_under_way } => {
+        Command::Capture { machines, journal, apart, net, plain } => {
+            capture(&client, &machines, &journal, &How { apart, net, plain }).await
+        }
+        Command::Fork { journal, outside, forget_under_way } => {
             let mut journal = Journal::read(&journal)?;
             if forget_under_way {
                 journal.under_way.clear();
             }
             let name = format!("{:08x}", std::process::id() ^ value());
             println!("fork {name}");
-            fork_of(&client, &journal, &name).await
+            fork_of(&client, &journal, &name, outside).await
         }
         Command::Remove { fork } => remove(&client, &fork).await,
     }
@@ -67,22 +76,35 @@ fn value() -> u32 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |now| now.subsec_nanos() ^ now.as_secs() as u32)
 }
 
-async fn capture(client: &Client, ids: &[String], path: &Path, apart: u64, plain: bool) -> Result<()> {
+struct How {
+    apart: u64,
+    net: Option<String>,
+    plain: bool,
+}
+
+async fn capture(client: &Client, ids: &[String], path: &Path, how: &How) -> Result<()> {
+    let How { apart, plain, .. } = *how;
     let mut machines = Vec::new();
     for id in ids {
         let machine = client.machine(id.as_str()).get().await?;
-        let address = machine.shape.nets().find_map(|net| net.address.clone());
+        let nets: Vec<&Net> =
+            machine.shape.nets().filter(|net| how.net.as_ref().is_none_or(|name| *name == net.name)).collect();
+        let [net] = nets[..] else {
+            bail!("machine {id} has {} nets to choose from: name one with --net", nets.len());
+        };
         // A machine of a fork is known by the address that the fork gave it back.
-        let address = machine.labels.get("ramify.tap.address").cloned().or(address);
+        let address = machine.labels.get("ramify.tap.address").cloned().or(net.address.clone());
         machines.push(Machine {
             id: id.clone(),
             name: machine.name.clone(),
             point: String::new(),
+            net: net.name.clone(),
+            names: net.names.clone(),
             address: address.ok_or_else(|| anyhow!("machine {id} has no address"))?.parse()?,
             own_system: matches!(machine.shape.kind, Kind::Efi { .. }),
         });
     }
-    let seats = ids.iter().map(|id| host::seat(id, "main")).collect::<Result<Vec<_>>>()?;
+    let seats = machines.iter().map(|machine| host::seat(&machine.id, &machine.net)).collect::<Result<Vec<_>>>()?;
     let cut = if plain { None } else { Some(Cut::arm(&seats)?) };
     // Whatever lay in the queues before the programs came is read within this time.
     tokio::time::sleep(Duration::from_millis(20)).await;
@@ -116,7 +138,7 @@ async fn kept(client: &Client, point: &str) -> Result<()> {
     }
 }
 
-async fn fork_of(client: &Client, journal: &Journal, name: &str) -> Result<()> {
+async fn fork_of(client: &Client, journal: &Journal, name: &str, outside: bool) -> Result<()> {
     let begun = Instant::now();
     let had: Vec<Ipv4Addr> = journal.machines.iter().map(|machine| machine.address).collect();
     let mut paths = fork::Paths::load(name)?;
@@ -133,7 +155,12 @@ async fn fork_of(client: &Client, journal: &Journal, name: &str) -> Result<()> {
     .await?;
     let until = Instant::now() + Duration::from_secs(60);
     let asked = try_join_all(made.into_iter().enumerate().map(|(at, (machine, disk, network))| {
-        let paths = Arc::clone(&paths);
+        let (paths, called) = (Arc::clone(&paths), machine.net.clone());
+        let mut net = Net::new(&machine.net, network);
+        net.names.clone_from(&machine.names);
+        if !outside {
+            net = net.egress(Egress::Nothing);
+        }
         async move {
             let made = client
                 .machines()
@@ -141,14 +168,14 @@ async fn fork_of(client: &Client, journal: &Journal, name: &str) -> Result<()> {
                 .name(format!("{}-{name}", machine.name))
                 .label(FORK, name)
                 .label("ramify.tap.address", machine.address.to_string())
-                .net(Net::new("main", network))
+                .net(net)
                 .await?;
             let is = made.shape.nets().find_map(|net| net.address.clone());
             let is: Ipv4Addr = is.ok_or_else(|| anyhow!("machine {} has no address", made.id))?.parse()?;
             let id = made.id.to_string();
             // At once, for it may speak at once.
             tokio::task::spawn_blocking(move || {
-                let tap = fork::tap_of(&id, until)?;
+                let tap = fork::tap_of(&id, &called, until)?;
                 let index = paths.lock().map_err(|_| anyhow!("another machine's programs failed"))?.meet(at, &tap, is)?;
                 anyhow::Ok((id, is, index))
             })
@@ -213,11 +240,19 @@ async fn running(client: &Client, id: &str) -> Result<()> {
 async fn dress(client: &Client, id: &str, had: Ipv4Addr, has: Ipv4Addr) -> Result<()> {
     let program = std::env::current_exe()?.with_file_name("ramify-dress");
     let program = std::fs::read(&program).with_context(|| format!("reading {}", program.display()))?;
-    let line = format!("f=/.ramify-dress; cat >$f && chmod 700 $f && $f {had} {has}; r=$?; rm -f $f; exit $r");
-    let mut typed: Vec<Typed> = program.chunks(32 << 10).map(|part| Typed::Chunk(part.to_vec())).collect();
-    typed.push(Typed::End);
-    let exec = Exec::new(["sh", "-c", &line]);
-    let mut said = client.machine(id).exec(exec, futures_util::stream::iter(typed)).await?;
+    let machine = client.machine(id);
+    let written = futures_util::stream::iter(program.chunks(32 << 10).map(<[u8]>::to_vec).collect::<Vec<_>>());
+    let place = "/.ramify-dress";
+    machine.fs().user("root").write(place, written, Some(0o700), None).await.context("writing the program")?;
+    let exec = Exec::new([place, &had.to_string(), &has.to_string()]).user("root");
+    let said = machine.exec(exec, futures_util::stream::iter([Typed::End])).await?;
+    let done = ended(said).await;
+    machine.fs().user("root").remove(place, false).await.context("removing the program")?;
+    done
+}
+
+/// Waits for a command to end, and for it to end well.
+async fn ended(mut said: impl futures_util::Stream<Item = Result<Written, virtax::Error>> + Unpin) -> Result<()> {
     let mut errors = String::new();
     while let Some(written) = said.next().await {
         match written? {

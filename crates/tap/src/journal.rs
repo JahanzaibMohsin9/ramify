@@ -12,6 +12,9 @@ pub struct Machine {
     pub id: String,
     pub name: String,
     pub point: String,
+    /// Its net, as the machine calls it, and the names it is found by there.
+    pub net: String,
+    pub names: Vec<String>,
     /// The address that the programs in it know it by.
     pub address: Ipv4Addr,
     /// Whether it boots a system of its own. If not, Virtax's init sets its address.
