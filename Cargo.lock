@@ -326,7 +326,7 @@ dependencies = [
 
 [[package]]
 name = "ctlcheck"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "anyhow",
  "fastrand",
@@ -1084,7 +1084,7 @@ checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
 name = "ramify"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "anyhow",
  "clap",
@@ -1103,7 +1103,7 @@ dependencies = [
 
 [[package]]
 name = "ramify-agent"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "anyhow",
  "fastrand",
@@ -1116,11 +1116,11 @@ dependencies = [
 
 [[package]]
 name = "ramify-mesh"
-version = "0.1.2"
+version = "0.1.3"
 
 [[package]]
 name = "ramify-tap"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "anyhow",
  "aya",
@@ -1137,7 +1137,7 @@ dependencies = [
 
 [[package]]
 name = "ramify-wire"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "prost",
  "protox 0.9.1",

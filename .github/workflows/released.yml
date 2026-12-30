@@ -1,11 +1,11 @@
 name: released
 # The published release as its user gets it, on GitHub's own machine: makes that a Virtax cluster, unpacks the archive,
-# registers the public image, and finds the bug of etcd. Nothing of Ramify is built. Start it under Actions.
+# registers the public image, and finds the bug of etcd. Beside it, forks a running PostgreSQL from outside. Nothing of Ramify is built. Start it under Actions.
 on:
   workflow_dispatch:
     inputs:
       release:
-        description: The release of Ramify, such as v0.1.2, or latest
+        description: The release of Ramify, such as v0.1.3, or latest
         default: latest
 permissions:
   contents: read
@@ -47,3 +47,35 @@ jobs:
           { echo '```'; cat walkback.log; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
       - if: failure()
         run: vx machine list; free -h; df -h; sudo journalctl -p warning --no-pager -n 80
+  live:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    env:
+      RELEASE: ${{ inputs.release }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Virtax, from nothing
+        run: |
+          systemctl is-active ssh || sudo systemctl start ssh
+          sudo chmod 666 /dev/kvm
+          scripts/one-host ~/virtax 24GiB
+          echo "::add-mask::$(cat ~/virtax/.virtax-state/api-key)"
+          sed 's/^export //' ~/virtax/env | tr ' ' '\n' | grep ^VIRTAX_API >>"$GITHUB_ENV"
+          echo "$HOME/virtax" >>"$GITHUB_PATH"
+      - name: Ramify, as it is published
+        run: |
+          case $RELEASE in latest) from=latest/download ;; *) from=download/$RELEASE ;; esac
+          mkdir ~/released && cd ~/released
+          curl -fsSL --retry 5 "https://github.com/JahanzaibMohsin9/ramify/releases/$from/ramify-x86_64.tar.gz" | tar -xz
+          ramify/bin/ramify-tap --version | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fork a running PostgreSQL with nothing installed in it, and without the cut, which must fail
+        shell: bash # with pipefail, so that tee does not hide a failure
+        working-directory: /home/runner/released/ramify
+        run: |
+          scripts/live-test postgres --apart 500 --rounds 3 --cpus 1 | tee -a "$GITHUB_STEP_SUMMARY"
+          scripts/live-test postgres --apart 500 --rounds 3 --cpus 1 --plain | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Try a change on two copies
+        working-directory: /home/runner/released/ramify
+        run: scripts/rehearse --apply --cpus 1
+      - if: failure()
+        run: vx machine list; uname -r; free -h; sudo journalctl -p warning --no-pager -n 80

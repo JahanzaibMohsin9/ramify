@@ -189,7 +189,7 @@ ramify why      targets/etcd/defrag-3.5.5.toml runs/etcd-defrag-3.5.5-...    # a
 
 Each run writes `report.html`, one file that needs nothing else, with the tree of futures, the walk-back, the blame, and the messages it takes.
 
-To fork a running network from outside, with nothing in its machines, you need only `ramify-tap` on the servers:
+To fork a running network from outside, with nothing in its machines, you need only `ramify-tap` on the servers. It is in the release, as `bin/ramify-tap`:
 
 ```bash
 ramify-tap capture mch_db mch_standby mch_client --journal shop.json    # they run on

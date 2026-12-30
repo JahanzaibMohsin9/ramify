@@ -47,6 +47,7 @@ jobs:
           sed 's/^export //' ~/virtax/env | tr ' ' '\n' | grep ^VIRTAX_API >>"$GITHUB_ENV"
           echo "$HOME/virtax" >>"$GITHUB_PATH"
       - name: Capture and fork it while it runs
+        shell: bash # with pipefail, so that tee does not hide a failure
         run: |
           scripts/${{ matrix.run }} --cpus 1 --json live.json | tee live.log
           { echo '```'; cat live.log; echo '```'; } >>"$GITHUB_STEP_SUMMARY"

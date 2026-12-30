@@ -152,7 +152,16 @@ The workflow [`live`](../.github/workflows/live.yml) makes one of GitHub's own m
 
 ## Run it
 
-It runs as root on a worker that the machines are on, with `VIRTAX_API` and `VIRTAX_API_KEY` set. Releases after 0.1.2 have it. From the source it takes `libbpf-dev` and a newer `clang` than 18, which crashes on it; Ubuntu 26.04 has one:
+It runs as root on a worker that the machines are on, with `VIRTAX_API` and `VIRTAX_API_KEY` set. The [release](https://github.com/JahanzaibMohsin9/ramify/releases/latest) has it since 0.1.3, built, with nothing to register:
+
+```bash
+curl -fsSL https://github.com/JahanzaibMohsin9/ramify/releases/latest/download/ramify-x86_64.tar.gz | tar -xz && cd ramify
+sudo --preserve-env=VIRTAX_API,VIRTAX_API_KEY bin/ramify-tap capture ...
+scripts/rehearse --apply      # the example above, made from nothing; it needs vx
+scripts/live-test postgres    # and the test
+```
+
+From the source it takes `libbpf-dev` and a newer `clang` than 18, which crashes on it; Ubuntu 26.04 has one:
 
 ```bash
 cargo build --release -p ramify-tap --target x86_64-unknown-linux-musl

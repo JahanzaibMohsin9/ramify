@@ -5,7 +5,7 @@ members = ["crates/*", "targets/virtax/check"]
 default-members = ["crates/agent", "crates/mesh", "crates/ramify", "crates/wire", "targets/virtax/check"]
 
 [workspace.package]
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 license = "Apache-2.0"
 

@@ -17,8 +17,10 @@ It needs vx and its environment, sudo, and the programs built (see docs/live.md)
 import argparse, base64, json, os, re, struct, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TAP = os.environ.get("RAMIFY_TAP", f"{ROOT}/target/x86_64-unknown-linux-musl/release/ramify-tap")
-TALK = os.environ.get("RAMIFY_TALK", f"{ROOT}/target/x86_64-unknown-linux-musl/release/ramify-talk")
+# Where a release has them, or a build.
+BIN = f"{ROOT}/bin" if os.path.exists(f"{ROOT}/bin/ramify-tap") else f"{ROOT}/target/x86_64-unknown-linux-musl/release"
+TAP = os.environ.get("RAMIFY_TAP", f"{BIN}/ramify-tap")
+TALK = os.environ.get("RAMIFY_TALK", f"{BIN}/ramify-talk")
 LABEL = "ramify.live-test"
 IMAGES = {"talk": "docker.io/library/busybox:1.37", "postgres": os.environ.get("POSTGRES", "docker.io/library/postgres:18.7")}
 
