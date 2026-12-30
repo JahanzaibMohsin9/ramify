@@ -2,13 +2,14 @@
 use std::collections::VecDeque;
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering::Relaxed;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, anyhow, bail};
 use clap::Parser;
 use futures_util::StreamExt;
-use futures_util::future::try_join_all;
+use futures_util::future::{join_all, try_join_all};
 use ramify_tap::cut::{Cut, Went};
 use ramify_tap::journal::{Journal, Machine};
 use ramify_tap::{fork, host};
@@ -93,7 +94,10 @@ struct How {
 async fn capture(client: &Client, ids: &[String], path: &Path, how: &How) -> Result<()> {
     let How { apart, plain, .. } = *how;
     let mut machines = Vec::new();
-    for id in ids {
+    for (at, id) in ids.iter().enumerate() {
+        if ids[..at].contains(id) {
+            bail!("machine {id} is named twice");
+        }
         let machine = client.machine(id.as_str()).get().await?;
         let nets: Vec<&Net> =
             machine.shape.nets().filter(|net| how.net.as_ref().is_none_or(|name| *name == net.name)).collect();
@@ -116,25 +120,52 @@ async fn capture(client: &Client, ids: &[String], path: &Path, how: &How) -> Res
     let cut = if plain { None } else { Some(Cut::arm(&seats)?) };
     // Whatever lay in the queues before the programs came is read within this time.
     tokio::time::sleep(Duration::from_millis(20)).await;
-    let points = try_join_all(ids.iter().zip(0..).map(|(id, at)| async move {
-        tokio::time::sleep(Duration::from_millis(at * apart)).await;
-        client.machine(id.as_str()).capture().name("ramify-tap").await
+    let ends = cut.as_ref().map(Cut::ends);
+    let points = join_all(ids.iter().zip(0..).map(|(id, at)| {
+        let ends = ends.clone();
+        async move {
+            tokio::time::sleep(Duration::from_millis(at * apart)).await;
+            let point = client.machine(id.as_str()).capture().name("ramify-tap").await;
+            // One that is not captured would keep the others waiting for what it sends.
+            if let (Err(_), Some(ends)) = (&point, &ends) {
+                ends.store(true, Relaxed);
+            }
+            point.with_context(|| format!("capturing machine {id}"))
+        }
     }));
     let within = Duration::from_millis(30_000 + apart * ids.len() as u64);
     let finish = cut.map(|cut| tokio::task::spawn_blocking(move || cut.finish(within)));
-    let points = points.await.context("asking Virtax for the captures")?;
-    let (under_way, went) = match finish {
-        Some(finish) => finish.await??,
-        None => (Vec::new(), vec![Went::default(); ids.len()]),
-    };
-    for ((machine, point), went) in machines.iter_mut().zip(&points).zip(&went) {
-        machine.point = point.id.to_string();
-        println!("{} {} {}", machine.address, point.id, serde_json::to_string(went)?);
+    let points = points.await;
+    let taken: Vec<String> = points.iter().flatten().map(|point| point.id.to_string()).collect();
+    let whole = async {
+        let went = match finish {
+            Some(finish) => finish.await?,
+            None => Ok((Vec::new(), vec![Went::default(); ids.len()])),
+        };
+        // Why a capture failed says more than that the cut was not whole then.
+        for point in points {
+            point?;
+        }
+        let (under_way, went) = went?;
+        for ((machine, point), went) in machines.iter_mut().zip(&taken).zip(&went) {
+            machine.point.clone_from(point);
+            println!("{} {point} {}", machine.address, serde_json::to_string(went)?);
+        }
+        for point in &taken {
+            kept(client, point).await?;
+        }
+        Journal { gateway: host::gateway(&seats[0].tap)?, machines, under_way }.write(path)
     }
-    for machine in &machines {
-        kept(client, &machine.point).await?;
+    .await;
+    if whole.is_err() {
+        // A part of a cut is worth nothing.
+        for point in &taken {
+            if let Err(error) = client.point(point.as_str()).remove().await {
+                eprintln!("point {point} is left: {error}");
+            }
+        }
     }
-    Journal { gateway: host::gateway(&seats[0].tap)?, machines, under_way }.write(path)
+    whole
 }
 
 /// Waits until Virtax has the whole point: the machine runs on long before that.

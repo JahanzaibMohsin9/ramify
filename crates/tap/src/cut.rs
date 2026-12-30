@@ -121,6 +121,12 @@ impl Cut {
         Ok(Self { _programs: programs, over, reader })
     }
 
+    /// What ends the capture when it is set, though not every machine is captured: whatever waits goes on its way.
+    #[must_use]
+    pub fn ends(&self) -> Arc<AtomicBool> {
+        Arc::clone(&self.over)
+    }
+
     /// Waits until every machine is captured and has all that waited for it, and gives what was under way. Call it
     /// when Virtax has been asked for the captures. The programs are gone when it returns.
     pub fn finish(self, within: Duration) -> Result<(Vec<Packet>, Vec<Went>)> {

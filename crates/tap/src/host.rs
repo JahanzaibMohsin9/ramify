@@ -61,3 +61,17 @@ pub fn seat(machine: &str, net: &str) -> Result<Seat> {
     }
     Err(anyhow!("net {net} of machine {machine} is not on this server"))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tap_is_named_as_virtax_names_it() {
+        // As seen on a worker of Virtax 0.1.27.
+        let named: Vec<String> = names("mch_38767267dfac253750da", "main").take(2).collect();
+        assert_eq!(named[0], "virtax-x348eef2");
+        assert_ne!(named[1], named[0]);
+        assert!(named.iter().all(|name| name.len() == 15), "the kernel takes no longer one");
+    }
+}

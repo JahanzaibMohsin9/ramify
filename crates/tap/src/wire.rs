@@ -116,3 +116,49 @@ impl Door {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A frame as the kernel's side writes it, with room after its bytes as it leaves there.
+    fn frame(offload: [u8; OFFLOAD], bytes: &[u8]) -> Vec<u8> {
+        let mut frame = Vec::new();
+        for word in [1, 2, 3, 7_u32] {
+            frame.extend(word.to_ne_bytes());
+        }
+        frame.extend(99_u64.to_ne_bytes());
+        frame.extend((bytes.len() as u32).to_ne_bytes());
+        frame.extend(offload);
+        frame.resize(HEAD, 0);
+        frame.extend(bytes);
+        frame.resize(HEAD + 2048, 0xee);
+        frame
+    }
+
+    #[test]
+    fn a_frame_is_read_as_it_was_written() {
+        let packet = Packet::read(&frame([0; OFFLOAD], b"some bytes")).unwrap();
+        assert_eq!((packet.to, packet.from, packet.number, packet.at), (2, 3, 7, 99));
+        assert_eq!(packet.bytes, b"some bytes");
+    }
+
+    #[test]
+    fn a_large_packet_says_where_its_headers_end() {
+        let mut bytes = vec![0; 200];
+        bytes[34 + 12] = 8 << 4; // TCP's header of 32 bytes, with its options
+        let mut offload = [0; OFFLOAD];
+        offload[1] = 1;
+        offload[6..8].copy_from_slice(&34_u16.to_ne_bytes());
+        let packet = Packet::read(&frame(offload, &bytes)).unwrap();
+        assert_eq!(packet.offload[2..4], 66_u16.to_ne_bytes());
+    }
+
+    #[test]
+    fn half_a_frame_is_none() {
+        let whole = frame([0; OFFLOAD], &[1; 1000]);
+        assert!(Packet::read(&whole[..HEAD + 999]).is_none());
+        assert!(Packet::read(&whole[..HEAD - 5]).is_none());
+        assert!(Packet::read(&[]).is_none());
+    }
+}
