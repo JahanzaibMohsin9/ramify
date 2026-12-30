@@ -85,7 +85,7 @@ The workflow [`live`](../.github/workflows/live.yml) makes one of GitHub's own m
 
 ## Run it
 
-It runs as root on the worker that the machines are on, with `VIRTAX_API` and `VIRTAX_API_KEY` set. From the source it takes `clang` and `libbpf-dev`:
+It runs as root on the worker that the machines are on, with `VIRTAX_API` and `VIRTAX_API_KEY` set. It is in the release. From the source it takes `libbpf-dev` and a newer `clang` than 18, which crashes on it; Ubuntu 26.04 has one:
 
 ```bash
 cargo build --release -p ramify-tap --target x86_64-unknown-linux-musl

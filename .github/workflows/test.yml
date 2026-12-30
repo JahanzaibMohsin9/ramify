@@ -10,7 +10,7 @@ concurrency:
 # What needs no Virtax. Whether group points are consistent is shown on a Virtax cluster, by `ramify selftest`.
 jobs:
   rust:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04 # clang 18, which 24.04 has, crashes on crates/tap/bpf/cut.bpf.c
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
