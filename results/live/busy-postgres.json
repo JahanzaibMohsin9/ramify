@@ -1,0 +1,176 @@
+{
+ "kind": "postgres",
+ "apart": 40,
+ "plain": false,
+ "bulk": false,
+ "rounds": [
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.95,
+   "apart_ms": 187.688,
+   "still_ms": [
+    197.391,
+    239.493,
+    207.297
+   ],
+   "under_way": 1,
+   "from_behind": 10,
+   "tps": 178.0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.14,
+   "apart_ms": 154.057,
+   "still_ms": [
+    64.562,
+    96.181,
+    421.512
+   ],
+   "under_way": 0,
+   "from_behind": 13,
+   "tps": 135.0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.27,
+   "apart_ms": 133.681,
+   "still_ms": [
+    61.43,
+    84.042,
+    61.866
+   ],
+   "under_way": 3,
+   "from_behind": 9,
+   "tps": 189.8
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.47,
+   "apart_ms": 114.224,
+   "still_ms": [
+    63.061,
+    129.248,
+    96.012
+   ],
+   "under_way": 1,
+   "from_behind": 7,
+   "tps": 244.7
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.34,
+   "apart_ms": 71.17,
+   "still_ms": [
+    75.246,
+    168.155,
+    174.333
+   ],
+   "under_way": 2,
+   "from_behind": 9,
+   "tps": 204.0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 1.0,
+   "apart_ms": 5.98,
+   "still_ms": [
+    68.854,
+    157.282,
+    167.052
+   ],
+   "under_way": 0,
+   "from_behind": 7,
+   "tps": 163.8
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.62,
+   "apart_ms": 120.49,
+   "still_ms": [
+    48.871,
+    82.293,
+    24.091
+   ],
+   "under_way": 0,
+   "from_behind": 5,
+   "tps": 803.1
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.67,
+   "apart_ms": 122.581,
+   "still_ms": [
+    54.024,
+    76.669,
+    23.215
+   ],
+   "under_way": 0,
+   "from_behind": 5,
+   "tps": 817.1
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.63,
+   "apart_ms": 132.12,
+   "still_ms": [
+    53.108,
+    88.168,
+    16.631
+   ],
+   "under_way": 0,
+   "from_behind": 9,
+   "tps": 837.0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.62,
+   "apart_ms": 138.44,
+   "still_ms": [
+    57.673,
+    94.198,
+    15.213
+   ],
+   "under_way": 1,
+   "from_behind": 8,
+   "tps": 824.2
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.64,
+   "apart_ms": 133.012,
+   "still_ms": [
+    55.284,
+    82.654,
+    20.173
+   ],
+   "under_way": 0,
+   "from_behind": 5,
+   "tps": 829.0
+  },
+  {
+   "fork": [],
+   "original": [],
+   "fork_s": 0.68,
+   "apart_ms": 147.54,
+   "still_ms": [
+    67.346,
+    94.674,
+    27.984
+   ],
+   "under_way": 1,
+   "from_behind": 7,
+   "tps": 839.0
+  }
+ ]
+}

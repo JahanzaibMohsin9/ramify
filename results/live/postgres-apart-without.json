@@ -9,7 +9,7 @@
     "the client stands still"
    ],
    "original": [],
-   "fork_s": 0.63,
+   "fork_s": 0.66,
    "apart_ms": 0.0,
    "still_ms": [
     0.0,
@@ -41,55 +41,7 @@
     "the client stands still"
    ],
    "original": [],
-   "fork_s": 0.61,
-   "apart_ms": 0.0,
-   "still_ms": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "under_way": 0,
-   "from_behind": 0,
-   "tps": 0.0
-  },
-  {
-   "fork": [
-    "the client stands still"
-   ],
-   "original": [],
-   "fork_s": 0.6,
-   "apart_ms": 0.0,
-   "still_ms": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "under_way": 0,
-   "from_behind": 0,
-   "tps": 0.0
-  },
-  {
-   "fork": [
-    "the client stands still"
-   ],
-   "original": [],
-   "fork_s": 0.62,
-   "apart_ms": 0.0,
-   "still_ms": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "under_way": 0,
-   "from_behind": 0,
-   "tps": 0.0
-  },
-  {
-   "fork": [
-    "the client stands still"
-   ],
-   "original": [],
-   "fork_s": 0.61,
+   "fork_s": 0.64,
    "apart_ms": 0.0,
    "still_ms": [
     0.0,
@@ -121,7 +73,55 @@
     "the client stands still"
    ],
    "original": [],
-   "fork_s": 0.66,
+   "fork_s": 0.63,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.64,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.63,
+   "apart_ms": 0.0,
+   "still_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "under_way": 0,
+   "from_behind": 0,
+   "tps": 0.0
+  },
+  {
+   "fork": [
+    "the client stands still"
+   ],
+   "original": [],
+   "fork_s": 0.68,
    "apart_ms": 0.0,
    "still_ms": [
     0.0,

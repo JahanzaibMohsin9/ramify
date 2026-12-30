@@ -56,7 +56,9 @@ Virtax gives every machine of a cluster an address of its own, so a copy gets ne
 - Virtax's answers to DNS and DHCP are translated as well, so a machine that asks who `db` is, or what its own address is, hears what it always heard.
 - A machine that is up before the others is given nothing yet, and what is sent to one that is not up waits. Each gets **what was under way first**, and then the rest in order.
 
-In a machine made from an image, Virtax's init sets the new address when it wakes. A program of 0.4 MB is put into it for a moment through Virtax's own file service, changes that back, and is removed again. The image needs no shell. A machine with a system of its own needs nothing.
+In a machine made from an image, Virtax's init sets the new address when it wakes. A program of 0.4 MB is put into it for a moment through Virtax's own file service, gives it the old one back, and is removed again. The image needs no shell. It leaves the machine's interface as init has set it: on a busy server init is told of the network a second time, and whatever it did not set there itself it sets anew, link and all. We lost packets to that before we saw why. So the old address goes on the loopback interface, with rules to speak from it.
+
+A machine with a system of its own needs nothing. Virtax gives it another card when it wakes, with a new hardware address, so what was under way waits until it has asked for its address by DHCP and used it.
 
 You can capture a copy again, and make several copies of one capture at the same time.
 
@@ -66,12 +68,22 @@ Virtax 0.1.27 on one server with 16 cores (n2-standard-16, nested virtualization
 
 | | Forks that are whole | Originals untouched | Each stood still: median, longest | From first to last capture | Under way | Held, from the future | Copy ready in |
 |---|---|---|---|---|---|---|---|
-| Messages, asked 40 ms apart | **8 of 8** | 8 of 8 | 13 ms, 252 ms | 79 to 144 ms | 650 to 1307 | 253 to 2906 | 0.64 s |
-| The same, with TCP as fast as it goes | **8 of 8** | 8 of 8 | 29 ms, 310 ms | 86 to 185 ms | 675 to 1614 | 216 to 2096 | 0.73 s |
-| PostgreSQL, asked at once | **8 of 8** | 8 of 8 | 122 ms, 336 ms | 0 to 1 ms | 0 to 0 | 0 to 6 | 0.61 s |
-| PostgreSQL, asked 500 ms apart | **8 of 8** | 8 of 8 | 54 ms, 349 ms | 998 to 1231 ms | 7 to 15 | 22 to 33 | 0.63 s |
-| *Without the cut:* messages, 40 ms apart | **0 of 8** | 7 of 8 | | | | | 0.64 s |
-| *Without the cut:* PostgreSQL, 500 ms apart | **0 of 8** | 8 of 8 | | | | | 0.62 s |
+| Messages, asked 40 ms apart | **8 of 8** | 8 of 8 | 14 ms, 283 ms | 86 to 101 ms | 720 to 837 | 287 to 3014 | 0.69 s |
+| The same, with TCP as fast as it goes | **8 of 8** | 8 of 8 | 17 ms, 313 ms | 80 to 115 ms | 614 to 919 | 197 to 2199 | 0.75 s |
+| PostgreSQL, asked at once | **8 of 8** | 8 of 8 | 87 ms, 428 ms | 0 to 13 ms | 0 to 2 | 0 to 5 | 0.66 s |
+| PostgreSQL, asked 500 ms apart | **8 of 8** | 8 of 8 | 55 ms, 348 ms | 1007 to 1233 ms | 12 to 14 | 26 to 35 | 0.65 s |
+| *Without the cut:* messages, 40 ms apart | **0 of 8** | 7 of 8 | | | | | 0.67 s |
+| *Without the cut:* PostgreSQL, 500 ms apart | **0 of 8** | 8 of 8 | | | | | 0.65 s |
+
+The same with three such clusters on the server at once, each captured and forked while the others are:
+
+| | Forks that are whole | Originals untouched | Each stood still: median, longest | From first to last capture | Under way | Held, from the future | Copy ready in |
+|---|---|---|---|---|---|---|---|
+| Messages | **12 of 12** | 12 of 12 | 44 ms, 636 ms | 10 to 632 ms | 67 to 5503 | 0 to 3393 | 1.1 s |
+| Messages, with TCP as fast as it goes | **12 of 12** | 12 of 12 | 39 ms, 428 ms | 35 to 456 ms | 293 to 1742 | 360 to 2415 | 1.1 s |
+| PostgreSQL | **12 of 12** | 12 of 12 | 76 ms, 422 ms | 6 to 188 ms | 0 to 3 | 5 to 13 | 0.8 s |
+
+And machines that boot a system of their own, Debian 13 from its cloud image, with the messages: **5 of 5**, ready in 1.0 to 1.2 s ([log](../results/live/debian.log)).
 
 *Messages*: every machine sends each other numbered messages, over UDP and TCP, as busybox. In a copy, no machine may have heard a message that its sender does not know of, none may come twice, every TCP connection has to carry on without a gap, and every message that was under way has to arrive.
 
@@ -81,7 +93,7 @@ Virtax 0.1.27 on one server with 16 cores (n2-standard-16, nested virtualization
 
 ## See it on GitHub's machine
 
-The workflow [`live`](../.github/workflows/live.yml) makes one of GitHub's own machines a Virtax cluster and runs the same test there, with the cut and without it. Without it, the test **must** fail.
+The workflow [`live`](../.github/workflows/live.yml) makes one of GitHub's own machines a Virtax cluster and runs the same test there, with the cut and without it. Without it, the test **must** fail. [One such run](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52700147482): 10 of 10 forks whole with the cut, 0 of 10 without.
 
 ## Run it
 
@@ -98,9 +110,10 @@ The points that a capture makes are Virtax's own, named `ramify-tap`; remove the
 
 - **One worker.** All machines of the network have to be on the same server. The rest of Ramify works across several.
 - **One net for each machine** in the copy: the one that joins them.
-- **A machine does stand still for its own capture**, as with any capture of Virtax: 50 ms in the middle, and up to a third of a second when it was busy. What is gone is standing still until the last one is done.
+- **A machine does stand still for its own capture**, as with any capture of Virtax: 40 ms in the middle, and at the worst 0.4 s, or 0.6 s with three clusters on the server at once. What is gone is standing still until the last one is done.
 - **What a captured machine says to one that is not yet captured waits until that is done.** Asked all at once, as `ramify-tap` does unless told otherwise, that is a matter of some tens to some hundreds of milliseconds. With captures a second apart, as in one of our tests, a client that needs an answer from the first machine waits for that second, in the original too.
-- **In a copy, a machine from an image cannot send for a moment** while Virtax's init sets its address and we set it back. TCP does not mind. A program that sends UDP is told that the network is unreachable, some hundred times in our test that sends without a break, and a few datagrams get lost. In a machine with a system of its own, Virtax replaces the card, and it takes longer.
+- **In a copy, a machine from an image cannot send for a moment** while Virtax's init sets its address. TCP does not mind. A program that sends UDP is told that the network is unreachable, some hundred times in our test that sends without a break, and some 35 to 190 of its datagrams get lost, over all six directions together. In a machine with a system of its own Virtax replaces the card: up to 64 in one direction. These are datagrams sent in the copy after it woke. All those that were under way at the cut arrive.
+- **In a copy, a machine from an image has the old address on `lo`** and Virtax's new one on `eth0`. What it sends comes from the old one, but a program that asks which address `eth0` has is told the new one.
 - It is not a replay: the copies go their own ways from that instant on.
 - What machines share in other ways than by IPv4 on this network, such as a disk, or a server outside, is not part of the cut.
 

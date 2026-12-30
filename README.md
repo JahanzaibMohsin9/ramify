@@ -20,7 +20,7 @@ It also finds known bugs of etcd and PostgreSQL that it is not told of, and noth
 
 ## Fork a running cluster with nothing installed in it
 
-`ramify-tap` takes stock machines, such as PostgreSQL with a synchronous standby and a client that writes all the time, and makes a second cluster of them beside the first. The same addresses, every connection open, ready in 0.6 to 0.8 s. There is no agent in the machines and no overlay, and Virtax is unchanged.
+`ramify-tap` takes stock machines, such as PostgreSQL with a synchronous standby and a client that writes all the time, and makes a second cluster of them beside the first. The same addresses, every connection open, ready in 0.6 to 0.9 s. There is no agent in the machines and no overlay, and Virtax is unchanged. (A machine of the copy runs a small helper once, as it wakes, that gives it its old address back.)
 
 The machines are not stopped together either, and may be captured a whole second apart: programs in the server's kernel (eBPF) know for each packet whether its sender was captured before or after it was sent. They hold back what comes "from the future" until its receiver is captured too, keep what was under way, and give it to each copy. It is the cut of Chandy and Lamport (1985), for machines that do not know of it.
 
@@ -29,7 +29,7 @@ The machines are not stopped together either, and may be captured a whole second
 | numbered messages over UDP and TCP, captures 40 ms apart | **16 of 16** forks whole | 0 of 8 |
 | PostgreSQL 18, captures up to 1.2 s apart | **16 of 16** forks whole | 0 of 8 |
 
-The original lost nothing in any of the 32, and each machine stood still for 50 ms (median; the longest 0.35 s). [How it works, and what it does not do](docs/live.md).
+The original lost nothing in any of the 32, and each machine stood still for 40 ms (median; the longest 0.43 s). With three such clusters on the server at once: 36 of 36. On [GitHub's own machines](https://github.com/JahanzaibMohsin9/ramify/actions/runs/52700147482): 10 of 10 with the cut, 0 of 10 without. [How it works, and what it does not do](docs/live.md).
 
 ## What it does
 

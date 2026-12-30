@@ -8,7 +8,7 @@ on:
         description: Forks of each kind
         default: "5"
   push:
-    branches: [wire]
+    branches: [main]
     paths: [crates/tap/**, scripts/live-test, .github/workflows/live.yml]
 permissions:
   contents: read
