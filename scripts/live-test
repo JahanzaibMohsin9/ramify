@@ -12,7 +12,7 @@ It needs vx and its environment, sudo, and the programs built (see docs/live.md)
 import argparse, json, os, re, struct, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TAP = os.environ.get("RAMIFY_TAP", f"{ROOT}/target/release/ramify-tap")
+TAP = os.environ.get("RAMIFY_TAP", f"{ROOT}/target/x86_64-unknown-linux-musl/release/ramify-tap")
 TALK = os.environ.get("RAMIFY_TALK", f"{ROOT}/target/x86_64-unknown-linux-musl/release/ramify-talk")
 LABEL = "ramify.live-test"
 IMAGES = {"talk": "docker.io/library/busybox:1.37", "postgres": os.environ.get("POSTGRES", "docker.io/library/postgres:18.7")}
@@ -38,8 +38,10 @@ def tap(*words, check=True):
 
 
 class Cluster:
-    def __init__(self, kind, bulk):
-        self.kind, self.bulk, self.machines = kind, bulk, []
+    def __init__(self, kind, bulk, cpus):
+        self.kind, self.bulk, self.cpus, self.machines = kind, bulk, str(cpus), []
+        # What each stream had lost before this round: a plain capture makes the originals lose some too.
+        self.base = {}
 
     def make(self):
         image = vx("disk", "from-image", IMAGES[self.kind], "--name", "live-image", "--label", f"{LABEL}={os.getpid()}")["id"]
@@ -49,7 +51,7 @@ class Cluster:
             disk = vx("disk", "copy", image, "--name", name, "--label", f"{LABEL}={os.getpid()}")["id"]
             run("vx", "disk", "wait", disk)
             self.machines.append(vx(
-                "machine", "create", disk, "--name", name, "--label", f"{LABEL}={os.getpid()}", "--cpus", "2", "--memory", "768M",
+                "machine", "create", disk, "--name", name, "--label", f"{LABEL}={os.getpid()}", "--cpus", self.cpus, "--memory", "768M",
                 "--net", f"main={network}", "--known-as", f"main={name}", "--env", "PGPASSWORD=x",
                 "--command", "sleep", "--", "1000000")["id"])
         for machine in self.machines:
@@ -100,6 +102,9 @@ class Cluster:
             refused += now.pop("refused")
             first[at].pop("refused")
             for (way, peer), stream in now.items():
+                base = self.base.get((at, way, peer), {})
+                for what in ("missing", "repeated"):
+                    stream[what] -= base.get(what, 0)
                 called = f"{way} {peer} > {order[at]}"
                 if stream["last"] == first[at][way, peer]["last"]:
                     wrong.append(f"{called} stands still")
@@ -157,7 +162,13 @@ class Cluster:
     def round(self, apart, plain):
         path = f"/tmp/live-{os.getpid()}.json"
         look = getattr(self, f"look_{self.kind}")
-        before, _ = look(self.machines, False, {"machines": [{"address": str(at)} for at in range(3)], "under_way": []})
+        self.base = {}
+        if self.kind == "talk":
+            for at, machine in enumerate(self.machines):
+                said = self.report(machine)
+                said.pop("refused")
+                self.base.update({(at, *stream): is_ for stream, is_ in said.items()})
+        before, _ = look(self.machines, False, {"machines": [{"address": f"machine {at + 1}"} for at in range(3)], "under_way": []})
         if before:
             raise SystemExit(f"the cluster is not well before the capture: {before}")
         said = tap("capture", *self.machines, "--journal", path, "--apart", str(apart), *(["--plain"] if plain else []))
@@ -203,9 +214,10 @@ def main():
     asks.add_argument("--apart", type=int, default=40, help="milliseconds from one machine's capture to the next one's")
     asks.add_argument("--plain", action="store_true")
     asks.add_argument("--bulk", action="store_true", help="TCP sends as much as goes through")
+    asks.add_argument("--cpus", type=int, default=2, help="of each machine")
     asks.add_argument("--json")
     how = asks.parse_args()
-    cluster, rounds = Cluster(how.kind, how.bulk), []
+    cluster, rounds = Cluster(how.kind, how.bulk, how.cpus), []
     try:
         cluster.make()
         for at in range(how.rounds):
@@ -219,7 +231,7 @@ def main():
     if how.json:
         with open(how.json, "w") as out:
             json.dump({"kind": how.kind, "apart": how.apart, "plain": how.plain, "bulk": how.bulk, "rounds": rounds}, out, indent=1)
-    if whole < len(rounds) or (good == len(rounds)) == how.plain:
+    if (whole < len(rounds) and not how.plain) or (good == len(rounds)) == how.plain:
         sys.exit("not as it should be" + (": the control did not break" if how.plain and good == len(rounds) else ""))
 
 

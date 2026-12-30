@@ -96,9 +96,7 @@ impl Paths {
         self.shared.number(at, std::mem::offset_of!(Peer, tap)).store(index, SeqCst);
         self.map("are")?.insert(raw(is), at as u32, 0)?;
         self.map("taps")?.insert(index, at as u32, 0)?;
-        for (program, way) in
-            [("from_the_machine", TcAttachType::Ingress), ("from_outside", TcAttachType::Egress)]
-        {
+        for (program, way) in [("from_the_machine", TcAttachType::Ingress), ("from_outside", TcAttachType::Egress)] {
             let program: &mut SchedClassifier =
                 self.programs.program_mut(program).context("a program is missing")?.try_into()?;
             let link = program.attach_with_options(tap, way, TcAttachOptions::TcxOrder(LinkOrder::first()))?;
@@ -119,7 +117,13 @@ impl Paths {
     pub fn waiting(&mut self, taps: &[u32], cards: Vec<[u8; 6]>) -> Result<Waiting> {
         let out = self.out.take().context("the packets that wait are kept elsewhere already")?;
         let doors = taps.iter().map(|tap| Door::open(*tap)).collect::<Result<Vec<_>, _>>()?;
-        Ok(Waiting { out, shared: Arc::clone(&self.shared), held: taps.iter().map(|_| VecDeque::new()).collect(), doors, cards })
+        Ok(Waiting {
+            out,
+            shared: Arc::clone(&self.shared),
+            held: taps.iter().map(|_| VecDeque::new()).collect(),
+            doors,
+            cards,
+        })
     }
 
     pub fn lost(&self, machines: usize) -> Result<u32> {

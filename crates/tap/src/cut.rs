@@ -275,9 +275,7 @@ impl Reader {
             }
             let before = journal.len();
             journal.extend(
-                self.kept[of]
-                    .drain(..)
-                    .filter(|packet| packet.at >= member.deaf_at || unread.contains(&packet.number)),
+                self.kept[of].drain(..).filter(|packet| packet.at >= member.deaf_at || unread.contains(&packet.number)),
             );
             went.stood_still_us = (self.went_on[of] - self.stopped[of]) / 1000;
             went.stopped_after_us = (self.stopped[of] - first) / 1000;

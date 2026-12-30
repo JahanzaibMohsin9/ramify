@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/ramify/bin"
-for program in ramify ramify-agent ramify-mesh; do
+for program in ramify ramify-agent ramify-mesh ramify-tap ramify-dress ramify-talk; do
     install -m 755 "target/x86_64-unknown-linux-musl/release/$program" "$work/ramify/bin/"
 done
 cp -r README.md LICENSE docs scripts targets "$work/ramify/"

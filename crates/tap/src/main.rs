@@ -79,7 +79,9 @@ async fn main() -> Result<()> {
 }
 
 fn value() -> u32 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |now| now.subsec_nanos() ^ now.as_secs() as u32)
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |now| now.subsec_nanos() ^ now.as_secs() as u32)
 }
 
 struct How {
@@ -107,7 +109,7 @@ async fn capture(client: &Client, ids: &[String], path: &Path, how: &How) -> Res
             net: net.name.clone(),
             names: net.names.clone(),
             address: address.ok_or_else(|| anyhow!("machine {id} has no address"))?.parse()?,
-            own_system: matches!(machine.shape.kind, Kind::Efi { .. }),
+            own_system: matches!(machine.shape.kind, Kind::Efi),
         });
     }
     let seats = machines.iter().map(|machine| host::seat(&machine.id, &machine.net)).collect::<Result<Vec<_>>>()?;
@@ -189,10 +191,15 @@ async fn fork_of(client: &Client, journal: &Journal, name: &str, outside: bool) 
         }
     }))
     .await?;
-    let mut paths = Arc::into_inner(paths).and_then(|paths| paths.into_inner().ok()).context("the programs are in use")?;
+    let mut paths =
+        Arc::into_inner(paths).and_then(|paths| paths.into_inner().ok()).context("the programs are in use")?;
     let taps: Vec<u32> = asked.iter().map(|(_, _, tap)| *tap).collect();
     println!("taps after {:?}", begun.elapsed());
-    let cards = journal.machines.iter().zip(&asked).map(|(machine, (_, is, _))| fork::card(machine.own_system, machine.address, *is));
+    let cards = journal
+        .machines
+        .iter()
+        .zip(&asked)
+        .map(|(machine, (_, is, _))| fork::card(machine.own_system, machine.address, *is));
     let waiting = paths.waiting(&taps, cards.collect())?;
     let mut under_way = vec![VecDeque::new(); taps.len()];
     for packet in &journal.under_way {
